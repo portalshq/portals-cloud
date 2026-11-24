@@ -5,9 +5,9 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://portals.works'
 // Single positioning sentence. Use everywhere.
 export const SITE_NAME = 'portals'
 export const SITE_TAGLINE =
-  'Production memory for AI-native creative teams — preserve every approved version and reuse it.'
+  'Interactive entertainment audiences can change, backed by creative production infrastructure.'
 export const SITE_DESCRIPTION =
-  'portals preserves every version and creative decision behind your best assets, so your teams can build on previous work, deliver faster, and scale production.'
+  'Create entertainment audiences can influence. Portals develops interactive experiences and production technology for creators, studios, and brands.'
 
 // Default share image for all marketing pages. File lives in public/.
 export const DEFAULT_OG_IMAGE = '/og-image.jpg'
@@ -100,7 +100,7 @@ export function marketingMetadata({
 export function baseSiteMetadata(): Metadata {
   return {
     ...marketingMetadata({
-      title: 'Production memory for AI-native creative teams | portals',
+      title: 'Portals — Interactive Entertainment & Creative Production',
       description: SITE_DESCRIPTION,
       path: '/',
     }),
@@ -154,6 +154,23 @@ export function breadcrumbJsonLd(items: Array<{name: string; path: string}>) {
       position: i + 1,
       name: item.name,
       item: canonical(item.path),
+    })),
+  }
+}
+
+export function faqJsonLd(
+  items: ReadonlyArray<{readonly question: string; readonly answer: string}>,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
     })),
   }
 }

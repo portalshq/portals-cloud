@@ -119,6 +119,23 @@
   --portals-surface-variant: 0 0% 16%;
   --portals-border: 0 0% 16%;
 
+  /* Portals Interactive identity tokens:
+     Deep navy primary from portals.works + coral interactive accent from channels.
+     Coral is reserved strictly for audience actions, interactive controls, active
+     selection states, and keyboard focus rings. */
+  --interactive-navy: #010528;
+  --interactive-navy-deep: #0E115F;
+  --interactive-navy-surface: #070C3B;
+  --interactive-navy-elevated: #0C134F;
+  --interactive-coral: #F06C49;
+  --interactive-coral-hover: #F58C70;
+  --interactive-coral-fg: #24110C;
+  --interactive-coral-soft: rgb(240 108 73 / 0.14);
+  --interactive-coral-border: rgb(240 108 73 / 0.48);
+  --interactive-focus-ring: 0 0 0 2px #010528, 0 0 0 4px #F06C49;
+  --interactive-duration: 180ms;
+  --interactive-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   --shadow-2xs: none;
   --shadow-xs: none;
   --shadow-sm: none;
@@ -284,5 +301,30 @@
   html.mobile-snap-page,
   html:has([data-page="production-memory"]) {
     scroll-behavior: auto;
+  }
+}
+
+/* Interactive surface utilities: deep navy elevation + coral focus discipline */
+.interactive-stage {
+  background: var(--interactive-navy-surface);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 8px;
+}
+
+.interactive-panel {
+  background: rgb(7 12 59 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(16px);
+  border-radius: 6px;
+}
+
+.interactive-focus:focus-visible {
+  outline: none;
+  box-shadow: var(--interactive-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --interactive-duration: 1ms;
   }
 }

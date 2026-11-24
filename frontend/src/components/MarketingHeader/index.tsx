@@ -2,21 +2,41 @@
 
 import { usePathname } from 'next/navigation'
 import { PortalsHeader, type PortalsHeaderProps } from '@/components/PortalsHeader'
+import { resolveHeaderNavigation } from '@/lib/interactive/navigation'
 
-const pricingAction = { href: '/#pricing', label: 'Get started' } as const
-
-// Static routes whose header is a pure function of the pathname. A detail route
-// inherits its parent's entry (e.g. /blog/<slug> -> /blog). Unlisted routes get
-// no header.
+// Static routes whose breadcrumb is a pure function of the pathname.
+// Detail routes inherit their parent's entry (e.g. /blog/<slug> -> /blog).
 const staticHeaders: Record<string, PortalsHeaderProps> = {
-  '/': { actions: [pricingAction] },
+  '/interactive': { breadcrumb: [{ href: '/interactive', label: 'interactive' }] },
+  '/interactive/pilot': {
+    breadcrumb: [
+      { href: '/interactive', label: 'interactive' },
+      { href: '/interactive/pilot', label: 'pilot' },
+    ],
+  },
+  '/interactive/formats': {
+    breadcrumb: [
+      { href: '/interactive', label: 'interactive' },
+      { href: '/interactive/formats', label: 'formats' },
+    ],
+  },
+  '/interactive/channels/bears': {
+    breadcrumb: [
+      { href: '/interactive', label: 'interactive' },
+      { href: '/interactive/channels/bears', label: 'bears' },
+    ],
+  },
+  '/journal/interactive': {
+    breadcrumb: [{ href: '/journal/interactive', label: 'journal' }],
+  },
+  '/production': { breadcrumb: [{ href: '/production', label: 'production' }] },
   '/contact': { breadcrumb: [{ href: '/contact', label: 'contact' }] },
   '/assessment': { breadcrumb: [{ href: '/assessment', label: 'assessment' }] },
   '/production-memory': { breadcrumb: [{ href: '/production-memory', label: 'production memory' }] },
   '/use-cases': { breadcrumb: [{ href: '/use-cases', label: 'use cases' }] },
   '/blog': { breadcrumb: [{ href: '/blog', label: 'blog' }] },
-  '/pilot': { breadcrumb: [{ href: '/pilot', label: 'paid pilot' }] },
-  '/paid-pilot': { breadcrumb: [{ href: '/pilot', label: 'paid pilot' }] },
+  '/pilot': { breadcrumb: [{ href: '/pilot', label: 'studio pilot' }] },
+  '/paid-pilot': { breadcrumb: [{ href: '/pilot', label: 'studio pilot' }] },
   '/security-and-architecture': { breadcrumb: [{ href: '/security-and-architecture', label: 'security' }] },
   '/privacy-policy': { breadcrumb: [{ href: '/privacy-policy', label: 'privacy policy' }] },
   '/terms-of-service': { breadcrumb: [{ href: '/terms-of-service', label: 'terms of service' }] },
@@ -33,25 +53,40 @@ function findHeader(pathname: string) {
 }
 
 type Props = {
-  // Slug -> document title for `/use-cases/<slug>` and `/blog/<slug>`, fetched in
-  // the marketing layout. Without it a detail page just inherits its parent.
   detailLabels?: Record<string, string>
 }
 
 export function MarketingHeader({ detailLabels = {} }: Props) {
   const pathname = usePathname()
-  if (pathname === '/newsletter' || pathname.startsWith('/newsletter/')) {
+  const navConfig = resolveHeaderNavigation(pathname)
+  if (navConfig.hidden) {
     return null
   }
 
   const match = findHeader(pathname)
-
-  const resolved: {header: PortalsHeaderProps; leafSlug?: string} = match || { header: {}, leafSlug: undefined }
+  const resolved: { header: PortalsHeaderProps; leafSlug?: string } = match || {
+    header: {},
+    leafSlug: undefined,
+  }
 
   const leafLabel = resolved.leafSlug ? detailLabels[resolved.leafSlug] : undefined
   const breadcrumb = leafLabel
     ? [...(resolved.header.breadcrumb ?? []), { href: pathname, label: leafLabel }]
     : resolved.header.breadcrumb
 
-  return <PortalsHeader {...resolved.header} actions={[{...pricingAction, href: pathname === '/' ? '#pricing' : '/#pricing'}]} breadcrumb={breadcrumb} />
+  return (
+    <PortalsHeader
+      breadcrumb={breadcrumb}
+      navLinks={navConfig.primaryLinks}
+      activeNavHref={navConfig.activeNavHref}
+      actions={[
+        {
+          href: navConfig.action.href,
+          label: navConfig.action.label,
+          appearance: navConfig.action.appearance,
+          analyticsIntent: navConfig.action.analyticsIntent,
+        },
+      ]}
+    />
+  )
 }

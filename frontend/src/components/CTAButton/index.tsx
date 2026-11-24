@@ -19,7 +19,7 @@ function smoothScrollTo(hash: string) {
 type SharedProps = {
   children: ReactNode
   className?: string
-  appearance?: 'default' | 'plain'
+  appearance?: 'default' | 'plain' | 'interactive'
   analyticsLabel?: string
   analyticsIntent?: string
   analyticsUseCase?: string
@@ -39,11 +39,12 @@ type ButtonProps = SharedProps & {
 type CTAButtonProps = LinkProps | ButtonProps
 
 const defaultClasses =
-  'inline-flex t-p-sm-sans justify-center items-center rounded h-48 gap-x-9 px-12 transition-backdrop duration-240 cursor-pointer'
+  'inline-flex t-p-sm-sans justify-center items-center rounded h-48 gap-x-9 px-16 transition-[background-color,border-color,color,transform] duration-240 cursor-pointer interactive-focus'
 
 const appearanceClasses = {
-  default: `md:min-w-180 w-fit border border-white/50 bg-white/8 backdrop-blur-[32px] hover:bg-white/16 hover:border-white/80`,
-  plain: `gap-x-9 w-fit underline decoration-2 underline-offset-4`
+  default: `md:min-w-180 w-fit border border-white/50 bg-white/8 backdrop-blur-[32px] text-white hover:bg-white/16 hover:border-white/80`,
+  plain: `gap-x-9 w-fit px-0 underline decoration-2 underline-offset-4 text-white hover:text-[var(--interactive-coral-hover)]`,
+  interactive: `md:min-w-180 w-fit px-24 border border-transparent bg-[var(--interactive-coral)] text-[var(--interactive-coral-fg)] font-medium hover:bg-[var(--interactive-coral-hover)] active:scale-[0.97] motion-reduce:active:scale-100`,
 }
 
 export function CTAButton(props: CTAButtonProps) {
@@ -56,7 +57,7 @@ export function CTAButton(props: CTAButtonProps) {
     className = '',
     ...elementProps
   } = props
-  const classes = [defaultClasses, appearance === 'plain' ? appearanceClasses[appearance] : appearanceClasses['default'], className].join(' ')
+  const classes = [defaultClasses, appearanceClasses[appearance], className].join(' ')
   const content = (
     <span className="inline-flex text-inherit items-center gap-x-9">
       {children}

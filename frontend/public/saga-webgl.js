@@ -135,7 +135,7 @@ const DARK_VOID_BG_COLOR2 = "#0E115F";
 // and final scene pose on Production Memory, Use Cases, and Blog pages.
 const POST_OVERVIEW_FLOW_POSITION = 0.96;
 const isPostOverviewFlowRoute = (pathname) =>
-  /^\/(?:production-memory|use-cases|blog)(?:\/|$)/.test(pathname);
+  /^\/(?:production-memory|use-cases|blog|interactive|journal)(?:\/|$)/.test(pathname);
 
 // REVISION 2: the large central pink swath lived in the first two sections'
 // background (bg2 was pure #DD30C9 / #bc39ae) and in section 1's ramp2 pinks.

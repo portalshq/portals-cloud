@@ -7,6 +7,12 @@ import { getUseCases } from '@/sanity/lib/use-cases'
 // Use-case URLs come solely from published Sanity `useCaseDocument` documents.
 const STATIC_PATHS = [
   '/',
+  '/interactive',
+  '/interactive/pilot',
+  '/interactive/channels/bears',
+  '/interactive/formats',
+  '/journal/interactive',
+  '/production',
   '/px',
   '/assessment',
   '/production-memory',
