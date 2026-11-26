@@ -1,4 +1,5 @@
 import { MarketingHeader } from '@/components/MarketingHeader'
+import { SagaWebGLEngine } from '@/lib/SagaWebGLEngine'
 import { MarketingFooter } from '@/components/marketing/MarketingFooter'
 import { HeaderVisibilityProvider } from '@/components/HeaderVisibilityContext'
 import { MarketingPageContent } from '@/components/marketing/MarketingPageContent'
@@ -32,6 +33,7 @@ export default async function MarketingLayout({
 
   return (
     <div className="min-h-[100dvh] flex w-full min-w-0 flex-col text-foreground font-sans">
+      <SagaWebGLEngine />
       <HeaderVisibilityProvider>
         <MarketingHeader detailLabels={detailLabels} />
         <MarketingPageContent>{children}</MarketingPageContent>

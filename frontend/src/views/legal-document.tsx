@@ -1,7 +1,6 @@
 'use client'
 
 import {ArrowUpRight} from 'lucide-react'
-import {SagaWebGLEngine} from '@/lib/SagaWebGLEngine'
 import {CTAButton} from '@/components/CTAButton'
 import type {LegalDocument} from '@/types/resource'
 import {ResourceBody} from '@/components/resources/ResourceBody'
@@ -36,7 +35,6 @@ const legalBodyOpen =
 export function LegalDocumentView({document}: {document: LegalDocument}) {
   return (
     <main className="relative z-(--z-main) min-h-screen overflow-hidden text-white lowercase">
-      <SagaWebGLEngine />
       <div
         className="pointer-events-none h-px w-full"
         aria-hidden="true"
