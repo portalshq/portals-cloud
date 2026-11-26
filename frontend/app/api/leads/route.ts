@@ -616,7 +616,9 @@ async function handleLeadRequest(
   // or documents. Account binding happens through verified sign-in.
   const unboundClaimedSubmission = Boolean(
     claimedProfile &&
-      ['assessment', 'pilot_request'].includes(effectiveLeadRequest.submissionType),
+      ['assessment', 'pilot_request', 'guide_download', 'security_download', 'pilot_brief_download'].includes(
+        effectiveLeadRequest.submissionType,
+      ),
   )
   if (claimedProfile && !unboundClaimedSubmission) {
     return NextResponse.json({ok: false, error: 'Sign in with your work email to resume securely.'}, {status: 403})

@@ -41,10 +41,12 @@ export default function BearsExperiencePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <main className="relative z-(--z-main) pt-[calc(var(--Header-h)+32px)] text-white">
+        <div className="pointer-events-none h-px w-full" aria-hidden="true" data-webgl-marker="scrollFrom" data-webgl-position="0" data-webgl-easing="easeInOut" />
+        <div className="pointer-events-none h-px w-full" aria-hidden="true" data-webgl-marker="scrollTo" data-webgl-position="0.96" />
         {/* Hero */}
-        <section className="ui-grid items-center gap-y-fluid-[32,48] py-fluid-[48,76]">
+        <section className="ui-grid items-center gap-y-fluid-[30,52] py-fluid-[48,76]">
           <div className="col-span-full space-y-24 lg:col-span-12">
-            <p className="flex items-center gap-x-10 t-m2 text-white/80">
+            <p className="flex items-center gap-x-10 t-m2 text-white">
               <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
               <span>{BEARS_EXPERIENCE.statusBadge}</span>
             </p>
@@ -86,7 +88,7 @@ export default function BearsExperiencePage() {
               />
               <div className="flex flex-wrap items-center justify-between gap-12 border-t border-white/15 px-20 py-14 t-p-sm-sans">
                 <span className="text-white">World location · Bears Forest</span>
-                <span className="t-m2 text-white/80">px://bears/location/forest</span>
+                <span className="t-m2 text-white">px://bears/location/forest</span>
               </div>
             </div>
           </div>
@@ -102,9 +104,9 @@ export default function BearsExperiencePage() {
         />
 
         {/* Mechanics */}
-        <section className="ui-grid gap-y-fluid-[32,48] py-fluid-[64,96]">
+        <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[64,96]">
           <div className="col-span-full space-y-16 lg:col-span-14">
-            <p className="t-m2 text-white/80">Interaction mechanics</p>
+            <p className="t-m2 text-white">Interaction mechanics</p>
             <h2 className="t-d2-sans max-w-[14em] text-balance">
               What audiences can influence inside Bears.
             </h2>
@@ -121,7 +123,7 @@ export default function BearsExperiencePage() {
                   <span className="t-m2 text-white">{mechanic.index}</span>
                 </div>
                 <h3 className="t-h3-sans text-white">{mechanic.name}</h3>
-                <p className="t-m2 text-white/80">{mechanic.spec}</p>
+                <p className="t-m2 text-white">{mechanic.spec}</p>
                 <p className="t-p-sans text-white">{mechanic.description}</p>
               </article>
             ))}
@@ -129,9 +131,9 @@ export default function BearsExperiencePage() {
         </section>
 
         {/* Production & PX Continuity */}
-        <section className="ui-grid items-start gap-y-fluid-[32,48] py-fluid-[64,96]">
+        <section className="ui-grid items-start gap-y-fluid-[30,52] py-fluid-[64,96]">
           <div className="col-span-full space-y-24 lg:col-span-11">
-            <p className="t-m2 text-white/80">How Bears is produced and controlled</p>
+            <p className="t-m2 text-white">How Bears is produced and controlled</p>
             <h2 className="t-d2-sans max-w-[14em] text-balance">
               Persistent characters meet deterministic live state.
             </h2>
@@ -144,7 +146,7 @@ export default function BearsExperiencePage() {
                   key={step.stage}
                   className="border-t border-white/20 pt-14"
                 >
-                  <p className="t-m2 text-white/80">0{index + 1} · {step.stage}</p>
+                  <p className="t-m2 text-white">0{index + 1} · {step.stage}</p>
                   <p className="mt-6 t-p-sans text-white">{step.detail}</p>
                 </li>
               ))}
@@ -161,7 +163,7 @@ export default function BearsExperiencePage() {
               <div className="space-y-12 border-t border-white/15 p-20">
                 <div className="flex flex-wrap items-center justify-between gap-8">
                   <span className="t-p-sans font-medium text-white">Canonical entity registry</span>
-                  <span className="t-m2 text-white/80">9 tracked PX entities</span>
+                  <span className="t-m2 text-white">9 tracked PX entities</span>
                 </div>
                 <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                   {BEARS_EXPERIENCE.pxEntities.map((entity) => (
@@ -170,7 +172,7 @@ export default function BearsExperiencePage() {
                       className="rounded border border-white/15 bg-[var(--interactive-navy)] px-12 py-8"
                     >
                       <p className="t-m2 text-white">{entity.uri}</p>
-                      <p className="mt-4 t-p-sm-sans text-white/80">{entity.role}</p>
+                      <p className="mt-4 t-p-sm-sans text-white">{entity.role}</p>
                     </li>
                   ))}
                 </ul>
@@ -179,7 +181,6 @@ export default function BearsExperiencePage() {
           </div>
         </section>
 
-        {/* Honest Proof Status */}
         <section className="ui-grid py-fluid-[32,56]">
           <div className="col-span-full interactive-panel space-y-14 p-24 md:p-32">
             <p className="flex items-center gap-x-8 t-m2 text-white">
@@ -189,7 +190,7 @@ export default function BearsExperiencePage() {
             <p className="t-p-lg-serif max-w-[42em] text-white leading-[1.3]">
               {BEARS_EXPERIENCE.honestProof.summary}
             </p>
-            <p className="t-p-sm-sans text-white/80">{BEARS_EXPERIENCE.honestProof.note}</p>
+            <p className="t-p-sm-sans text-white">{BEARS_EXPERIENCE.honestProof.note}</p>
           </div>
         </section>
 

@@ -1000,16 +1000,15 @@ const pxFoundations: { title: React.ReactNode; text: React.ReactNode }[] = [
 function PxSection() {
   return (
     <section data-header-theme="light" className="max-w-[1200px] mx-auto">
-      <div className="ui-grid !grid-cols-3 gap-y-fluid-[30,52] py-fluid-[76,106] text-white">
+      <div className="ui-grid !grid-cols-3 gap-y-sms py-fluid-[76,106] text-white">
         <h2 className="t-d2-sans col-span-full lg:row-start-1">Powered by open data foundations for AI production</h2>
         <div className="col-span-full space-y-24 lg:row-start-2 lg:col-span-2">
-          <p className="t-p-lg-serif md:text-justify leading-[1.25]">
-            portals builds on px, giving production teams shared control over persistent data objects: characters, locations, worlds, and their representations across tools and formats.
+          <p className="t-p-lg-serif text-balance leading-[1.25]">
+            portals builds on px, giving creative production teams governed access, control, and visibility across projects.
           </p>
-          <p className="t-p-lg-sans max-w-[30em] md:text-justify">Create an asset once. Give it an identity. Build a project from it.</p>
         </div>
 
-        <div className="col-span-full lg:row-start-3 lg:col-span-2 grid grid-cols-1 gap-px bg-white/20 rounded-sm backdrop-blur-[12px]">
+        <div className="col-span-full lg:row-start-4 lg:col-span-2 grid grid-cols-1 gap-px bg-white/20 rounded-sm backdrop-blur-[12px]">
           {pxFoundations.map((item) => (
             <article key={item.title?.toString()} className="flex flex-col p-24">
               <h3 className="t-h3-sans mb-16">{item.title}</h3>
@@ -1055,7 +1054,7 @@ function PxSection() {
             <span>revision 8</span>
           </div>
         </div>
-        <div className="col-span-full lg:row-start-4 lg:col-span-2 flex flex-col gap-30">
+        <div className="col-span-full row-start-3 lg:col-span-2 flex flex-col gap-24">
           <p className="t-p-sans text-white text-balance">px is free and open source for creators and developers building locally.</p>
           <CTAButton href="/px" analyticsLabel="Explore px" analyticsIntent="education">
             Explore px
@@ -1104,9 +1103,6 @@ function AudienceSection() {
             </article>
           ))}
         </div>
-        {/* <p className="col-span-full t-p-sans text-white lg:col-span-12 lg:col-start-7">
-          Common thread: these teams already generate high volumes of AI content, already collaborate across multiple people, and already carry a software budget for the tools that touch production. portals becomes the layer none of those tools replace.
-        </p> */}
       </div>
     </section>
   );
@@ -1199,8 +1195,10 @@ function PricingSection({
 
 export function VCS({
   packageSpecifications,
+  children,
 }: {
   packageSpecifications: PackageSpecification[];
+  children?: React.ReactNode;
 }) {
   const heroHeadingRef = useRef<HTMLHeadingElement>(null);
   const mobileRepositoryCopyRef = useRef<HTMLParagraphElement>(null);
@@ -1325,6 +1323,9 @@ export function VCS({
       <CapabilitiesSection />
       <PxSection />
       <AudienceSection />
+      <div className="py-fluid-[76,106]">
+        {children}
+      </div>
       <PricingSection packageSpecifications={packageSpecifications} />
 
       <section data-header-theme="light">
@@ -1333,8 +1334,8 @@ export function VCS({
             <div className="relative z-30 col-span-full flex flex-col items-center gap-y-fluid-[32,40] text-center">
               <h4 className="t-global-cta_heading max-w-[13em] text-balance">
                 Stop losing the history of your best work.<br /> Start building on it.</h4>
-              <p className="t-p-lg-serif text-white text-left max-w-[25em] md:w-auto mx-auto">
-                Ship repeat campaigns faster, cut rebuild and re-approval costs, and keep every asset provable from prompt to final with a complete lifecycle that works with your existing tools.
+              <p className="t-p-lg-serif text-white text-balance text-left max-w-[26em] md:w-auto mx-auto">
+                Ship campaigns faster, cut rework costs, and keep every asset traceable from first prompt to final delivery with a complete production lifecycle for your existing tools.
               </p>
               <div className="flex items-center gap-16">
                 <CTAButton href={"/use-cases"} appearance="plain">Explore use cases</CTAButton>

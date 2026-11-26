@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useHeaderVisibility } from '@/components/HeaderVisibilityContext'
 import Link from 'next/link'
 import { Menu, X } from 'lucide-react'
 import { CTAButton } from '@/components/CTAButton'
@@ -33,6 +34,8 @@ export function PortalsHeader({
   className = '',
 }: PortalsHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const { setHeaderVisible } = useHeaderVisibility()
 
   useEffect(() => {
     if (!mobileMenuOpen) return
@@ -43,15 +46,50 @@ export function PortalsHeader({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [mobileMenuOpen])
 
+  useEffect(() => {
+    setHeaderVisible(!hidden || mobileMenuOpen)
+  }, [hidden, mobileMenuOpen, setHeaderVisible])
+
+  useEffect(() => {
+    const THRESHOLD = 64
+    let lastY = window.scrollY
+    let acc = 0
+    let dir: 'up' | 'down' | null = null
+    const onScroll = () => {
+      const y = window.scrollY
+      const delta = y - lastY
+      lastY = y
+      if (y <= 0) {
+        setHidden(false)
+        setHeaderVisible(true)
+        acc = 0
+        dir = null
+        return
+      }
+      const newDir: 'up' | 'down' = delta > 0 ? 'down' : 'up'
+      if (newDir !== dir) {
+        acc = 0
+        dir = newDir
+      }
+      acc += Math.abs(delta)
+      if (acc >= THRESHOLD) {
+        setHidden(dir === 'down')
+        acc = 0
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <header className={`fixed inset-x-0 top-0 z-(--z-header) bg-transparent text-white ${className}`}>
+    <header className={`fixed inset-x-0 top-0 z-(--z-header) bg-transparent text-white transition-transform duration-300 ease-out ${hidden && !mobileMenuOpen ? '-translate-y-full' : 'translate-y-0'} ${className}`}>
       <div className="flex min-h-Header-h items-center justify-between gap-x-16 px-sms">
         <div className="flex min-w-0 items-baseline-last gap-x-12">
           <Link href="/" className="t-h3-sans !font-medium text-white interactive-focus">
             portals
           </Link>
           {breadcrumb?.map(({ href, label }, index) => (
-            <span key={href} className="hidden items-center gap-x-12 truncate t-p-sm-sans text-white/80 xl:flex">
+            <span key={href} className="hidden items-center gap-x-12 truncate t-p-sm-sans text-white xl:flex">
               <span aria-hidden="true">/</span>
               <Link
                 href={href}
@@ -81,7 +119,7 @@ export function PortalsHeader({
                             ? 'decoration-[var(--interactive-coral)]'
                             : 'decoration-white'
                         }`
-                      : 'text-white/80 hover:text-white'
+                      : 'text-white hover:text-white'
                   }`}
                 >
                   {item.label}

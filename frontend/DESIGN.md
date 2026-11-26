@@ -73,7 +73,7 @@ Color progression is a core part of the identity and gives each scroll chapter a
 White is the universal foreground:
 
 - Primary text and icons: `#ffffff`
-- Text is fully opaque white by default. `text-white/80` is the sole translucent text treatment; use it sparingly for brief field names or compact secondary metadata. Never use lower-opacity text classes.
+- Text is fully opaque white by default. `text-white` is the sole translucent text treatment; use it sparingly for brief field names or compact secondary metadata. Never use lower-opacity text classes.
 - Disabled-control opacity is an interaction state, not a text-hierarchy token; do not apply opacity to supporting copy to make it recede.
 - Quiet borders and fills: white at 10–30% opacity
 
@@ -95,7 +95,7 @@ These treatments should remain sparse. They are functional lenses over the movin
 ### Color rules
 
 - Keep text white across all color-ramp states.
-- Keep text fully white by default. Reserve `text-white/80` for sparse, short labels or metadata that genuinely needs a quieter tier; do not reduce paragraph, helper, or explanatory-copy opacity.
+- Keep text fully white by default. Reserve `text-white` for sparse, short labels or metadata that genuinely needs a quieter tier; do not reduce paragraph, helper, or explanatory-copy opacity.
 - Preserve enough darkness or saturation behind text to maintain contrast.
 - Treat the WebGL palette as a continuous environmental field, not as discrete section background tokens.
 - Do not introduce amber, slate, beige, or solid charcoal themes; they are not part of this page.
@@ -254,7 +254,7 @@ The comparison is a typographic three-column matrix:
 - Without Portals
 - With Portals
 
-Rows use white/50 top rules. Desktop columns use white/50 left rules. Keep table text white; a short field or column label may use `text-white/80` sparingly. The table remains visually integrated with the canvas rather than enclosed in a card.
+Rows use white/50 top rules. Desktop columns use white/50 left rules. Keep table text white; a short field or column label may use `text-white` sparingly. The table remains visually integrated with the canvas rather than enclosed in a card.
 
 ### Capability group
 
@@ -331,7 +331,7 @@ Use these patterns when extending the page:
 ### Do
 
 - Let the animated color field remain visible through the page.
-- Use full-opacity white for text by default. `text-white/80` is the only translucent text class, reserved sparingly for brief labels or compact metadata; never use lower-opacity text classes.
+- Use full-opacity white for text by default. `text-white` is the only translucent text class, reserved sparingly for brief labels or compact metadata; never use lower-opacity text classes.
 - Write labels and headings in sentence case or intentional lowercase. Do not style text in all caps or add wide tracking as a generic hierarchy cue.
 - Start pages and sections with their real heading, not a decorative eyebrow or kicker. Add a short label only when it carries functional context.
 - Pair Die Grotesk and STK Bureau within important statements.
@@ -370,7 +370,7 @@ contrast on its own.
 - Type: pillar H1s use `t-d2-sans`. `t-d1-sans` is reserved for `/` and the
   `/use-cases` hub. Use sentence case or intentional lowercase throughout; do
   not add uppercase eyebrow labels. Keep supporting copy fully white, with
-  `text-white/80` used only for sparse, brief labels or metadata.
+  `text-white` used only for sparse, brief labels or metadata.
 - Surfaces: hairlines `white/15–20`, fills `white/5–12`, hover `white/10–15`.
   One primary glass CTA + one quiet `plain` secondary per viewport.
 - Banned on subpages (do not reintroduce): solid `#343434`, `#101010`, amber/beige
@@ -385,7 +385,7 @@ Use these principles as the default when creating any new page or component. The
 
 ### Text and hierarchy
 
-- Set primary and supporting text in full-opacity white. The only permitted translucent text utility is `text-white/80`, used sparingly for short field names, compact metadata, or similarly minor labels. Never use weaker text opacity to manufacture hierarchy.
+- Set primary and supporting text in full-opacity white. The only permitted translucent text utility is `text-white`, used sparingly for short field names, compact metadata, or similarly minor labels. Never use weaker text opacity to manufacture hierarchy.
 - Establish hierarchy through semantic role, typeface, size, weight, line-height, measure, and whitespace. Use the defined Die Grotesk and STK Bureau families; mono is for concise utility information, not paragraphs.
 - Prefer sentence case or intentional lowercase. Do not use all-caps labels, arbitrary uppercase, or wide tracking as a default styling technique.
 - Do not add decorative eyebrow/kicker text above headings. Lead with the actual page or section heading. Add a label only when it communicates useful context such as a field name, status, or sequence.

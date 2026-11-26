@@ -24,7 +24,7 @@ export type DecisionStep = {
 export type DecisionScenario = {
   readonly id: string
   readonly title: string
-  readonly statusLabel: string
+  readonly statusLabel?: string
   readonly disclaimer: string
   readonly steps: readonly DecisionStep[]
 }
@@ -55,7 +55,6 @@ function assertNonEmptyText(value: string, fieldName: string): void {
 export function validateDecisionScenario(scenario: DecisionScenario): DecisionScenario {
   assertNonEmptyText(scenario.id, 'id')
   assertNonEmptyText(scenario.title, 'title')
-  assertNonEmptyText(scenario.statusLabel, 'statusLabel')
   assertNonEmptyText(scenario.disclaimer, 'disclaimer')
 
   if (scenario.steps.length === 0) {
@@ -186,10 +185,9 @@ export function resetSimulation(state: SimulationState): SimulationState {
 
 export const BEARS_SIMULATION_SCENARIO: DecisionScenario = validateDecisionScenario({
   id: 'bears-choice-loop',
-  title: 'Bears — Interactive Choice Preview',
-  statusLabel: 'Simulated decision loop · prototype demonstration',
+  title: 'Bears',
   disclaimer:
-    'This is an interactive local simulation illustrating how audience decisions update scene state in Bears. Vote splits are illustrative.',
+    'This is a simulation for demonstration purposes only.',
   steps: [
     {
       id: 'bears-beat-01',
@@ -202,10 +200,10 @@ export const BEARS_SIMULATION_SCENARIO: DecisionScenario = validateDecisionScena
       options: [
         {
           id: 'follow-sugar-trail',
-          label: 'Follow the glowing trail into the Sweet Grove',
+          label: 'Follow the glowing trail',
           summary: 'Shifts the episode location to an uncharted candy-covered clearing.',
           baseVotes: 64,
-          outcomeHeadline: 'Scene state updated: The trail opens into the Sweet Grove.',
+          outcomeHeadline: 'The trail opens into the Sweet Grove.',
           outcomeDescription:
             'The audience choice transitions the shared location state while preserving Papa and the ensemble character models from PX.',
           outcomeImageSrc: '/images/interactive/bears/location-setting1.png',
@@ -215,10 +213,10 @@ export const BEARS_SIMULATION_SCENARIO: DecisionScenario = validateDecisionScena
         },
         {
           id: 'hold-ridge-camp',
-          label: 'Hold camp and inspect Papa’s map with the group',
+          label: 'Inspect Papa’s map',
           summary: 'Keeps the group in the pine clearing and triggers a character-led beat.',
           baseVotes: 35,
-          outcomeHeadline: 'Scene state updated: Papa rallies the bears at Ridge Camp.',
+          outcomeHeadline: 'Papa rallies the bears at Ridge Camp.',
           outcomeDescription:
             'Choosing to stay triggers a character continuity beat driven by Papa’s approved expression references before the next decision window opens.',
           outcomeImageSrc: '/images/interactive/bears/papa-character-sheet.png',
@@ -242,7 +240,7 @@ export const BEARS_SIMULATION_SCENARIO: DecisionScenario = validateDecisionScena
           label: 'Signal the rest of the forest to gather',
           summary: 'Triggers an ensemble gathering and logs a community milestone for Episode 02.',
           baseVotes: 58,
-          outcomeHeadline: 'Outcome locked: Ensemble gathering recorded in episode history.',
+          outcomeHeadline: 'Ensemble gathering recorded in episode history.',
           outcomeDescription:
             'Both choices from this session are archived in Portals Production History so the next episode starts from the exact world state viewers created.',
           outcomeImageSrc: '/images/interactive/bears/forest-1216.webp',
@@ -255,7 +253,7 @@ export const BEARS_SIMULATION_SCENARIO: DecisionScenario = validateDecisionScena
           label: 'Mark the route quietly and return at dusk',
           summary: 'Locks a nocturnal mystery arc for the following episode.',
           baseVotes: 41,
-          outcomeHeadline: 'Outcome locked: Dusk return route saved for next episode.',
+          outcomeHeadline: 'Dusk return route saved for next episode.',
           outcomeDescription:
             'The runtime commits the winning decision to session history and exports participation telemetry alongside the updated narrative state.',
           outcomeImageSrc: '/images/interactive/bears/papa-character-sheet.png',

@@ -137,9 +137,9 @@ export default async function WorkflowAssessmentPage() {
                   <li key={link.href} className="border-b border-white/10 pb-12 last:border-b-0 last:pb-0">
                     <SmoothAnchor
                       href={link.href}
-                      className="grid grid-cols-[2.9em_1fr] gap-x-12 text-white transition-colors hover:text-white/80"
+                      className="grid grid-cols-[2.9em_1fr] gap-x-12 text-white transition-colors hover:text-white"
                     >
-                      <span className="t-m2 text-white/80">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="t-m2 text-white">{String(index + 1).padStart(2, '0')}</span>
                       <span className="t-p-sm-sans">{link.label}</span>
                     </SmoothAnchor>
                   </li>
@@ -191,7 +191,7 @@ export default async function WorkflowAssessmentPage() {
               <ol className="mt-24 max-w-[42em]">
                 {nextSteps.map((step, index) => (
                   <li key={step.label} className="grid grid-cols-[2.9em_1fr] border-t border-white/20 py-20 first:border-t-0 first:pt-0 items-baseline">
-                    {/* <span className="t-m2 text-white/80">{String(index + 1).padStart(2, '0')}</span> */}
+                    {/* <span className="t-m2 text-white">{String(index + 1).padStart(2, '0')}</span> */}
                     <span className="size-8 bg-white shrink-0" />
                     <div>
                       {/* <p className="t-h4-sans text-white">{step.label}</p> */}

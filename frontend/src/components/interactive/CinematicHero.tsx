@@ -10,14 +10,17 @@ import {
   selectSimulationOption,
   type DecisionScenario,
 } from '@/lib/interactive/simulation'
+import { cn } from '@/lib/utils'
+import { cdnImageUrl } from '@/lib/cdn'
+import { InteractiveSimulation } from './InteractiveSimulation'
 
 type CinematicHeroProps = {
   contextLabel?: string
-  headlineSansBefore: string
-  headlineSerif: string
-  subheadline: string
+  headlineSansBefore?: string
+  headlineSerif?: string
+  subheadline?: string
   primaryCta: LinkAction
-  secondaryCta: LinkAction
+  secondaryCta?: LinkAction
   supportingLine?: string
   previewScenario?: DecisionScenario
   headingLevel?: 'd1' | 'd2'
@@ -33,46 +36,49 @@ export function CinematicHero({
   supportingLine,
   previewScenario,
   headingLevel = 'd1',
-}: CinematicHeroProps) {
-  const [simulation, setSimulation] = useState(() =>
-    previewScenario ? createSimulationState(previewScenario) : null,
-  )
-
-  const currentStep = simulation ? simulation.scenario.steps[simulation.activeStepIndex] : null
-  const selectedOption =
-    simulation && currentStep && simulation.selectedOptionId
-      ? currentStep.options.find((opt) => opt.id === simulation.selectedOptionId) ?? null
-      : null
-  const voteShares =
-    currentStep && simulation?.selectedOptionId
-      ? computeSimulatedVoteShares(currentStep.options, simulation.selectedOptionId)
-      : null
-
-  const activeImageSrc = selectedOption
-    ? selectedOption.outcomeImageSrc
-    : currentStep?.initialImageSrc
-  const activeImageAlt = selectedOption
-    ? selectedOption.outcomeImageAlt
-    : currentStep?.initialImageAlt
+  className,
+}: CinematicHeroProps & { className?: string }) {
 
   const headlineClass = headingLevel === 'd1' ? 't-d1-sans' : 't-d2-sans'
   const serifClass = headingLevel === 'd1' ? 't-d1-serif' : 't-d2-serif'
 
   return (
+    //   <div className={cn("relative z-40 ui-grid w-full items-center gap-y-fluid-[30,52]",
+    //     previewScenario ? '' : 'px-0'
+    //   )}>
+    //     <div
+    //       className={
+    //         cn([
+    //           'h-[calc(100vh)] w-full max-w-full sm:max-w-[65%] p-sms sm:h-auto md:h-[calc(100svh-(var(--Header-h)))] flex flex-col justify-end',
+    //           previewScenario
+    //             ? 'col-span-full space-y-28 mx-auto md:max-w-[32em] lg:max-w-[56em] xl:col-end-14 sm:justify-center'
+    //             : 'col-span-full space-y-28',
+    //         ])
+    //       }
+    //     ></div>
     <section
       data-header-theme="light"
-      className="relative isolate flex min-h-[92svh] items-center overflow-x-clip pt-[calc(var(--Header-h)+32px)] pb-fluid-[64,96] text-white"
+      className="relative flex min-h-screen items-center overflow-x-clip text-white"
     >
-      <div className="ui-grid w-full items-center gap-y-fluid-[36,52]">
+      <div className={cn("relative z-40 w-full flex-1 h-full min-h-[100vh] items-center gap-y-fluid-[30,52] flex max-lg:flex-col",
+        previewScenario ? 'px-sms' : 'px-0',
+      )}>
         <div
           className={
-            previewScenario
-              ? 'col-span-full space-y-28 lg:col-span-13'
-              : 'col-span-full space-y-28 lg:col-span-18'
+            cn([
+//  'w-full md:max-w-[68em] p-sms h-full flex flex-col',
+//               previewScenario
+//                 ? 'max-lg:min-h-[100svh] lg:w-[90%] lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[32em] lg:max-w-[56em] 
+              'w-full p-sms h-full flex flex-col',
+              previewScenario
+                ? 'max-lg:min-h-[100svh] lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[48em] lg:w-[90%] lg:max-w-[68em] justify-end lg:justify-center'
+                : 'space-y-28 h-[100svh] lg:pt-[var(--Header-h)] py-fluid-[76,106] justify-center md:justify-end md:max-w-[68em] lg:max-w-[68em]',
+              className
+            ])
           }
         >
           {contextLabel ? (
-            <p className="flex items-center gap-x-10 t-m2 text-white/80">
+            <p className="flex items-center gap-x-10 t-m2 text-white">
               <span
                 aria-hidden="true"
                 className="inline-block size-8 bg-[var(--interactive-coral)]"
@@ -81,54 +87,62 @@ export function CinematicHero({
             </p>
           ) : null}
 
-          <h1 className={`${headlineClass} max-w-[13.5em] text-balance`}>
+          <h1 className={`${headlineClass} mx-auto text-balance`}>
             {headlineSansBefore}
             <strong className={`${serifClass} font-normal`}>{headlineSerif}</strong>
           </h1>
 
-          <p className="t-p-lg-serif max-w-[34em] text-balance text-white leading-[1.3]">
+          { subheadline && <p className={cn("text-white text-balance",
+            previewScenario ? "t-h3-sans mx-auto" : "t-p-lg-sans"
+          )}>
             {subheadline}
-          </p>
+          </p>}
 
-          <div className="flex flex-wrap items-center gap-16 pt-8">
-            <CTAButton
-              href={primaryCta.href}
-              appearance="interactive"
-              analyticsLabel={primaryCta.label}
-              analyticsIntent={primaryCta.analyticsIntent}
-            >
-              {primaryCta.label}
-            </CTAButton>
-            <CTAButton
+          {supportingLine ? (
+            <p className="t-p-sm-sans text-sm w-[75%] text-white">{supportingLine}</p>
+          ) : null}
+
+          <div className={cn("w-full flex flex-wrap mx-auto gap-28",
+            previewScenario ? "justify-center lg:justify-start" : ""
+          )}>
+            {secondaryCta ? (<CTAButton
               href={secondaryCta.href}
               appearance="plain"
               analyticsLabel={secondaryCta.label}
               analyticsIntent={secondaryCta.analyticsIntent}
             >
               {secondaryCta.label}
+            </CTAButton>) : null}
+            <CTAButton
+              href={primaryCta.href}
+              appearance="interactive"
+              analyticsLabel={primaryCta.label}
+              analyticsIntent={primaryCta.analyticsIntent}
+              className="tracking-normal"
+            >
+              {primaryCta.label}
             </CTAButton>
           </div>
-
-          {supportingLine ? (
-            <p className="t-p-sm-sans pt-8 text-white/80">{supportingLine}</p>
-          ) : null}
         </div>
 
-        {simulation && currentStep && activeImageSrc && activeImageAlt ? (
-          <div className="col-span-full lg:col-span-11">
-            <div className="interactive-stage overflow-hidden">
+        {previewScenario && (
+          <div className="lg:pt-[var(--Header-h)]">
+            <InteractiveSimulation
+              scenario={previewScenario}
+            />
+            {/* <div className="interactive-stage overflow-hidden">
               <div className="flex items-center justify-between gap-12 border-b border-white/15 px-20 py-14">
-                <span className="t-p-sm-sans text-white/80">{simulation.scenario.statusLabel}</span>
+                <span className="t-p-sm-sans text-white">{simulation.scenario.statusLabel}</span>
                 {selectedOption ? (
                   <button
                     type="button"
                     onClick={() => setSimulation(resetSimulation(simulation))}
-                    className="t-p-sm-sans text-white/80 underline decoration-1 underline-offset-4 transition-colors hover:text-[var(--interactive-coral-hover)] interactive-focus cursor-pointer"
+                    className="t-p-sm-sans text-white underline decoration-1 underline-offset-4 transition-colors hover:text-[var(--interactive-coral-hover)] interactive-focus cursor-pointer"
                   >
                     Reset scene
                   </button>
                 ) : (
-                  <span className="t-m2 text-white/80">Try a choice</span>
+                  <span className="t-m2 text-white">Try a choice</span>
                 )}
               </div>
 
@@ -147,7 +161,7 @@ export function CinematicHero({
                     {selectedOption ? selectedOption.stateChangeLabel : 'Opening state · awaiting audience input'}
                   </span>
                   {selectedOption ? (
-                    <span className="rounded bg-[#010528]/85 px-10 py-6 t-m2 text-white/80">
+                    <span className="rounded bg-[#010528]/85 px-10 py-6 t-m2 text-white">
                       {selectedOption.entityReference}
                     </span>
                   ) : null}
@@ -193,13 +207,13 @@ export function CinematicHero({
                     )
                   })}
                 </div>
-                <p className="t-p-sm-sans text-white/80">
+                <p className="t-p-sm-sans text-white">
                   {selectedOption ? selectedOption.outcomeDescription : simulation.scenario.disclaimer}
                 </p>
               </div>
-            </div>
+            </div> */}
           </div>
-        ) : null}
+        )}
       </div>
     </section>
   )

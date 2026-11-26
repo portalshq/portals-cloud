@@ -76,9 +76,11 @@ export default async function InteractivePilotPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <main className="relative z-(--z-main) pt-[calc(var(--Header-h)+32px)] text-white">
-        <section className="ui-grid gap-y-fluid-[32,48] py-fluid-[48,76]">
+        <div className="pointer-events-none h-px w-full" aria-hidden="true" data-webgl-marker="scrollFrom" data-webgl-position="0" data-webgl-easing="easeInOut" />
+        <div className="pointer-events-none h-px w-full" aria-hidden="true" data-webgl-marker="scrollTo" data-webgl-position="0.96" />
+        <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[48,76]">
           <div className="col-span-full space-y-24 lg:col-span-14">
-            <p className="flex items-center gap-x-10 t-m2 text-white/80">
+            <p className="flex items-center gap-x-10 t-m2 text-white">
               <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
               <span>{INTERACTIVE_PILOT_OFFER.eyebrow}</span>
             </p>
@@ -86,14 +88,14 @@ export default async function InteractivePilotPage({
               Turn one creative concept into a{' '}
               <strong className="t-d2-serif font-normal">real audience experience.</strong>
             </h1>
-            <p className="t-p-lg-serif max-w-[34em] text-white leading-[1.3]">
-              A fixed-scope, one-time pilot built to test audience participation quickly—without discovery-call friction, custom engineering, or an annual contract.
+            <p className="t-p-lg-serif max-w-[34em] text-balance text-white leading-[1.3]">
+              Publish a live channel. Test audience participation quickly with in-network distribution.
             </p>
             <div className="flex flex-wrap items-baseline gap-x-14 pt-8">
               <span className="t-d2-sans tabular-nums text-white">
                 {INTERACTIVE_PILOT_OFFER.priceDisplay}
               </span>
-              <span className="t-m2 text-white/80">
+              <span className="t-p-sans text-white">
                 {INTERACTIVE_PILOT_OFFER.billingCadence}
               </span>
             </div>
@@ -130,13 +132,13 @@ export default async function InteractivePilotPage({
               <h2 className="t-h3-sans text-white">What is excluded</h2>
               <ul className="space-y-10">
                 {INTERACTIVE_PILOT_OFFER.exclusions.map((item) => (
-                  <li key={item} className="flex items-start gap-x-10 t-p-sans text-white/80">
+                  <li key={item} className="flex items-start gap-x-10 t-p-sans text-white">
                     <span aria-hidden="true">—</span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
-              <p className="border-t border-white/15 pt-16 t-p-sm-sans text-white/80">
+              <p className="border-t border-white/15 pt-16 t-p-sm-sans text-white">
                 {INTERACTIVE_PILOT_OFFER.commercialTermsNote}
               </p>
             </article>
@@ -152,7 +154,7 @@ export default async function InteractivePilotPage({
           <aside className="col-span-full space-y-20 lg:col-span-8">
             <div className="interactive-panel space-y-16 p-24">
               <h2 className="t-h3-sans text-white">After your first pilot</h2>
-              <p className="t-p-sm-sans text-white/80">
+              <p className="t-p-sm-sans text-white">
                 One clear purchase option today; recurring arrangements are scoped only after your first live episode validates audience participation.
               </p>
               <div className="space-y-14">
@@ -160,9 +162,9 @@ export default async function InteractivePilotPage({
                   <div key={tier.name} className="border-t border-white/15 pt-14">
                     <div className="flex items-baseline justify-between gap-8">
                       <span className="t-p-sans font-medium text-white">{tier.name}</span>
-                      <span className="t-m2 text-white/80">{tier.price}</span>
+                      <span className="t-m2 text-white">{tier.price}</span>
                     </div>
-                    <p className="mt-6 t-p-sm-sans text-white/80">{tier.motion}</p>
+                    <p className="mt-6 t-p-sm-sans text-white">{tier.motion}</p>
                   </div>
                 ))}
               </div>

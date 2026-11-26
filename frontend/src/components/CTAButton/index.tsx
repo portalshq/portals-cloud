@@ -20,6 +20,7 @@ type SharedProps = {
   children: ReactNode
   className?: string
   appearance?: 'default' | 'plain' | 'interactive'
+  size?: 'large' | 'regular'
   analyticsLabel?: string
   analyticsIntent?: string
   analyticsUseCase?: string
@@ -39,17 +40,23 @@ type ButtonProps = SharedProps & {
 type CTAButtonProps = LinkProps | ButtonProps
 
 const defaultClasses =
-  'inline-flex t-p-sm-sans justify-center items-center rounded h-48 gap-x-9 px-16 transition-[background-color,border-color,color,transform] duration-240 cursor-pointer interactive-focus'
+  'inline-flex shrink-0 t-p-sm-sans justify-center items-center gap-x-9 transition-[background-color,border-color,color,transform] duration-240 cursor-pointer interactive-focus'
+
+const sizeClasses = {
+  regular: 'h-48 rounded px-12 md:min-w-180 min-w-32',
+  large: 'h-56 rounded-md px-16 md:min-w-200 min-w-40 whitespace-normal',
+}
 
 const appearanceClasses = {
-  default: `md:min-w-180 w-fit border border-white/50 bg-white/8 backdrop-blur-[32px] text-white hover:bg-white/16 hover:border-white/80`,
-  plain: `gap-x-9 w-fit px-0 underline decoration-2 underline-offset-4 text-white hover:text-[var(--interactive-coral-hover)]`,
-  interactive: `md:min-w-180 w-fit px-24 border border-transparent bg-[var(--interactive-coral)] text-[var(--interactive-coral-fg)] font-medium hover:bg-[var(--interactive-coral-hover)] active:scale-[0.97] motion-reduce:active:scale-100`,
+  default: `w-fit border border-white/50 bg-white/8 backdrop-blur-[32px] text-white hover:bg-white/16 hover:border-white/80`,
+  plain: `gap-x-9 w-fit px-0 md:px-12 underline decoration-2 text-white underline-offset-4`,
+  interactive: `relative w-fit px-24 normal-case backdrop-blur-[1.45px] bg-[color-mix(in_srgb,_var(--interactive-coral)_50%,_transparent)] shadow-[inset_0_1px_1px_color-mix(in_srgb,_var(--interactive-coral-deep)_75%,_transparent)] tracking-tight hover:shadow-[inset_0_1px_0_color-mix(in_srgb,_var(--interactive-coral-deep)_40%,_white_33%),inset_0_0_16px_-4px_color-mix(in_srgb,_var(--interactive-coral-deep)_40%,_white_33%)] hover:bg-[color-mix(in_srgb,_var(--interactive-coral)_34%,_transparent)] hover:backdrop-blur-[1.39px] transition-all`,
 }
 
 export function CTAButton(props: CTAButtonProps) {
   const {
     appearance = 'default',
+    size = 'regular',
     analyticsLabel,
     analyticsIntent,
     analyticsUseCase,
@@ -57,7 +64,7 @@ export function CTAButton(props: CTAButtonProps) {
     className = '',
     ...elementProps
   } = props
-  const classes = [defaultClasses, appearanceClasses[appearance], className].join(' ')
+  const classes = [defaultClasses, sizeClasses[size], appearanceClasses[appearance], className].join(' ')
   const content = (
     <span className="inline-flex text-inherit items-center gap-x-9">
       {children}

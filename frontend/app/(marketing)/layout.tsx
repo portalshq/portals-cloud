@@ -1,5 +1,7 @@
 import { MarketingHeader } from '@/components/MarketingHeader'
 import { MarketingFooter } from '@/components/marketing/MarketingFooter'
+import { HeaderVisibilityProvider } from '@/components/HeaderVisibilityContext'
+import { MarketingPageContent } from '@/components/marketing/MarketingPageContent'
 import { getBlogPosts } from '@/sanity/lib/blog'
 import { getUseCases } from '@/sanity/lib/use-cases'
 
@@ -30,10 +32,10 @@ export default async function MarketingLayout({
 
   return (
     <div className="min-h-[100dvh] flex w-full min-w-0 flex-col text-foreground font-sans">
-      <div data-marketing-page-content className="flex min-w-0 flex-1 flex-col z-(--z-main)">
+      <HeaderVisibilityProvider>
         <MarketingHeader detailLabels={detailLabels} />
-        {children}
-      </div>
+        <MarketingPageContent>{children}</MarketingPageContent>
+      </HeaderVisibilityProvider>
       <MarketingFooter />
     </div>
   )

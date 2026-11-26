@@ -267,7 +267,7 @@ export function ContactLeadForm({
       <NoScriptLeadFallback />
       {status === 'error' ? <p role="alert" className="t-p-sm-sans text-white">{message}</p> : null}
       <CTAButton type="submit" className="js-lead-submit" disabled={status === 'submitting'} analyticsLabel="Contact Portals">
-        {status === 'submitting' ? 'sending...' : 'Contact us'}
+        {status === 'submitting' ? 'Sending...' : 'Contact us'}
         <ArrowRight aria-hidden="true" size={18} />
       </CTAButton>
     </form>

@@ -25,13 +25,13 @@ export function ConversionCTA({
     >
       <div className="ui-grid w-full gap-y-fluid-[28,40]">
         <div className="col-span-full mx-auto flex max-w-5xl flex-col items-start gap-y-28 lg:items-center lg:text-center">
-          <p className="flex items-center gap-x-10 t-m2 text-white/80">
+          {contextLabel && <p className="flex items-center gap-x-10 t-m2 text-white">
             <span
               aria-hidden="true"
               className="inline-block size-8 bg-[var(--interactive-coral)]"
             />
             <span>{contextLabel}</span>
-          </p>
+          </p>}
           <h2 className="t-global-cta_heading max-w-[14em] text-balance text-white">
             {headline}
           </h2>
@@ -40,6 +40,14 @@ export function ConversionCTA({
           </p>
           <div className="flex flex-wrap items-center gap-20 pt-8">
             <CTAButton
+              href={secondaryCta.href}
+              appearance={secondaryCta.appearance || "plain"}
+              analyticsLabel={secondaryCta.label}
+              analyticsIntent={secondaryCta.analyticsIntent}
+            >
+              {secondaryCta.label}
+            </CTAButton>
+            <CTAButton
               href={primaryCta.href}
               appearance="interactive"
               analyticsLabel={primaryCta.label}
@@ -47,17 +55,9 @@ export function ConversionCTA({
             >
               {primaryCta.label}
             </CTAButton>
-            <CTAButton
-              href={secondaryCta.href}
-              appearance="plain"
-              analyticsLabel={secondaryCta.label}
-              analyticsIntent={secondaryCta.analyticsIntent}
-            >
-              {secondaryCta.label}
-            </CTAButton>
           </div>
           {supportingLine ? (
-            <p className="t-p-sm-sans text-white/80">{supportingLine}</p>
+            <p className="t-p-sm-sans text-white">{supportingLine}</p>
           ) : null}
         </div>
       </div>

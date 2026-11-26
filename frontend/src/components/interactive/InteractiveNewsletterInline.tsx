@@ -79,7 +79,7 @@ export function InteractiveNewsletterInline({
   return (
     <form onSubmit={onSubmit} className="interactive-stage space-y-16 p-24 text-white">
       <div className="space-y-6">
-        <p className="t-m2 text-white/80">Massive Reality · Interactive Dispatch</p>
+        <p className="t-m2 text-white">Massive Reality · Interactive Dispatch</p>
         <h3 className="t-h3-sans text-white">Subscribe for new essays and pilot notes.</h3>
       </div>
 

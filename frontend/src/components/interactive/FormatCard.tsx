@@ -12,7 +12,7 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
   return (
     <article
       id={format.id}
-      className="group flex h-full flex-col overflow-hidden rounded border border-white/18 bg-[var(--interactive-navy-surface)]/85 transition-colors duration-240 hover:border-white/40"
+      className="group flex h-full flex-col overflow-hidden rounded bg-[var(--interactive-navy-surface)]/85 transition-colors duration-240"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--interactive-navy)]">
         <img
@@ -24,31 +24,31 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070C3B] via-transparent to-transparent"
         />
-        <div className="absolute top-14 left-14 flex items-center gap-x-8 rounded bg-[#010528]/85 px-10 py-6">
+        <div className="cursor-default absolute top-14 left-14 flex items-center gap-x-8 rounded bg-[#010528]/85 px-10 py-6">
           <span
             aria-hidden="true"
-            className={`size-8 ${isPilotReady ? 'bg-[var(--interactive-coral)]' : 'bg-white/70'}`}
+            className={`size-8 ${isPilotReady ? 'bg-[var(--interactive-coral)]' : 'bg-white'}`}
           />
-          <span className="t-m2 text-white">{format.index}</span>
+          <span className="t-m3 text-white">{format.index}</span>
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-16 p-24">
-        <div className="flex items-center justify-between gap-8">
+      <div className="flex flex-1 flex-col gap-8 p-24">
+        {format.statusLabel && <div className="flex items-center justify-between gap-8 cursor-default">
           <span
-            className={`inline-block rounded px-10 py-4 t-p-sm-sans ${
+            className={`inline-block rounded px-10 py-4 t-m3 ${
               isPilotReady
-                ? 'border border-[var(--interactive-coral-border)] bg-[var(--interactive-coral-soft)] text-white'
-                : 'border border-white/20 bg-white/5 text-white/80'
+                ? 'bg-[var(--interactive-coral-soft)] text-white'
+                : 'bg-white/5 text-white'
             }`}
           >
             {format.statusLabel}
           </span>
-        </div>
+        </div>}
 
-        <h3 className="t-h3-sans text-white">{format.title}</h3>
-        <p className="t-p-lg-serif text-white">{format.tagline}</p>
-        <p className="t-p-sans text-white">{format.description}</p>
+        <h3 className="t-h3-sans mt-12 text-white">{format.title}</h3>
+        {format.tagline && <p className="t-p-serif text-white">{format.tagline}</p>}
+        {format.description && <p className="t-p-sans text-white">{format.description}</p>}
 
         {showMechanics ? (
           <ul className="space-y-8 border-t border-white/15 pt-16">
@@ -61,15 +61,17 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
           </ul>
         ) : null}
 
-        <p className="t-p-sm-sans text-white/80">For: {format.buyers}</p>
+        { format.buyers && <p className="t-p-sm-sans text-white">For: {format.buyers}</p>}
 
         <div className="mt-auto pt-12">
           <Link
             href={format.ctaHref}
-            className="inline-flex items-center gap-x-8 t-p-sm-sans text-white underline decoration-2 underline-offset-4 transition-colors hover:text-[var(--interactive-coral-hover)] interactive-focus"
+            className="inline-flex items-center t-p-sm-sans text-white underline decoration-2 underline-offset-4 transition-colors interactive-focus"
           >
-            <span>{format.ctaLabel}</span>
-            <span aria-hidden="true">→</span>
+            <span>
+              {format.ctaLabel}
+              <span aria-hidden="true">{' →'}</span>
+            </span>
           </Link>
         </div>
       </div>

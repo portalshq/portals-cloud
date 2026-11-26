@@ -14,6 +14,12 @@ const staticHeaders: Record<string, PortalsHeaderProps> = {
       { href: '/interactive/pilot', label: 'pilot' },
     ],
   },
+  '/interactive/infrastructure': {
+    breadcrumb: [
+      { href: '/interactive', label: 'interactive' },
+      { href: '/interactive/infrastructure', label: 'infrastructure' },
+    ],
+  },
   '/interactive/formats': {
     breadcrumb: [
       { href: '/interactive', label: 'interactive' },

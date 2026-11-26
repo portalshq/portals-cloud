@@ -44,9 +44,9 @@ export function ProductFeature({
       data-header-theme="light"
       className="relative z-10 py-fluid-[76,106] text-white"
     >
-      <div className="ui-grid items-center gap-y-fluid-[32,48]">
+      <div className="ui-grid items-center gap-y-fluid-[30,52]">
         <div className="col-span-full space-y-24 lg:col-span-12">
-          <p className="flex items-center gap-x-10 t-m2 text-white/80">
+          <p className="flex items-center gap-x-10 t-m2 text-white">
             <span aria-hidden="true" className="inline-block size-8 bg-white" />
             <span>{contextLabel}</span>
           </p>
@@ -55,14 +55,6 @@ export function ProductFeature({
           <p className="t-p-sans max-w-[34em] text-white">{body}</p>
           <div className="flex flex-wrap items-center gap-20 pt-8">
             <CTAButton
-              href={primaryCta.href}
-              appearance="default"
-              analyticsLabel={primaryCta.label}
-              analyticsIntent={primaryCta.analyticsIntent}
-            >
-              {primaryCta.label}
-            </CTAButton>
-            <CTAButton
               href={secondaryCta.href}
               appearance="plain"
               analyticsLabel={secondaryCta.label}
@@ -70,15 +62,23 @@ export function ProductFeature({
             >
               {secondaryCta.label}
             </CTAButton>
+            <CTAButton
+              href={primaryCta.href}
+              appearance="default"
+              analyticsLabel={primaryCta.label}
+              analyticsIntent={primaryCta.analyticsIntent}
+            >
+              {primaryCta.label}
+            </CTAButton>
           </div>
-          <p className="t-p-sm-sans text-white/80">{footnote}</p>
+          <p className="t-p-sm-sans text-white">{footnote}</p>
         </div>
 
         <div className="col-span-full lg:col-span-11 lg:col-start-14">
           <div className="rounded border border-white/20 bg-white/10 p-16 backdrop-blur-[12px]">
             <div className="mb-12 flex flex-wrap items-center justify-between gap-8 border-b border-white/15 pb-12">
               <span className="t-m2 text-white">px://campaign/character/eliza</span>
-              <span className="t-m2 text-white/80">revision 8 · approved</span>
+              <span className="t-m2 text-white">revision 8 · approved</span>
             </div>
             <div className="grid grid-cols-2 gap-8">
               {PRODUCTION_PREVIEW_FRAMES.map((frame) => (
@@ -94,7 +94,7 @@ export function ProductFeature({
                 </div>
               ))}
             </div>
-            <div className="mt-12 grid grid-cols-3 gap-8 border-t border-white/15 pt-12 t-p-sm-sans text-white/80">
+            <div className="mt-12 grid grid-cols-3 gap-8 border-t border-white/15 pt-12 t-p-sm-sans text-white">
               <span>Identity locked</span>
               <span>Prompts preserved</span>
               <span>Lineage verifiable</span>

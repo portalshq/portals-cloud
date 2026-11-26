@@ -48,6 +48,9 @@
   --color-portals-surface-lowest: hsl(var(--portals-surface-lowest));
   --color-portals-surface-variant: hsl(var(--portals-surface-variant));
   --color-portals-border: hsl(var(--portals-border));
+  
+  --color-px-primary: hsl(var(--px-primary));
+  --color-px-secondary: hsl(var(--px-secondary));
 
   --font-sans: 'Geist', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -74,6 +77,12 @@
   --radius-xl: 0px;
 
   --width-fit: fit-content;
+  --height-fit: fit-content;
+  --max-width-fit: fit-content;
+  --max-height-fit: fit-content;
+  --min-width-fit: fit-content;
+  --min-height-fit: fit-content;
+  --size-fit: fit-content;
 }
 
 :root,
@@ -119,6 +128,9 @@
   --portals-surface-variant: 0 0% 16%;
   --portals-border: 0 0% 16%;
 
+  --px-primary: 54 85% 59%;
+  --px-secondary: 210 25% 56%;
+
   /* Portals Interactive identity tokens:
      Deep navy primary from portals.works + coral interactive accent from channels.
      Coral is reserved strictly for audience actions, interactive controls, active
@@ -128,7 +140,8 @@
   --interactive-navy-surface: #070C3B;
   --interactive-navy-elevated: #0C134F;
   --interactive-coral: #F06C49;
-  --interactive-coral-hover: #F58C70;
+  --interactive-coral-hover: rgb(227, 101, 66);
+  --interactive-coral-deep: #d24720;
   --interactive-coral-fg: #24110C;
   --interactive-coral-soft: rgb(240 108 73 / 0.14);
   --interactive-coral-border: rgb(240 108 73 / 0.48);
@@ -306,7 +319,7 @@
 
 /* Interactive surface utilities: deep navy elevation + coral focus discipline */
 .interactive-stage {
-  background: var(--interactive-navy-surface);
+  background: transparent;
   border: 1px solid rgb(255 255 255 / 0.18);
   border-radius: 8px;
 }

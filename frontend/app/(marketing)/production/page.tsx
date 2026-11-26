@@ -44,11 +44,11 @@ export default async function ProductionPlatformPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <VCS packageSpecifications={packageSpecifications} />
-      <CrossAwarenessStrip
-        placement={CROSS_AWARENESS_PLACEMENTS.productionPlatform}
-        accent="coral"
-      />
+      <VCS packageSpecifications={packageSpecifications}>
+        <CrossAwarenessStrip
+          placement={CROSS_AWARENESS_PLACEMENTS.productionPlatform}
+        />
+      </VCS>
     </>
   )
 }

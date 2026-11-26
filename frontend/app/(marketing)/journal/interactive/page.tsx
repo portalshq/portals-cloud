@@ -52,9 +52,9 @@ export default async function InteractiveJournalPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <main className="relative z-(--z-main) pt-[calc(var(--Header-h)+32px)] text-white">
-        <section className="ui-grid items-start gap-y-fluid-[32,48] py-fluid-[48,76]">
+        <section className="ui-grid items-start gap-y-fluid-[30,52] py-fluid-[48,76]">
           <div className="col-span-full space-y-24 lg:col-span-13">
-            <p className="flex items-center gap-x-10 t-m2 text-white/80">
+            <p className="flex items-center gap-x-10 t-m2 text-white">
               <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
               <span>Notes from the next medium</span>
             </p>
@@ -75,9 +75,9 @@ export default async function InteractiveJournalPage() {
         </section>
 
         {/* Three recurring editorial themes */}
-        <section className="ui-grid gap-y-fluid-[28,44] py-fluid-[48,76]">
+        <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[48,76]">
           <div className="col-span-full space-y-12">
-            <p className="t-m2 text-white/80">Editorial coverage</p>
+            <p className="t-m2 text-white">Editorial coverage</p>
             <h2 className="t-d2-sans max-w-[15em] text-balance">
               Three recurring areas of inquiry.
             </h2>
@@ -104,7 +104,7 @@ export default async function InteractiveJournalPage() {
         <section className="ui-grid gap-y-fluid-[24,36] py-fluid-[48,76]">
           <div className="col-span-full flex flex-wrap items-end justify-between gap-16">
             <div className="space-y-10">
-              <p className="t-m2 text-white/80">From the Portals archive</p>
+              <p className="t-m2 text-white">From the Portals archive</p>
               <h2 className="t-d2-sans">Published essays & production notes</h2>
             </div>
             <CTAButton href="/blog" appearance="plain" analyticsLabel="View all production blog posts">
@@ -123,7 +123,7 @@ export default async function InteractiveJournalPage() {
                     className="group flex flex-col justify-between gap-16 rounded border border-white/20 bg-white/10 p-24 backdrop-blur-[12px] transition-colors hover:border-white/45 hover:bg-white/15 interactive-focus"
                   >
                     <div className="space-y-10">
-                      {dateLabel ? <p className="t-m2 text-white/80">{dateLabel}</p> : null}
+                      {dateLabel ? <p className="t-m2 text-white">{dateLabel}</p> : null}
                       <h3 className="t-h3-sans text-white">{post.title}</h3>
                       {post.excerpt ? <p className="t-p-sm-sans text-white">{post.excerpt}</p> : null}
                     </div>

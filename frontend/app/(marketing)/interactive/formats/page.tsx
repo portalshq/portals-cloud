@@ -3,12 +3,16 @@ import {
   ConversionCTA,
   CrossAwarenessStrip,
   FormatCard,
+  ProductEcosystem,
 } from '@/components/interactive'
 import {
   CROSS_AWARENESS_PLACEMENTS,
+  ECOSYSTEM_OFFERINGS,
+  HOMEPAGE_CONTENT,
   INTERACTIVE_FORMATS,
 } from '@/lib/interactive/content'
 import { breadcrumbJsonLd, marketingMetadata } from '@/lib/seo'
+import { Capabilities } from '@/components/interactive/Capabilities'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Interactive Formats — Stories, Live Shows & Brand Experiences | portals',
@@ -22,27 +26,6 @@ export const metadata: Metadata = marketingMetadata({
     'interactive entertainment formats',
   ],
 })
-
-const PLATFORM_PILLARS = [
-  {
-    index: '01',
-    title: 'Production memory',
-    description:
-      'Persistent characters, worlds, approved assets, versions, and sign-off provenance stay linked across episodes.',
-  },
-  {
-    index: '02',
-    title: 'Interactive runtime',
-    description:
-      'Timed decision windows, validated audience actions, shared state transitions, and deterministic fallbacks.',
-  },
-  {
-    index: '03',
-    title: 'Repeatable formats',
-    description:
-      'Reusable episode structures that creative teams can customize and launch within a predictable budget.',
-  },
-] as const
 
 export default function InteractiveFormatsPage() {
   const structuredData = [
@@ -60,9 +43,11 @@ export default function InteractiveFormatsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <main className="relative z-(--z-main) pt-[calc(var(--Header-h)+32px)] text-white">
-        <section className="ui-grid gap-y-fluid-[28,44] py-fluid-[48,76]">
+        <div className="pointer-events-none h-px w-full" aria-hidden="true" data-webgl-marker="scrollFrom" data-webgl-position="0" data-webgl-easing="easeInOut" />
+        <div className="pointer-events-none h-px w-full" aria-hidden="true" data-webgl-marker="scrollTo" data-webgl-position="0.96" />
+        <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[48,76]">
           <div className="col-span-full space-y-24 lg:col-span-16">
-            <p className="flex items-center gap-x-10 t-m2 text-white/80">
+            <p className="flex items-center gap-x-10 t-m2 text-white">
               <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
               <span>Portals Interactive · Format portfolio</span>
             </p>
@@ -82,32 +67,19 @@ export default function InteractiveFormatsPage() {
               <FormatCard key={format.id} format={format} showMechanics />
             ))}
           </div>
-          <p className="col-span-full t-p-sm-sans text-white/80">
+          <p className="col-span-full t-p-sm-sans text-white">
             Interactive Story Episodes is currently offered as the fixed-price $1,500 Interactive Pilot template. Live Participatory Shows and Interactive Brand Experiences are exploratory concepts scoped per project.
           </p>
         </section>
 
-        <section className="ui-grid gap-y-fluid-[28,44] py-fluid-[64,96]">
-          <div className="col-span-full space-y-16 lg:col-span-14">
-            <p className="t-m2 text-white/80">Why formats scale</p>
-            <h2 className="t-d2-sans max-w-[14em] text-balance">
-              Three systems combined behind every repeatable format.
-            </h2>
-          </div>
+        <Capabilities />
 
-          <div className="col-span-full grid grid-cols-1 gap-20 lg:grid-cols-3">
-            {PLATFORM_PILLARS.map((pillar) => (
-              <article key={pillar.index} className="border-t border-white/25 pt-20 space-y-12">
-                <p className="flex items-center gap-x-8 t-m2 text-white">
-                  <span aria-hidden="true" className="size-8 bg-[var(--interactive-coral)]" />
-                  <span>{pillar.index}</span>
-                </p>
-                <h3 className="t-h3-sans text-white">{pillar.title}</h3>
-                <p className="t-p-sans text-white">{pillar.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <ProductEcosystem
+                  {...HOMEPAGE_CONTENT.ecosystem}
+                  offerings={ECOSYSTEM_OFFERINGS}
+                />
+
+        
 
         <CrossAwarenessStrip placement={CROSS_AWARENESS_PLACEMENTS.interactiveLanding} />
 

@@ -126,7 +126,7 @@ export function InteractivePilotForm({
         </p>
         <h3 className="t-h3-sans text-white">We have your pilot brief for {projectName}.</h3>
         <p className="t-p-lg-serif text-white">{confirmationMessage}</p>
-        <p className="t-p-sm-sans text-white/80">
+        <p className="t-p-sm-sans text-white">
           Next step: we confirm your selected format ({formatLabelForPilotFormat(formatId)}), verify schedule and asset requirements, and send the hosted $1,500 pilot checkout link and service agreement.
         </p>
         <div className="flex flex-wrap items-center gap-16 pt-8">
@@ -152,11 +152,11 @@ export function InteractivePilotForm({
       className="interactive-stage space-y-24 p-24 md:p-32 text-white"
     >
       <div className="space-y-8 border-b border-white/15 pb-20">
-        <p className="t-m2 text-white/80">Fixed-scope pilot intake</p>
+        <p className="t-m2 text-white">Fixed-scope pilot intake</p>
         <h3 className="t-h3-sans text-white">
           Reserve your {INTERACTIVE_PILOT_OFFER.priceDisplay} Interactive Pilot
         </h3>
-        <p className="t-p-sm-sans text-white/80">
+        <p className="t-p-sm-sans text-white">
           Share your concept and preferred window. We confirm scope and asset readiness, then send your hosted checkout link and kickoff briefing schedule.
         </p>
       </div>
@@ -375,7 +375,7 @@ export function InteractivePilotForm({
             onChange={(event) => setMarketingConsent(event.target.checked)}
             className="mt-4 size-18 shrink-0 accent-[var(--interactive-coral)] interactive-focus"
           />
-          <span className="t-p-sm-sans text-white/80">
+          <span className="t-p-sm-sans text-white">
             Send occasional updates from the Portals Interactive Journal (optional).
           </span>
         </label>
@@ -399,7 +399,7 @@ export function InteractivePilotForm({
             ? 'Submitting brief...'
             : `Continue to Interactive Pilot (${INTERACTIVE_PILOT_OFFER.priceDisplay})`}
         </CTAButton>
-        <p className="t-p-sm-sans text-white/80">
+        <p className="t-p-sm-sans text-white">
           No card charged until scope and dates are confirmed.
         </p>
       </div>

@@ -29,9 +29,9 @@ export default async function CheckoutCanceledPage({
     <main className="min-h-screen bg-[#010528] text-white">
       <section className="ui-grid py-fluid-[76,106]">
         <div className="col-span-full max-w-3xl">
-          <p className="t-p-sans uppercase tracking-[.16em] text-white/45">checkout canceled</p>
+          <p className="t-p-sans uppercase tracking-[.16em] text-white">checkout canceled</p>
           <h1 className="t-d2-sans mt-24 max-w-5xl">payment not completed.</h1>
-          <p className="t-p-lg-serif mt-32 max-w-3xl text-white/80">
+          <p className="t-p-lg-serif mt-32 max-w-3xl text-white">
             No charge was made. You can return to your pilot room and try again when ready.
           </p>
           <div className="mt-40 flex flex-wrap gap-16">

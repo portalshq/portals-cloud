@@ -20,7 +20,7 @@ export const INTERACTIVE_PILOT_WINDOWS = [
 export type InteractivePilotWindow = (typeof INTERACTIVE_PILOT_WINDOWS)[number]
 
 export const INTERACTIVE_PILOT_OFFER = {
-  eyebrow: 'Portals Interactive · Launch offer',
+  eyebrow: 'Launch offer',
   name: 'Interactive Pilot',
   tagline: 'Turn one creative concept into a real audience-participation experience.',
   priceAmountUsd: 1500,

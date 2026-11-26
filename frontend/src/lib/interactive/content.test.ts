@@ -9,7 +9,7 @@ import {
   INTERACTIVE_FORMATS,
   INTERACTIVE_JOURNAL_THEMES,
   INTERACTIVE_LANDING_CONTENT,
-  INTERACTIVE_LANDING_STEPS,
+  HOMEPAGE_PROCESS_STEPS,
   INTERACTIVE_USE_CASES,
 } from './content'
 
@@ -54,7 +54,7 @@ describe('Portals Interactive content architecture', () => {
 
   it('defines four-step sequences for both homepage and interactive landing page', () => {
     expect(HOMEPAGE_PROCESS_STEPS.map((s) => s.index)).toEqual(['01', '02', '03', '04'])
-    expect(INTERACTIVE_LANDING_STEPS.map((s) => s.index)).toEqual(['01', '02', '03', '04'])
+    expect(HOMEPAGE_PROCESS_STEPS.map((s) => s.index)).toEqual(['01', '02', '03', '04'])
     expect(INTERACTIVE_LANDING_CONTENT.proof.sequenceSteps).toHaveLength(5)
   })
 

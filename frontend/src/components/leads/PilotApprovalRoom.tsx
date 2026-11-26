@@ -170,7 +170,7 @@ function termsWithConflictValue(terms: RoomTerms, field: string, value: unknown)
 function toneClasses(tone: ReviewerStatusView['tone']) {
   if (tone === 'ok') return 'text-white'
   if (tone === 'warn') return 'text-white'
-  return 'text-white/80'
+  return 'text-white'
 }
 
 function hashSectionId(hash: string) {
@@ -1144,7 +1144,7 @@ export function PilotApprovalRoom({
       return (
         <div className="grid gap-10">
           {pilot.state === 'signed' && kickoffAvailability.length > 0 ? (
-            <label className="t-p-sm-sans text-white/70">
+            <label className="t-p-sm-sans text-white">
               Preferred launch slot
               <select className="mt-4 block w-full bg-white px-10 py-8 text-black" value={kickoffDate} onChange={(event) => setKickoffDate(event.target.value)}>
                 {kickoffAvailability.map((slot) => <option key={slot.date} value={slot.date}>{slot.label} ({slot.timezone})</option>)}
@@ -1238,7 +1238,7 @@ export function PilotApprovalRoom({
         sessionId && !pilot.payment?.paidAt ? (
           <div className="mt-24 rounded-sm border border-white/80 bg-white/10 px-18 py-16">
             <p className="t-p-sm-sans font-medium">Payment received. Finalizing your pilot record.</p>
-            <p className="mt-8 t-p-sm-sans text-white/80">This page refreshes the pilot status without leaving the room.</p>
+            <p className="mt-8 t-p-sm-sans text-white">This page refreshes the pilot status without leaving the room.</p>
           </div>
         ) : null
       }
@@ -1395,19 +1395,19 @@ export function PilotApprovalRoom({
         action={!canEditDraft ? requestAction('Scope') : null}
       >
         <dl className="grid gap-14 t-p-sm-sans">
-          {answers.productionStateBottleneck ? <div><dt className="text-white/80">Production-state bottleneck</dt><dd className="mt-2">{String(answers.productionStateBottleneck)}</dd></div> : null}
-          {answers.productionBaseline ? <div><dt className="text-white/80">Assessment baseline to validate</dt><dd className="mt-2">{String(answers.productionBaseline)}</dd></div> : null}
-          <div><dt className="text-white/80">Pilot workflow</dt><dd className="mt-2">{canEditDraft ? <RoomTextareaField minRows={3} value={String(answers.pilotWorkflow || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, pilotWorkflow: event.target.value }))} /> : String(answers.pilotWorkflow || answers.activeWorkflow || '-')}</dd></div>
-          <div><dt className="text-white/80">Production owner</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.productionOwner || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, productionOwner: event.target.value }))} /> : String(answers.productionOwner || '-')}</dd></div>
-          <div><dt className="text-white/80">Economic buyer</dt><dd className="mt-2">{String(answers.economicBuyer || '-')}</dd></div>
-          <div><dt className="text-white/80">Technical evaluator</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.technicalEvaluator || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, technicalEvaluator: event.target.value }))} /> : String(answers.technicalEvaluator || '-')}</dd></div>
-          <div><dt className="text-white/80">Historical projects</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.historicalProject || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, historicalProject: event.target.value }))} /> : String(answers.historicalProject || '-')}</dd></div>
-          <div><dt className="text-white/80">Participants</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.participantsRange || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, participantsRange: event.target.value }))} /> : String(answers.participantsRange || '-')}</dd></div>
-          <div id="integration-method" className="scroll-mt-36"><dt className="text-white/80">Integration method</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.integrationMethod || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, integrationMethod: event.target.value }))} /> : String(answers.integrationMethod || '-')}</dd></div>
-          <div id="data-classification" className="scroll-mt-36"><dt className="text-white/80">Data classification</dt><dd className="mt-2">{String(answers.dataClassification || '-')}</dd></div>
-          <div id="approval-path" className="scroll-mt-36"><dt className="text-white/80">Approval path</dt><dd className="mt-2">{String(answers.approvalPath || '-')}</dd></div>
+          {answers.productionStateBottleneck ? <div><dt className="text-white">Production-state bottleneck</dt><dd className="mt-2">{String(answers.productionStateBottleneck)}</dd></div> : null}
+          {answers.productionBaseline ? <div><dt className="text-white">Assessment baseline to validate</dt><dd className="mt-2">{String(answers.productionBaseline)}</dd></div> : null}
+          <div><dt className="text-white">Pilot workflow</dt><dd className="mt-2">{canEditDraft ? <RoomTextareaField minRows={3} value={String(answers.pilotWorkflow || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, pilotWorkflow: event.target.value }))} /> : String(answers.pilotWorkflow || answers.activeWorkflow || '-')}</dd></div>
+          <div><dt className="text-white">Production owner</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.productionOwner || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, productionOwner: event.target.value }))} /> : String(answers.productionOwner || '-')}</dd></div>
+          <div><dt className="text-white">Economic buyer</dt><dd className="mt-2">{String(answers.economicBuyer || '-')}</dd></div>
+          <div><dt className="text-white">Technical evaluator</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.technicalEvaluator || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, technicalEvaluator: event.target.value }))} /> : String(answers.technicalEvaluator || '-')}</dd></div>
+          <div><dt className="text-white">Historical projects</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.historicalProject || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, historicalProject: event.target.value }))} /> : String(answers.historicalProject || '-')}</dd></div>
+          <div><dt className="text-white">Participants</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.participantsRange || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, participantsRange: event.target.value }))} /> : String(answers.participantsRange || '-')}</dd></div>
+          <div id="integration-method" className="scroll-mt-36"><dt className="text-white">Integration method</dt><dd className="mt-2">{canEditDraft ? <RoomTextField value={String(answers.integrationMethod || '')} onChange={(event) => setDraftAnswers((current) => ({ ...current, integrationMethod: event.target.value }))} /> : String(answers.integrationMethod || '-')}</dd></div>
+          <div id="data-classification" className="scroll-mt-36"><dt className="text-white">Data classification</dt><dd className="mt-2">{String(answers.dataClassification || '-')}</dd></div>
+          <div id="approval-path" className="scroll-mt-36"><dt className="text-white">Approval path</dt><dd className="mt-2">{String(answers.approvalPath || '-')}</dd></div>
           <div id="pilot-start-date" className="scroll-mt-36">
-            <dt className="text-white/80">Pilot start date</dt>
+            <dt className="text-white">Pilot start date</dt>
             <dd className="mt-2">
               {canEditDraft ? (
                 <RoomTextField
@@ -1434,38 +1434,38 @@ export function PilotApprovalRoom({
       >
         {pilot.proposal ? (
           <dl className="grid gap-14 t-p-sm-sans">
-            <div><dt className="text-white/80">One-time pilot fee</dt><dd className="mt-2">{pilot.proposal.priceLabel}, due on signature.</dd></div>
-            <div><dt className="text-white/80">Pilot term</dt><dd className="mt-2">{pilot.proposal.termDays} days{pilot.proposal.termStart && pilot.proposal.termEnd ? `, ${formatCommercialDate(pilot.proposal.termStart)} to ${formatCommercialDate(pilot.proposal.termEnd)}` : ''}</dd></div>
+            <div><dt className="text-white">One-time pilot fee</dt><dd className="mt-2">{pilot.proposal.priceLabel}, due on signature.</dd></div>
+            <div><dt className="text-white">Pilot term</dt><dd className="mt-2">{pilot.proposal.termDays} days{pilot.proposal.termStart && pilot.proposal.termEnd ? `, ${formatCommercialDate(pilot.proposal.termStart)} to ${formatCommercialDate(pilot.proposal.termEnd)}` : ''}</dd></div>
             {pilot.proposal.offerVariantSlug ? (
-              <div><dt className="text-white/80">Pilot offer acceptance deadline</dt><dd className="mt-2">{offerAcceptanceCopy(pilot.proposal)}</dd></div>
+              <div><dt className="text-white">Pilot offer acceptance deadline</dt><dd className="mt-2">{offerAcceptanceCopy(pilot.proposal)}</dd></div>
             ) : null}
-            {formatCommercialDate(pilot.proposal.decisionDate) ? <div><dt className="text-white/80">Annual deployment decision deadline</dt><dd className="mt-2">{formatCommercialDate(pilot.proposal.decisionDate)}</dd></div> : null}
-            {pilot.proposal.creditDeadline ? <div><dt className="text-white/80">Annual plan credit deadline</dt><dd className="mt-2">{formatCommercialDate(pilot.proposal.creditDeadline)}. To receive the pilot fee as a credit toward your annual subscription, sign the annual order form by this date.</dd></div> : null}
+            {formatCommercialDate(pilot.proposal.decisionDate) ? <div><dt className="text-white">Annual deployment decision deadline</dt><dd className="mt-2">{formatCommercialDate(pilot.proposal.decisionDate)}</dd></div> : null}
+            {pilot.proposal.creditDeadline ? <div><dt className="text-white">Annual plan credit deadline</dt><dd className="mt-2">{formatCommercialDate(pilot.proposal.creditDeadline)}. To receive the pilot fee as a credit toward your annual subscription, sign the annual order form by this date.</dd></div> : null}
             {(pilot.proposal.annualCreditLabel || pilot.proposal.annualOption) ? (
-              <div><dt className="text-white/80">Pilot fee credited toward annual plan</dt><dd className="mt-2">{formatCommercialAmount(pilot.proposal.annualCreditAmount ?? pilot.proposal.priceAmount, pilot.proposal.currency)}{pilot.proposal.creditDeadline ? ` when the annual order form is signed by ${formatCommercialDate(pilot.proposal.creditDeadline)}` : ''}.</dd></div>
+              <div><dt className="text-white">Pilot fee credited toward annual plan</dt><dd className="mt-2">{formatCommercialAmount(pilot.proposal.annualCreditAmount ?? pilot.proposal.priceAmount, pilot.proposal.currency)}{pilot.proposal.creditDeadline ? ` when the annual order form is signed by ${formatCommercialDate(pilot.proposal.creditDeadline)}` : ''}.</dd></div>
             ) : null}
             {pilot.proposal.annualOption ? (
               <div id="annual-deployment-option" className="scroll-mt-36">
-                <dt className="text-white/80">Annual plan</dt>
+                <dt className="text-white">Annual plan</dt>
                 <dd className="mt-2">{pilot.proposal.annualOption.name}</dd>
                 <dl className="mt-12 grid gap-10 border-l border-white/30 pl-14">
-                  <div id="annual-price-acknowledgement" className="scroll-mt-36"><dt className="text-white/80">Monthly subscription rate</dt><dd className="mt-2">{pilot.proposal.annualOption.priceLabel} per month (billed annually)</dd></div>
+                  <div id="annual-price-acknowledgement" className="scroll-mt-36"><dt className="text-white">Monthly subscription rate</dt><dd className="mt-2">{pilot.proposal.annualOption.priceLabel} per month (billed annually)</dd></div>
                   <div>
-                    <dt className="text-white/80">Annual contract total</dt>
+                    <dt className="text-white">Annual contract total</dt>
                     <dd className="mt-2">{pilot.proposal.annualOption.annualTotal === null
                       ? 'Custom annual total, to be stated in the order form'
                       : `${formatCommercialAmount(pilot.proposal.annualOption.annualTotal, pilot.proposal.annualOption.currency)}`}</dd>
                   </div>
-                  <div><dt className="text-white/80">Annual plan setup fee</dt><dd className="mt-2">{pilot.proposal.annualOption.onboardingFee ? `${formatCommercialAmount(pilot.proposal.annualOption.onboardingFee, pilot.proposal.annualOption.currency)}, due at account creation.` : 'None.'}</dd></div>
+                  <div><dt className="text-white">Annual plan setup fee</dt><dd className="mt-2">{pilot.proposal.annualOption.onboardingFee ? `${formatCommercialAmount(pilot.proposal.annualOption.onboardingFee, pilot.proposal.annualOption.currency)}, due at account creation.` : 'None.'}</dd></div>
                 </dl>
               </div>
-            ) : <div id="annual-deployment-option" className="scroll-mt-36"><dt className="text-white/80">Annual plan</dt><dd className="mt-2">Not selected.</dd></div>}
-            {!pilot.proposal.annualOption ? <div id="annual-price-acknowledgement" className="scroll-mt-36"><dt className="text-white/80">Annual price acknowledgement</dt><dd className="mt-2">{answers.annualPriceAcknowledged ? 'Acknowledged' : 'Not yet acknowledged'}</dd></div> : null}
-            {pilot.payment?.invoiceId ? <div><dt className="text-white/80">Invoice</dt><dd className="mt-2"><a className="underline" href={String(pilot.payment.hostedInvoiceUrl || '#')} target="_blank" rel="noreferrer">{String(pilot.payment.invoiceId)}</a> · {String(pilot.payment.invoiceStatus || 'open')}</dd></div> : null}
-            {pilot.payment?.paymentStatus ? <div><dt className="text-white/80">Payment status</dt><dd className="mt-2 capitalize">{String(pilot.payment.paymentStatus)}</dd></div> : null}
+            ) : <div id="annual-deployment-option" className="scroll-mt-36"><dt className="text-white">Annual plan</dt><dd className="mt-2">Not selected.</dd></div>}
+            {!pilot.proposal.annualOption ? <div id="annual-price-acknowledgement" className="scroll-mt-36"><dt className="text-white">Annual price acknowledgement</dt><dd className="mt-2">{answers.annualPriceAcknowledged ? 'Acknowledged' : 'Not yet acknowledged'}</dd></div> : null}
+            {pilot.payment?.invoiceId ? <div><dt className="text-white">Invoice</dt><dd className="mt-2"><a className="underline" href={String(pilot.payment.hostedInvoiceUrl || '#')} target="_blank" rel="noreferrer">{String(pilot.payment.invoiceId)}</a> · {String(pilot.payment.invoiceStatus || 'open')}</dd></div> : null}
+            {pilot.payment?.paymentStatus ? <div><dt className="text-white">Payment status</dt><dd className="mt-2 capitalize">{String(pilot.payment.paymentStatus)}</dd></div> : null}
             {value ? (
               <div className="md:col-span-2">
-                <dt className="text-white/80">Auditable value estimate</dt>
+                <dt className="text-white">Auditable value estimate</dt>
                 <dd className="mt-2">{value.formula}</dd>
                 <dd className="mt-2">Range ${value.low.toLocaleString()} to ${value.high.toLocaleString()}, midpoint ${value.midpoint.toLocaleString()}</dd>
                 <dd className="mt-2 text-white">{value.frequency.label}, {value.hoursLoss.label} lost, {value.people.label} affected</dd>
@@ -1562,7 +1562,7 @@ export function PilotApprovalRoom({
             <div key={decision.key} className="flex justify-between gap-6 border-t border-white/80 pt-10 t-p-sm-sans">
               <div className='flex flex-col gap-8'>
                 <p>{decision.label}</p>
-                {decision.note && <p className='text-white/80'>{decision.note || ''}</p>}
+                {decision.note && <p className='text-white'>{decision.note || ''}</p>}
               </div>
               <p className="capitalize self-end shrink-0">{decision.decision.replace('-', ' ')}</p>
             </div>
@@ -1580,7 +1580,7 @@ export function PilotApprovalRoom({
         <dl className="grid gap-10 t-p-sm-sans">
           {reviewRows.map((row, index) => (
             <div key={row.section} className={`grid gap-4 ${index === reviewRows.length - 1 ? '' : 'border-b border-white/80 pb-10'}`}>
-              <dt className="text-white/80">{row.section}</dt>
+              <dt className="text-white">{row.section}</dt>
               <dd className={toneClasses(row.view.tone)}>{row.view.label}</dd>
             </div>  
           ))}
@@ -1639,7 +1639,7 @@ export function PilotApprovalRoom({
                       <Badge key={role} className="border border-white/10 px-8 py-2 t-p-sm-sans">{reviewerRoleLabel(role)}</Badge>
                     ))}
                   </div>
-                  <p className={`t-p-sm-sans`}>status: <span className={`t-p-sm-sans ${groupStatus === 'Confirmed' ? 'text-white/80' : 'text-white'}`}>{groupStatus}</span></p>
+                  <p className={`t-p-sm-sans`}>status: <span className={`t-p-sm-sans ${groupStatus === 'Confirmed' ? 'text-white' : 'text-white'}`}>{groupStatus}</span></p>
                   {invitationsUnlocked && inviteTarget ? (
                     <button onClick={() => void onInvite(inviteTarget)} disabled={busy} className={primaryButtonClasses}>Invite</button>
                   ) : invitationsUnlocked && resendTarget ? (
@@ -1659,7 +1659,7 @@ export function PilotApprovalRoom({
                     const stale = reviewer.status === 'reviewed' && reviewer.versionSeen < pilot.version
                     return (
                       <div key={reviewer.id} className="grid gap-8">
-                        <p className="t-p-sm-sans text-white/80">{reviewerRoleLabel(reviewer.role)}</p>
+                        <p className="t-p-sm-sans text-white">{reviewerRoleLabel(reviewer.role)}</p>
                         <div className="grid gap-8">
                           <p className={`t-p-sm-sans ${toneClasses(view.tone)}`}>
                             {view.label}
@@ -1753,11 +1753,11 @@ export function PilotApprovalRoom({
             <div className="mt-16 border-t border-white/80">
               <h2 className="t-h3-sans pt-28">Add Reviewer</h2>
               <div className="mt-8 grid gap-14 lg:grid-cols-[2fr_auto] lg:items-end">
-                <label className="t-p-sm-sans text-white/80">
+                <label className="t-p-sm-sans text-white">
                   Email
                   <RoomTextField className="mt-4" type="email" value={draftReviewerEmail} onChange={(event) => setDraftReviewerEmail(event.target.value)} placeholder="name@company.com" />
                 </label>
-                <label className="t-p-sm-sans text-white/80">
+                <label className="t-p-sm-sans text-white">
                   Role
                   <RoomSelectField className="mt-4" value={draftRole} onChange={(event) => setDraftRole(event.target.value as ReviewerRole)}>
                     {REVIEWER_ROLES.map((role) => (
@@ -1765,7 +1765,7 @@ export function PilotApprovalRoom({
                     ))}
                   </RoomSelectField>
                 </label>
-                <label className="t-p-sm-sans text-white/80">
+                <label className="t-p-sm-sans text-white">
                   Name
                   <RoomTextField className="mt-4" value={draftName} onChange={(event) => setDraftName(event.target.value)} placeholder="name and title" />
                 </label>
@@ -1791,7 +1791,7 @@ export function PilotApprovalRoom({
               <p className="mb-12 t-p-sm-sans text-white">The plan changed after your last review. Please re-review.</p>
             ) : null}
             <div className="grid gap-14">
-              <label className="t-p-sm-sans text-white/80">
+              <label className="t-p-sm-sans text-white">
                 Notes or requested changes
                 <RoomTextareaField
                   className="mt-4"
@@ -1826,11 +1826,11 @@ export function PilotApprovalRoom({
             {pilot.state === 'ready_sign' && canSign ? (
               <>
             <div className="grid gap-14">
-              <label className="t-p-sm-sans text-white/80">
+              <label className="t-p-sm-sans text-white">
                 Authorized signer name
                 <RoomTextField className="mt-4" value={signerName} onChange={(event) => setSignerName(event.target.value)} />
               </label>
-              <label className="t-p-sm-sans text-white/80">
+              <label className="t-p-sm-sans text-white">
                 Signer email
                 <RoomTextField className="mt-4" type="email" value={signerEmail} onChange={(event) => setSignerEmail(event.target.value)} />
               </label>
@@ -1841,7 +1841,7 @@ export function PilotApprovalRoom({
                 By selecting Confirm pilot &amp; purchase, I represent that I am authorized to accept these terms on behalf of this organization and agree to the Production Pilot Terms, Privacy Policy, and pilot scope shown above.
               </span>
             </label>
-            <p className="mt-12 t-p-sm-sans text-white/80">
+            <p className="mt-12 t-p-sm-sans text-white">
               Review the canonical <a className="underline" href="/terms-of-service" target="_blank" rel="noreferrer">Terms of Service</a>, <a className="underline" href="/privacy-policy" target="_blank" rel="noreferrer">Privacy Policy</a>, and <a className="underline" href="/security-and-architecture" target="_blank" rel="noreferrer">Security &amp; Architecture</a> documents before accepting.
             </p>
             <button onClick={() => void onSign()} disabled={busy || hasUnsavedChanges} className={`${accentButtonClasses} mt-18`}>
@@ -1867,7 +1867,7 @@ export function PilotApprovalRoom({
             <h2 className="t-h3-sans">Activity</h2>
             <ul className="mt-12 grid gap-8">
               {[...pilot.history].reverse().slice(0, 8).map((entry, index) => (
-                <li key={entry.at + index} className="t-p-sm-sans text-white/80">
+                <li key={entry.at + index} className="t-p-sm-sans text-white">
                   <span className="capitalize">{entry.action.replaceAll('_', ' ')}</span>
                   <span className="text-white"> {new Date(entry.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
                   {entry.note ? <span> - {entry.note}</span> : null}
