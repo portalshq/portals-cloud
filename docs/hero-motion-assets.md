@@ -20,8 +20,11 @@ Use these legal lowercase state identifiers in the final Aval state graph:
 | `aftermath-shield` | The shield knight protects a village, gate, or group. The pose must visibly differ from the sword aftermath. |
 
 Character motion, transformation, authored world motion, and state-to-state
-continuity belong in Aval. The live badge, audience presence, reactions, choice
-controls, story labels, and outcome copy remain semantic DOM.
+continuity belong in Aval. The social context remains DOM UI rather than baked
+into the media: the `● LIVE` badge, audience presence count, participant
+avatars/orbs, reaction pulses, vote accumulation around both options, the
+visitor's joined vote, choice controls, story labels, and outcome copy are all
+semantic or decorative DOM owned by the application.
 
 ## Authoring and compilation
 
@@ -58,7 +61,12 @@ export const HERO_AVAL_SOURCES: AvalSources = {
 
 At least one non-empty source is required before the Aval component mounts. An
 empty configuration renders the placeholder and intentionally issues no `.avl`
-request.
+request. `AvalHeroMotion` passes the current hero phase to Aval's declarative
+`state` option so restored branches initialize directly in `aftermath-sword` or
+`aftermath-shield`. The lazy media slot and configuration validation sit inside
+an application-owned error boundary; malformed configuration, a failed media
+chunk, or a fatal Aval error renders the static placeholder while preserving the
+story UI.
 
 After adding real sources, test every branch in supported desktop and mobile
 browsers, test reduced motion, and deliberately exercise Aval's fatal

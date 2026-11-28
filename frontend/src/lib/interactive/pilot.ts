@@ -205,6 +205,7 @@ export function buildInteractivePilotLeadPayload(
       analytics: options.analyticsConsentAccepted,
     },
     companyFax: options.companyFax ?? '',
+    whatBroughtYouHereOther: '',
     answers: {
       interest: 'interactive',
       question: briefLines.join('\n').slice(0, 2000),

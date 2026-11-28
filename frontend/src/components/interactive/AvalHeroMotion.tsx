@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   useAval,
   type AvalErrorDetail,
@@ -8,7 +8,6 @@ import {
 } from '@pixel-point/aval-react'
 import {
   heroPhaseToAvalState,
-  isExpectedAvalAbortError,
   type HeroPath,
   type HeroPhase,
 } from '@/lib/interactive/hero-state'
@@ -38,43 +37,15 @@ export function AvalHeroMotion({
     })
   }, [])
 
-  const { aval, AvalComponent } = useAval({
+  const { AvalComponent } = useAval({
     sources,
-    state: 'idle',
+    state: avalState,
     autoplay: true,
     autoBind: false,
     motion: 'auto',
     fit: 'contain',
     onError: handleError,
   })
-
-  useEffect(() => {
-    if (
-      fatalFailureCode ||
-      !aval.mounted ||
-      !aval.readyFor(avalState) ||
-      aval.requestedState === avalState
-    ) {
-      return
-    }
-
-    let active = true
-    void aval.setState(avalState).catch((error: unknown) => {
-      if (isExpectedAvalAbortError(error)) {
-        return
-      }
-      if (active) {
-        console.error('[homepage-hero] Aval state transition failed.', {
-          error,
-          requestedState: avalState,
-        })
-      }
-    })
-
-    return () => {
-      active = false
-    }
-  }, [aval, avalState, fatalFailureCode])
 
   if (fatalFailureCode) {
     return (

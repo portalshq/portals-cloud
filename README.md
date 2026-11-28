@@ -85,11 +85,14 @@ resolved `HeroPath` is available through the homepage hero context, mirrored as
 Reduced-motion visitors receive a static decision composition instead of the
 autoplay sequence.
 
-Aval is integrated through `@pixel-point/aval-react`, with application-owned
-fatal failure handling and an empty-by-default codec source boundary. No final
-hero media is included, and an empty source configuration makes no `.avl`
-requests. See [docs/hero-motion-assets.md](docs/hero-motion-assets.md) for the
-required authored states, source configuration location, and compiler workflow.
+Aval is integrated through `@pixel-point/aval-react` using the adapter's
+declarative state boundary. The application owns lazy-media, malformed-source,
+and fatal failure fallbacks; an empty-by-default codec source configuration
+makes no `.avl` requests. Live presence, audience avatars and reactions, vote
+accumulation, the visitor's joined vote, and outcome UI are DOM layers rather
+than authored media. No final hero media is included. See
+[docs/hero-motion-assets.md](docs/hero-motion-assets.md) for the required
+authored states, source configuration location, and compiler workflow.
 
 ## Infra target
 

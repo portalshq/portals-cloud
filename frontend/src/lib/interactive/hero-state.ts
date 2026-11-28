@@ -45,12 +45,14 @@ export const INITIAL_HERO_CONTROLLER_STATE: HeroControllerState = {
   reducedMotion: false,
 }
 
-const HERO_PHASE_DURATIONS_MS: Partial<Record<HeroPhase, number>> = {
-  idle: 2_000,
-  world: 2_000,
-  choice: 3_000,
-  'knight-sword': 3_000,
-  'knight-shield': 3_000,
+export const HERO_PHASE_DURATIONS_MS: Readonly<
+  Partial<Record<HeroPhase, number>>
+> = {
+  idle: 5_000,
+  world: 5_000,
+  choice: 5_000,
+  'knight-sword': 5_000,
+  'knight-shield': 5_000,
 }
 
 export function parseHeroPath(value: unknown): HeroPath | null {
@@ -176,8 +178,4 @@ export function getScheduledHeroTransition(
 
 export function heroPhaseToAvalState(phase: HeroPhase): Exclude<HeroPhase, 'boot'> {
   return phase === 'boot' ? 'idle' : phase
-}
-
-export function isExpectedAvalAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError'
 }

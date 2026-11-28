@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { configuredHeroAvalSources } from '@/components/interactive/heroMediaConfig'
 import {
   DEFAULT_HERO_PATH,
+  HERO_PHASE_DURATIONS_MS,
   INITIAL_HERO_CONTROLLER_STATE,
   createHydratedHeroState,
   getScheduledHeroTransition,
   heroControllerReducer,
   heroPhaseToAvalState,
-  isExpectedAvalAbortError,
   parseHeroPath,
   type HeroControllerState,
 } from './hero-state'
@@ -123,16 +124,18 @@ describe('homepage hero state controller', () => {
   it('centralizes one scheduled transition per timed state', () => {
     const idle = createHydratedHeroState(null, false)
     expect(getScheduledHeroTransition(idle)).toEqual({
-      delayMs: 2_000,
+      delayMs: HERO_PHASE_DURATIONS_MS.idle,
       event: { type: 'advance' },
     })
 
     const world = heroControllerReducer(idle, { type: 'advance' })
-    expect(getScheduledHeroTransition(world)?.delayMs).toBe(2_000)
+    expect(getScheduledHeroTransition(world)?.delayMs).toBe(
+      HERO_PHASE_DURATIONS_MS.world,
+    )
 
     const choice = heroControllerReducer(world, { type: 'advance' })
     expect(getScheduledHeroTransition(choice)).toEqual({
-      delayMs: 3_000,
+      delayMs: HERO_PHASE_DURATIONS_MS.choice,
       event: { type: 'automatic-resolution' },
     })
 
@@ -141,7 +144,7 @@ describe('homepage hero state controller', () => {
       path: 'shield',
     })
     expect(getScheduledHeroTransition(knight)).toEqual({
-      delayMs: 3_000,
+      delayMs: HERO_PHASE_DURATIONS_MS['knight-shield'],
       event: { type: 'advance' },
     })
 
@@ -150,12 +153,18 @@ describe('homepage hero state controller', () => {
     expect(getScheduledHeroTransition(INITIAL_HERO_CONTROLLER_STATE)).toBeNull()
   })
 
-  it('maps boot to Aval idle and recognizes latest-wins aborts only', () => {
+  it('maps boot to the authored Aval idle state', () => {
     expect(heroPhaseToAvalState('boot')).toBe('idle')
     expect(heroPhaseToAvalState('knight-shield')).toBe('knight-shield')
-    expect(isExpectedAvalAbortError(new DOMException('Superseded', 'AbortError'))).toBe(
-      true,
+  })
+
+  it('keeps the Aval media boundary empty by default and rejects blank configured URLs', () => {
+    expect(configuredHeroAvalSources({})).toBeNull()
+    expect(configuredHeroAvalSources({ h264: '/hero.h264.avl' })).toEqual({
+      h264: '/hero.h264.avl',
+    })
+    expect(() => configuredHeroAvalSources({ av1: '   ' })).toThrow(
+      /non-empty URL/,
     )
-    expect(isExpectedAvalAbortError(new Error('AbortError'))).toBe(false)
   })
 })

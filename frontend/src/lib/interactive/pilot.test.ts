@@ -102,6 +102,7 @@ describe('Interactive Pilot commercial model and boundary validation', () => {
     expect(payload.attribution.useCase).toBe('interactive-stories')
     expect(payload.consent.marketing).toBe(true)
     expect(payload.consent.analytics).toBe(true)
+    expect(payload.whatBroughtYouHereOther).toBe('')
     if (payload.submissionType === 'contact') {
       expect(payload.answers.interest).toBe('interactive')
       expect(payload.answers.question).toContain('$1,500')
