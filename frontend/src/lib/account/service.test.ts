@@ -163,6 +163,47 @@ describe('gateway identity', () => {
   })
 })
 
+describe('identity linking', () => {
+  it('binds a verified subject via the cognito bridge and reconciles every membership', async () => {
+    const h = createHarness()
+    await linkRepo(h)
+    h.store.cognitoSubjects.set('subject-member', 'member-1')
+    h.gateway.sessionSubject = 'subject-member'
+    const result = await h.service.linkIdentity('ut-member')
+    expect(result).toEqual({linked: true, accountCount: 1})
+    expect(h.gateway.callsTo('verifyUser')).toEqual([{userToken: 'ut-member'}])
+    expect(h.store.credentials.get('member-1')).toMatchObject({subjectId: 'subject-member'})
+    expect(h.store.credentials.get('member-1')?.refreshCiphertext).toBeUndefined()
+    expect(h.gateway.relationships.has(`${REPO_A}|user|subject-member|collaborator`)).toBe(true)
+    expect(h.logs.some((entry) => entry.event === 'identity.link.completed')).toBe(true)
+  })
+
+  it('relinks a connected user without touching the stored refresh credential', async () => {
+    const h = createHarness()
+    await connectIdentity(h, 'member-1', 'subject-member')
+    h.gateway.sessionSubject = 'subject-member'
+    const before = h.store.credentials.get('member-1')?.refreshCiphertext
+    const result = await h.service.linkIdentity('ut')
+    expect(result).toEqual({linked: true, accountCount: 1})
+    expect(h.store.credentials.get('member-1')?.refreshCiphertext).toBe(before)
+  })
+
+  it('reports no_account for an identity with no application user', async () => {
+    const h = createHarness()
+    h.gateway.sessionSubject = 'subject-stranger'
+    const result = await h.service.linkIdentity('ut')
+    expect(result).toEqual({linked: false, accountCount: 0})
+    expect(h.store.credentials.size).toBe(0)
+    expect(h.logs.some((entry) => entry.event === 'identity.link.no_account')).toBe(true)
+  })
+
+  it('propagates gateway verification failures', async () => {
+    const h = createHarness()
+    h.gateway.failOn.set('verifyUser', new AccountError('forbidden', 'expired'))
+    expect((await rejection(h.service.linkIdentity('bad'))).code).toBe('forbidden')
+  })
+})
+
 describe('projects', () => {
   it('links a repository the user owns, grants the platform owner, and records the project', async () => {
     const h = createHarness()

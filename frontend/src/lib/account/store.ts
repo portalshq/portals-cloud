@@ -40,6 +40,19 @@ export interface AccountStore {
   clearGatewayCredential(userId: string, at: Date): Promise<void>
   insertConnectSession(session: ConnectSession): Promise<void>
   consumeConnectSession(clientState: string, userId: string, now: Date): Promise<ConnectSession | null>
+  /**
+   * Resolve the application user whose Lore identity is the given gateway
+   * subject, via a stored credential or the legacy cognito_subject bridge.
+   */
+  findUserIdByGatewaySubject(subjectId: string): Promise<string | null>
+  /**
+   * Bind a verified gateway subject to a user without touching the refresh
+   * credential: rows inserted here carry no refresh_ciphertext, and an
+   * existing row keeps the one the web connect flow stored.
+   */
+  bindGatewaySubject(input: {userId: string; subjectId: string}): Promise<void>
+  /** Active customer_account ids the user belongs to. */
+  listMembershipAccountIds(userId: string): Promise<string[]>
 
   listGrants(accountId: string): Promise<GrantRecord[]>
   saveGrant(grant: GrantRecord): Promise<void>
@@ -229,6 +242,44 @@ export class PgAccountStore implements AccountStore {
     )
   }
 
+  async findUserIdByGatewaySubject(subjectId: string): Promise<string | null> {
+    const result = await this.db.query(
+      `SELECT user_id AS "userId" FROM gateway_credentials WHERE subject_id = $1
+       UNION
+       SELECT id AS "userId" FROM application_users WHERE cognito_subject = $1
+       LIMIT 1`,
+      [subjectId],
+    )
+    return result.rows[0]?.userId ?? null
+  }
+
+  async bindGatewaySubject(input: {userId: string; subjectId: string}): Promise<void> {
+    try {
+      await this.db.query(
+        `INSERT INTO gateway_credentials(user_id, subject_id)
+         VALUES ($1, $2)
+         ON CONFLICT (user_id) DO UPDATE
+           SET subject_id = EXCLUDED.subject_id,
+               disconnected_at = NULL, updated_at = now()`,
+        [input.userId, input.subjectId],
+      )
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new AccountError('conflict', 'That Lore identity is already connected to another user.')
+      }
+      throw error
+    }
+  }
+
+  async listMembershipAccountIds(userId: string): Promise<string[]> {
+    const result = await this.db.query(
+      `SELECT customer_account_id AS "accountId" FROM customer_memberships
+        WHERE user_id = $1 AND revoked_at IS NULL`,
+      [userId],
+    )
+    return result.rows.map((row: {accountId: string}) => row.accountId)
+  }
+
   async insertConnectSession(session: ConnectSession): Promise<void> {
     await this.db.query(
       `INSERT INTO gateway_connect_sessions(client_state, user_id, session_code, next_path, expires_at)
@@ -379,6 +430,8 @@ export class MemoryAccountStore implements AccountStore {
   readonly serviceAccounts = new Map<string, string>()
   readonly apiKeys = new Map<string, ApiKeyRecord>()
   readonly preferences = new Map<string, Preferences>()
+  /** Test/preview helper: gateway subject → application user (cognito_subject rows). */
+  readonly cognitoSubjects = new Map<string, string>()
 
   /** Test/preview helper: add an active member to an account. */
   seedMember(accountId: string, member: Omit<MemberRecord, 'gatewaySubjectId'>): void {
@@ -489,6 +542,33 @@ export class MemoryAccountStore implements AccountStore {
     }
     session.consumedAt = now
     return session
+  }
+
+  async findUserIdByGatewaySubject(subjectId: string): Promise<string | null> {
+    const credential = [...this.credentials.values()].find((entry) => entry.subjectId === subjectId)
+    return credential?.userId ?? this.cognitoSubjects.get(subjectId) ?? null
+  }
+
+  async bindGatewaySubject(input: {userId: string; subjectId: string}): Promise<void> {
+    const takenByOther = [...this.credentials.values()].some(
+      (credential) => credential.subjectId === input.subjectId && credential.userId !== input.userId,
+    )
+    if (takenByOther) throw new AccountError('conflict', 'That Lore identity is already connected to another user.')
+    const existing = this.credentials.get(input.userId)
+    this.credentials.set(input.userId, {
+      userId: input.userId,
+      subjectId: input.subjectId,
+      refreshCiphertext: existing?.refreshCiphertext,
+      connectedAt: existing?.connectedAt ?? new Date(),
+    })
+  }
+
+  async listMembershipAccountIds(userId: string): Promise<string[]> {
+    return [...new Set(
+      [...this.members.values()]
+        .filter((member) => member.userId === userId && !member.revokedAt)
+        .map((member) => member.accountId),
+    )]
   }
 
   async listGrants(accountId: string): Promise<GrantRecord[]> {

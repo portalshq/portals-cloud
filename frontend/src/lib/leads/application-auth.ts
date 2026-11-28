@@ -11,6 +11,19 @@ const MAGIC_LINK_MAX_AGE_SECONDS = 60 * 15
 export type ApplicationRole = 'owner' | 'admin' | 'member'
 export type PilotMemberRole = 'owner' | 'participant' | 'approver' | 'signer'
 
+/**
+ * Converge gateway repository access for the account after a membership
+ * grant. Dynamic import keeps the account gateway stack out of this module's
+ * static graph (this file is imported by most leads modules); the reconcile
+ * is fire-and-forget so a gateway outage can never fail an auth path.
+ */
+function reconcileRepositoryAccess(customerAccountId: string | undefined): void {
+  if (!customerAccountId || leadsDryRun()) return
+  void import('@/lib/account/index.server')
+    .then((module) => module.scheduleAccessReconcile(customerAccountId))
+    .catch(() => undefined)
+}
+
 const PILOT_MEMBER_ROLE_PRIVILEGE: Record<PilotMemberRole, number> = {
   owner: 4,
   signer: 3,
@@ -383,6 +396,7 @@ export async function ensurePilotCustomerAccount(input: {
       )
     }
     await client.query('COMMIT')
+    reconcileRepositoryAccess(customer.id)
     return { user, customer }
   } catch (error) {
     await client.query('ROLLBACK')
@@ -431,6 +445,9 @@ export async function ensurePortalsTeamAccess(user: ApplicationUser): Promise<vo
       )
     }
     await client.query('COMMIT')
+    for (const { customerAccountId } of pairs) {
+      reconcileRepositoryAccess(customerAccountId)
+    }
   } catch (error) {
     await client.query('ROLLBACK')
     throw error
@@ -550,6 +567,7 @@ export async function consumeMagicLink(token: string): Promise<{ sessionToken: s
       [hashValue(sessionToken), row.user_id],
     )
     await client.query('COMMIT')
+    reconcileRepositoryAccess(row.customer_account_id ?? undefined)
     const user = await getApplicationUserById(row.user_id)
     return user ? { sessionToken, user, nextPath: row.next_path || undefined } : null
   } catch (error) {
@@ -795,6 +813,7 @@ export async function invitePilotMember(input: {
       [customerAccountId, input.pilotId, user.id, JSON.stringify({ role: input.role })],
     )
     await client.query('COMMIT')
+    reconcileRepositoryAccess(customerAccountId)
     return { user, customerAccountId }
   } catch (error) {
     await client.query('ROLLBACK')
@@ -875,6 +894,7 @@ export async function ensurePilotRecipientAccess(input: {
       [input.pilotId, user.id, input.pilotRole],
     )
     await client.query('COMMIT')
+    reconcileRepositoryAccess(customerAccountId)
     return { user, customerAccountId }
   } catch (error) {
     await client.query('ROLLBACK')

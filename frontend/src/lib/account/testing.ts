@@ -65,6 +65,11 @@ export class FakeGateway implements GatewayPort {
     return this.permissions
   }
 
+  async verifyUser(userToken: string): Promise<{userId: string}> {
+    this.record('verifyUser', {userToken})
+    return {userId: this.sessionSubject}
+  }
+
   async issueApiKey(input: {serviceAccountId: string; displayName: string; lifetimeDays: number}): Promise<string> {
     this.record('issueApiKey', input)
     return this.nextKey

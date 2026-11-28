@@ -114,6 +114,28 @@ export class AccountService {
     return credential ? {connected: true, subjectId: credential.subjectId} : {connected: false}
   }
 
+  /**
+   * Bind a verified gateway user token to the application user who owns that
+   * Lore identity, then reconcile every account they belong to. px clients
+   * call this after sign-in (or when a repository denies access) so access
+   * granted through the account works without a web sign-in.
+   */
+  async linkIdentity(userToken: string): Promise<{linked: boolean; accountCount: number}> {
+    const {userId: subjectId} = await this.deps.gateway.verifyUser(userToken)
+    const applicationUserId = await this.deps.store.findUserIdByGatewaySubject(subjectId)
+    if (!applicationUserId) {
+      this.deps.log('identity.link.no_account', {subjectId})
+      return {linked: false, accountCount: 0}
+    }
+    await this.deps.store.bindGatewaySubject({userId: applicationUserId, subjectId})
+    const accountIds = await this.deps.store.listMembershipAccountIds(applicationUserId)
+    for (const accountId of accountIds) {
+      await this.reconcileAccess(accountId)
+    }
+    this.deps.log('identity.link.completed', {userId: applicationUserId, subjectId, accountCount: accountIds.length})
+    return {linked: true, accountCount: accountIds.length}
+  }
+
   private async activeCredential(userId: string): Promise<GatewayCredential | null> {
     const credential = await this.deps.store.getGatewayCredential(userId)
     return credential && !credential.disconnectedAt && credential.refreshCiphertext ? credential : null
