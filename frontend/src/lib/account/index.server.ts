@@ -1,0 +1,40 @@
+import 'server-only'
+import {randomUUID} from 'node:crypto'
+import {decryptJson, encryptJson} from '@/lib/leads/crypto'
+import {leadPool, leadsDryRun} from '@/lib/leads/store'
+import {createLazyGateway} from './gateway'
+import {createLiveGateway, liveGatewayConfigFromEnv} from './gateway-live'
+import {AccountService} from './service'
+import {MemoryAccountStore, PgAccountStore, type AccountStore} from './store'
+import {AccountError} from './types'
+
+const globalForAccount = globalThis as typeof globalThis & {
+  portalsAccountService?: AccountService
+  portalsAccountMemoryStore?: MemoryAccountStore
+}
+
+function requiredEnv(name: string): string {
+  const value = process.env[name]?.trim()
+  if (!value) throw new AccountError('unavailable', `${name} is required for account authorization.`)
+  return value
+}
+
+function accountStore(): AccountStore {
+  if (leadsDryRun()) return (globalForAccount.portalsAccountMemoryStore ??= new MemoryAccountStore())
+  return new PgAccountStore(leadPool())
+}
+
+/** Process-wide account service wired to the configured database and gateway. */
+export function accountService(): AccountService {
+  return (globalForAccount.portalsAccountService ??= new AccountService({
+    store: accountStore(),
+    gateway: createLazyGateway(() => createLiveGateway(liveGatewayConfigFromEnv())),
+    now: () => new Date(),
+    randomId: randomUUID,
+    encrypt: encryptJson,
+    decrypt: decryptJson,
+    platformApiKey: () => requiredEnv('PLATFORM_SERVICE_ACCOUNT_API_KEY'),
+    platformSubjectId: () => requiredEnv('PLATFORM_SERVICE_ACCOUNT_ID'),
+    log: (event, fields) => console.debug('[account]', event, fields ?? {}),
+  }))
+}

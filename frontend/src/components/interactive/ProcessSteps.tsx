@@ -4,7 +4,7 @@ import type { LinkAction, ProcessStepItem } from '@/lib/interactive/content'
 
 type ProcessStepsProps = {
   id?: string
-  contextLabel: string
+  contextLabel?: string
   headline: string
   description: string
   steps: readonly ProcessStepItem[]
@@ -38,7 +38,7 @@ export function ProcessSteps({
       data-header-theme="light"
       className="relative z-10 py-fluid-[76,106] text-white"
     >
-      <div className="ui-grid gap-y-fluid-[30,52] space-y-20">
+      <div className="ui-grid gap-y-fluid-[32,40] space-y-20">
         <div className="col-span-full space-y-20 lg:col-span-14">
           {contextLabel && (
             <p className="flex items-center gap-x-10 t-m2 text-white">
@@ -46,27 +46,12 @@ export function ProcessSteps({
             </p>
           )}
           <h2 className="t-d2-sans max-w-[14em] text-balance">{headline}</h2>
-          <div className="flex max-md:flex-col w-full gap-20 md:items-end">
-            <p className="t-p-serif flex-1 w-full text-white">{description}</p>
-              {cta ? (
-              <div className="pt-8">
-                <CTAButton
-                  href={cta.href}
-                  appearance="interactive"
-                  analyticsLabel={cta.label}
-                  analyticsIntent={cta.analyticsIntent}
-                >
-                  {cta.label}
-                </CTAButton>
-              </div>
-            ) : null}
-          </div>
         </div>
 
         <ol 
           onMouseEnter={(e) => syncCardOffsets(e.currentTarget)}
           onMouseMove={handleGridMouseMove}
-          className="relative col-span-full grid grid-cols-1 gap-[2px] sm:grid-cols-2 lg:grid-cols-4"
+          className="relative col-span-full m-0 grid grid-cols-1 gap-[2px] sm:grid-cols-2 lg:grid-cols-4"
         >
           {steps.map((step) => (
             <li 
@@ -95,8 +80,21 @@ export function ProcessSteps({
             </li>
           ))}
         </ol>
-
-        
+        <div className="col-span-full flex max-md:flex-col w-full gap-32 md:gap-40">
+          <p className="t-p-lg-sans text-white max-w-[24em] w-fit">{description}</p>
+          {cta ? (
+          <div className="pt-8">
+            <CTAButton
+              href={cta.href}
+              appearance="interactive"
+              analyticsLabel={cta.label}
+              analyticsIntent={cta.analyticsIntent}
+            >
+              {cta.label}
+            </CTAButton>
+          </div>
+        ) : null}
+        </div>
       </div>
     </section>
   )

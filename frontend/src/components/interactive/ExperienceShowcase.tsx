@@ -6,7 +6,7 @@ import { InteractiveSimulation } from './InteractiveSimulation'
 
 type ExperienceShowcaseProps = {
   id?: string
-  contextLabel: string
+  contextLabel?: string
   headline: string
   description: string
   scenario: DecisionScenario
@@ -37,7 +37,7 @@ export function ExperienceShowcase({
       <div className="ui-grid">
       <div className="ui-grid p-0 col-span-full gap-y-fluid-[30,52]">
         <div className="col-span-full max-w-[42em] space-y-20 md:col-span-10 xl:-col-end-13">
-          <p className="flex col-span-full items-center mb-20 gap-x-10 t-m2">
+          <p className="flex col-span-full items-center gap-x-10 t-m2">
             <span>{contextLabel}</span>
           </p>
           <h2 className="t-d2-sans max-w-[14em] text-balance">{headline}</h2>

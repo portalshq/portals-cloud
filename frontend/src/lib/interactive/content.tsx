@@ -35,7 +35,7 @@ export type EcosystemOffering = {
   readonly description: string
   readonly ctaLabel: string
   readonly href: string
-  readonly accent: string
+  readonly accent?: string
   readonly image?: string
 }
 
@@ -77,7 +77,7 @@ export const INTERACTIVE_FORMATS: readonly InteractiveFormat[] = [
   {
     id: 'interactive-stories',
     index: '01',
-    title: 'Interactive Stories',
+    title: 'Interactive Entertainment',
     shortTitle: 'Interactive Story Episodes',
     tagline: 'Stories shaped by audience decisions.',
     // description:
@@ -163,16 +163,15 @@ export const PLATFORM_PILLARS = [
 export const ECOSYSTEM_OFFERINGS: readonly EcosystemOffering[] = [
   {
     id: 'interactive',
-    // index: '01',
+    index: '01',
     name: 'interactive entertainment',
-    // role: 'Audience-facing experiences',
-    // headline: 'Create experiences audiences can influence.',
+    role: 'Audience-facing experiences',
+    headline: 'Create experiences audiences can influence.',
     description:
       'Design and run live interactive entertainment using the toolkit for programmable content.',
     ctaLabel: 'Explore Interactive',
     href: '/interactive',
     image: cdnImageUrl('group_friends.png'),
-    formatting: "overflow-hidden transition-all hover:text-shadow-[0_2px_2px_rgba(0,0,0,1)] border border-[var(--interactive-coral-border)]/50 bg-[var(--interactive-navy-surface)]/95 hover:border-[var(--interactive-coral-border)]/90 md:col-span-2 md:aspect-[3/1]",
     accent: `
     before:content-[''] before:pointer-events-none before:absolute before:inset-0 before:z-[1]
   before:bg-[radial-gradient(circle_at_top_right,var(--interactive-navy-surface),transparent_100%)]
@@ -187,27 +186,25 @@ export const ECOSYSTEM_OFFERINGS: readonly EcosystemOffering[] = [
   },
   {
     id: 'production',
-    // index: '02',
+    index: '02',
     name: 'portals production',
-    // role: 'Production infrastructure',
-    // headline: 'Keep creative production moving.',
+    role: 'Production infrastructure',
+    headline: 'Keep creative production moving.',
     description:
       'Manage project history, approved assets, production context, and creative workflows with tools built for modern media teams.',
     ctaLabel: 'Explore Production',
     href: '/production',
-    formatting: 'border border-white/50 bg-white/20 backdrop-blur-[12px] hover:border-white hover:bg-white/25 md:col-span-1 md:aspect-[4/3]',
   },
   {
     id: 'px',
-    // index: '03',
+    index: '03',
     name: 'px',
-    // role: 'Open entity foundation',
-    // headline: 'Media production for agents.',
+    role: 'Open entity foundation',
+    headline: 'Media production for agents.',
     description:
       'Bring your AI agents and creative tools into one persistent mulitmedia project using px.',
     ctaLabel: 'Explore PX',
     href: '/px',
-    formatting: 'bg-[var(--color-px-primary)] text-black! md:col-span-1 md:aspect-[4/3]',
   },
 ] as const
 
@@ -442,7 +439,7 @@ export const HOMEPAGE_CONTENT = {
   hero: {
     headlineSansBefore: 'adaptive entertainment that earns every fan',
     subheadline:
-      'Ship live experiences. Explore audience participation. Create emergent stories. ',
+      'Ship live experiences. Build audience participation. Create emergent stories. ',
       primaryCta: {
         href: '/interactive',
         label: 'Launch a channel',
@@ -485,11 +482,10 @@ export const HOMEPAGE_CONTENT = {
       label: 'See how it works',
       analyticsIntent: 'interactive_how_it_works',
     },
-    footnote:
-      'Interactive functionality and live-session availability are identified within each experience.',
+    // footnote: 'Interactive functionality and live-session availability are identified within each experience.',
   },
   formats: {
-    contextLabel: 'Ship New Formats',
+    // contextLabel: 'Ship New Formats',
     headline: "Launch something audiences haven't experienced before.",
     // description:
     //   'From episodic storytelling to live events and branded entertainment, Portals is building repeatable formats for collective participation.',
@@ -511,7 +507,7 @@ export const HOMEPAGE_CONTENT = {
   },
   howItWorks: {
     // contextLabel: 'Make something interactive',
-    headline: 'Your concept, delivered in a new format.',
+    headline: 'Deliver your concept in new formats.',
     // description:
     //   'You bring the creative vision. Portals provides a practical, fixed-scope path to pilot it with a real audience.',
     // cta: {
@@ -519,6 +515,13 @@ export const HOMEPAGE_CONTENT = {
     //   label: 'Start an Interactive Pilot',
     //   analyticsIntent: 'interactive_pilot',
     // },
+    description:
+      'Create, publish, and host diverse interactive formats with in-network distribution.',
+    cta: {
+      href: '/interactive/formats',
+      label: 'Explore Interactive Entertainment',
+      analyticsIntent: 'interactive_formats',
+    },
   },
   productionFeature: {
     contextLabel: 'The infrastructure behind the experience',

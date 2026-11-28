@@ -70,11 +70,10 @@ export function ProductEcosystem({
                 key={offering.id}
                 className={cn(
                   'group relative flex flex-col justify-between gap-20 rounded p-24 transition-colors duration-240 interactive-focus',
-                  offering.formatting,
                   offering.accent
                 )}
               >
-               {offering.image && (
+               {false && (
                   <>
                     <div
                       aria-hidden="true"

@@ -2,7 +2,7 @@ import { CTAButton } from '@/components/CTAButton'
 import type { LinkAction } from '@/lib/interactive/content'
 
 type ConversionCTAProps = {
-  contextLabel: string
+  contextLabel?: string
   headline: string
   description: string
   primaryCta: LinkAction
@@ -41,7 +41,7 @@ export function ConversionCTA({
           <div className="flex flex-wrap items-center gap-20 pt-8">
             <CTAButton
               href={secondaryCta.href}
-              appearance={secondaryCta.appearance || "plain"}
+
               analyticsLabel={secondaryCta.label}
               analyticsIntent={secondaryCta.analyticsIntent}
             >

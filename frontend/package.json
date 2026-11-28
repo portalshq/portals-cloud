@@ -18,10 +18,16 @@
     "backfill:apollo": "tsx scripts/backfill-apollo-leads.ts",
     "test:leads": "node --import ./scripts/test-leads-setup.mjs --import tsx --test src/lib/leads/*.test.ts",
     "test:interactive": "vitest run --config vitest.config.ts --coverage",
-    "test:px-telemetry": "node --import ./scripts/test-leads-setup.mjs --import tsx --test app/api/px/px-telemetry.test.ts"
+    "test:px-telemetry": "node --import ./scripts/test-leads-setup.mjs --import tsx --test app/api/px/px-telemetry.test.ts",
+    "test:account": "vitest run --config vitest.account.config.ts --coverage",
+    "vendor:viewer": "node scripts/vendor-viewer.mjs",
+    "check:viewer": "node scripts/vendor-viewer.mjs --check"
   },
   "devDependencies": {
+    "@grpc/grpc-js": "^1.11.3",
+    "@grpc/proto-loader": "^0.7.13",
     "@hookform/resolvers": "^3.10.0",
+    "@portalshq/capability-identity": "^0.7.0",
     "@radix-ui/react-accordion": "^1.2.4",
     "@radix-ui/react-alert-dialog": "^1.1.7",
     "@radix-ui/react-aspect-ratio": "^1.1.3",

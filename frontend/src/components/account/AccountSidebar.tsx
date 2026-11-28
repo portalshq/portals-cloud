@@ -13,6 +13,11 @@ type AccountPilotLink = {
   label?: string
 }
 
+type AccountSectionLink = {
+  href: string
+  label: string
+}
+
 type AccountLink = {
   id: string
   href: string
@@ -25,9 +30,11 @@ export function AccountSidebar({
   accountHref,
   pilots,
   accounts,
+  sections = [],
 }: {
   accountName: string
   accountHref: string
+  sections?: AccountSectionLink[]
   pilots: AccountPilotLink[]
   accounts?: AccountLink[]
 }) {
@@ -70,6 +77,24 @@ export function AccountSidebar({
         >
           Account
         </Link>
+        {sections.map((section) => {
+          const active = pathname === section.href || pathname.startsWith(`${section.href}/`)
+          return (
+            <Link
+              key={section.href}
+              href={section.href}
+              onClick={isMobileView ? () => setIsOpen(false) : undefined}
+              aria-current={active ? 'page' : undefined}
+              className={`block rounded shrink-0 border px-16 py-12 t-p-sm-sans transition-colors ${
+                active
+                  ? 'border-white bg-white text-[#07112C]'
+                  : 'border-white/30 text-white hover:border-white'
+              }`}
+            >
+              {section.label}
+            </Link>
+          )
+        })}
         {pilots.map((pilot) => {
           const active = pathname === pilot.href || pathname.startsWith(`${pilot.href}/`)
           return (

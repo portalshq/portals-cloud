@@ -12,6 +12,10 @@ Use the unified approved-version/context/handoff success test by default. Never 
 
 Run relevant lead tests, frontend typecheck, marketing checks, whitespace checks, and a production build after funnel changes. Use explicit non-production dry-run mode for local integration tests. Report actual results and external-service limitations; do not claim conversion or ranking lift without production evidence.
 
+## Account SaaS and viewer
+
+Read `frontend/src/lib/account/service.ts` before changing team, project, or repository-access behavior. Gateway repository resource ids are `urc-<32 hex>`. Reconciliation only revokes grants recorded in `repo_access_grants` and never downgrades a project's linker. Do not add database deletes; retire rows with timestamps or state. `frontend/public/viewer` is vendored from the px repo; change it there and run `npm run vendor:viewer`. Run `npm run test:account` after changes.
+
 ## Source code authority
 
 **Source code is always authoritative.** Documentation is best-effort up-to-date.

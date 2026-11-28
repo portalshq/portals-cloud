@@ -56,7 +56,6 @@ export default function InteractiveLandingPage() {
       <main className="relative z-(--z-main) text-white">
         {/* 01 · Hero */}
         <CinematicHero
-          contextLabel={INTERACTIVE_LANDING_CONTENT.hero.contextLabel}
           headlineSansBefore="Create entertainment "
           headlineSerif="your audience can change."
           subheadline={INTERACTIVE_LANDING_CONTENT.hero.subheadline}
@@ -68,7 +67,7 @@ export default function InteractiveLandingPage() {
         {/* 02 · Proof — interactive cause-and-effect demonstration */}
         <ExperienceShowcase
           id="experience-proof"
-          contextLabel={INTERACTIVE_LANDING_CONTENT.proof.contextLabel}
+
           headline={INTERACTIVE_LANDING_CONTENT.proof.headline}
           description={INTERACTIVE_LANDING_CONTENT.proof.description}
           scenario={BEARS_SIMULATION_SCENARIO}
@@ -94,7 +93,7 @@ export default function InteractiveLandingPage() {
             <div className="col-span-full space-y-20 lg:col-span-14">
               <p className="flex items-center gap-x-10 t-m2 text-white">
                 <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
-                <span>{INTERACTIVE_LANDING_CONTENT.formats.contextLabel}</span>
+
               </p>
               <h2 className="t-d2-sans max-w-[14em] text-balance">
                 {INTERACTIVE_LANDING_CONTENT.formats.headline}
@@ -115,7 +114,7 @@ export default function InteractiveLandingPage() {
         {/* 04 · How It Works */}
         <ProcessSteps
           id="how-it-works"
-          contextLabel={INTERACTIVE_LANDING_CONTENT.howItWorks.contextLabel}
+
           headline={INTERACTIVE_LANDING_CONTENT.howItWorks.headline}
           description={INTERACTIVE_LANDING_CONTENT.howItWorks.description}
           steps={HOMEPAGE_PROCESS_STEPS}
@@ -135,7 +134,7 @@ export default function InteractiveLandingPage() {
             <div className="col-span-full space-y-20 lg:col-span-14">
               <p className="flex items-center gap-x-10 t-m2 text-white">
                 <span aria-hidden="true" className="inline-block size-8 bg-white" />
-                <span>{INTERACTIVE_LANDING_CONTENT.useCases.contextLabel}</span>
+
               </p>
               <h2 className="t-d2-sans max-w-[15em] text-balance">
                 {INTERACTIVE_LANDING_CONTENT.useCases.headline}
@@ -272,7 +271,7 @@ export default function InteractiveLandingPage() {
 
         {/* 08 · Final CTA */}
         <ConversionCTA
-          contextLabel={INTERACTIVE_LANDING_CONTENT.finalCta.contextLabel}
+
           headline={INTERACTIVE_LANDING_CONTENT.finalCta.headline}
           description={INTERACTIVE_LANDING_CONTENT.finalCta.description}
           primaryCta={INTERACTIVE_LANDING_CONTENT.finalCta.primaryCta}

@@ -1,3 +1,6 @@
+// DEPRECATED: AWS Cognito is not used in production. This reference is retained only for
+// legacy compatibility; do not build new behavior on it. `application_users.cognito_subject`
+// is just a database column and must not imply a live Cognito service.
 export function required(name: string): string {
   const value = process.env[name]?.trim()
   if (!value) throw new Error(`${name} is required.`)

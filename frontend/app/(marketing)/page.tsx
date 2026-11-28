@@ -78,34 +78,21 @@ export default async function HomePage() {
 
         <ExperienceShowcase
           id="experience-showcase"
-          contextLabel={HOMEPAGE_CONTENT.showcase.contextLabel}
-          headline={HOMEPAGE_CONTENT.showcase.headline}
-          description={HOMEPAGE_CONTENT.showcase.description}
+          {...HOMEPAGE_CONTENT.showcase}
           scenario={BEARS_SIMULATION_SCENARIO}
-          primaryCta={HOMEPAGE_CONTENT.showcase.primaryCta}
-          secondaryCta={HOMEPAGE_CONTENT.showcase.secondaryCta}
-          footnote={HOMEPAGE_CONTENT.showcase.footnote}
         />
 
         <section
           data-header-theme="light"
           className="relative z-10 py-fluid-[76,106] text-white"
         >
-          <div className="ui-grid gap-y-[32px]">
+          <div className="ui-grid gap-y-fluid-[30,52]">
             <div className="col-span-full space-y-20 lg:col-span-16">
-              {HOMEPAGE_CONTENT.formats.contextLabel && (
-                <p className="flex items-center gap-x-10 t-m2 text-white">
-                  <span>{HOMEPAGE_CONTENT.formats.contextLabel}</span>
-                </p>
-              )}
+
               <h2 className="t-d2-sans max-w-[14em] text-balance">
                 {HOMEPAGE_CONTENT.formats.headline}
               </h2>
-              {HOMEPAGE_CONTENT.formats.description && (
-                <p className="t-p-lg-serif max-w-[36em] text-white leading-[1.3]">
-                  {HOMEPAGE_CONTENT.formats.description}
-                </p>
-              )}
+
             </div>
 
             <div className="col-span-full grid grid-cols-1 gap-16 md:grid-cols-2 lg:grid-cols-3">
@@ -137,11 +124,8 @@ export default async function HomePage() {
 
         <ProcessSteps
           id="how-it-works"
-          contextLabel={HOMEPAGE_CONTENT.howItWorks.contextLabel}
-          headline={HOMEPAGE_CONTENT.howItWorks.headline}
-          description={HOMEPAGE_CONTENT.howItWorks.description}
+          {...HOMEPAGE_CONTENT.howItWorks}
           steps={HOMEPAGE_PROCESS_STEPS}
-          cta={HOMEPAGE_CONTENT.howItWorks.cta}
         />
 
         <ConversionCTA {...HOMEPAGE_CONTENT.finalCta} />

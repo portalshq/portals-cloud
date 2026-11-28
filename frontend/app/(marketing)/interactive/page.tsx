@@ -181,10 +181,7 @@ export default function InteractiveLandingPage() {
           >
             <div className="ui-grid gap-y-30">
               <div className="col-span-full space-y-20">
-                {INTERACTIVE_LANDING_CONTENT.useCases.contextLabel && <p className="flex items-center gap-x-10 t-m2 text-white">
-                  <span aria-hidden="true" className="inline-block size-8 bg-white" />
-                  <span>{INTERACTIVE_LANDING_CONTENT.useCases.contextLabel}</span>
-                </p>}
+
                 <h2 className="t-d2-sans max-w-[15em] text-balance">
                   {INTERACTIVE_LANDING_CONTENT.useCases.headline}
                 </h2>

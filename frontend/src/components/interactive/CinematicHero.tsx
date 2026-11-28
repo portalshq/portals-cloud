@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { CTAButton } from '@/components/CTAButton'
 import type { LinkAction } from '@/lib/interactive/content'
 import {
@@ -18,7 +19,7 @@ type CinematicHeroProps = {
   contextLabel?: string
   headlineSansBefore?: string
   headlineSerif?: string
-  subheadline?: string
+  subheadline?: ReactNode
   primaryCta: LinkAction
   secondaryCta?: LinkAction
   supportingLine?: string
