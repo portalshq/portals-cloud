@@ -1,4 +1,4 @@
-import { ReactNode } from "react"
+import React, { type ReactNode } from 'react'
 import { cdnImageUrl } from '@/lib/cdn'
 
 export type LinkAction = {
@@ -439,7 +439,7 @@ export const HOMEPAGE_CONTENT = {
   hero: {
     headlineSansBefore: 'adaptive entertainment that earns every fan',
     subheadline:
-      'Ship live experiences. Build audience participation. Create emergent stories. ',
+      'Ship live experiences. Explore audience participation. Create emergent stories.',
       primaryCta: {
         href: '/interactive',
         label: 'Launch a channel',

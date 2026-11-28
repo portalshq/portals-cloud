@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
-import { CTAButton } from '@/components/CTAButton'
 import {
-  CinematicHero,
   ConversionCTA,
   EditorialStatement,
   ExperienceShowcase,
   FormatCard,
+  InteractiveHero,
   ProcessSteps,
   ProductEcosystem,
   ProductFeature,
 } from '@/components/interactive'
+import { HeroPathRoot } from '@/components/interactive/HeroPathState'
 import {
   ECOSYSTEM_OFFERINGS,
   HOMEPAGE_CONTENT,
@@ -18,7 +18,6 @@ import {
 } from '@/lib/interactive/content'
 import {
   BEARS_SIMULATION_SCENARIO,
-  HERO_PREVIEW_SCENARIO,
 } from '@/lib/interactive/simulation'
 import { marketingMetadata, softwareApplicationJsonLd } from '@/lib/seo'
 import { getBlogPosts } from '@/sanity/lib/blog'
@@ -50,7 +49,7 @@ export default async function HomePage() {
           __html: JSON.stringify(softwareApplicationJsonLd()),
         }}
       />
-      <main className="relative z-(--z-main) text-white">
+      <HeroPathRoot className="relative z-(--z-main) text-white">
         <div
           className="pointer-events-none h-0 w-full"
           aria-hidden="true"
@@ -59,11 +58,7 @@ export default async function HomePage() {
           data-webgl-easing="easeInOut"
         />
 
-        <CinematicHero
-          {...HOMEPAGE_CONTENT.hero}
-          previewScenario={HERO_PREVIEW_SCENARIO}
-          headingLevel="d1"
-        />
+        <InteractiveHero />
 
         <div
           className="pointer-events-none h-0 w-full"
@@ -129,7 +124,7 @@ export default async function HomePage() {
         />
 
         <ConversionCTA {...HOMEPAGE_CONTENT.finalCta} />
-      </main>
+      </HeroPathRoot>
     </>
   )
 }

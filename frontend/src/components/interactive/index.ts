@@ -1,6 +1,7 @@
 export { PortalsHeader as SiteHeader } from '@/components/PortalsHeader'
 export { MarketingFooter as SiteFooter } from '@/components/marketing/MarketingFooter'
 export { CinematicHero } from './CinematicHero'
+export { InteractiveHero } from './InteractiveHero'
 export { EditorialStatement } from './EditorialStatement'
 export { ExperienceShowcase } from './ExperienceShowcase'
 export { FormatCard } from './FormatCard'

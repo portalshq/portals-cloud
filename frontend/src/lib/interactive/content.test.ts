@@ -15,8 +15,11 @@ import {
 
 describe('Portals Interactive content architecture', () => {
   it('defines the homepage hero with Interactive spearhead and Production secondary entry', () => {
-    expect(HOMEPAGE_CONTENT.hero.headlineSansBefore + HOMEPAGE_CONTENT.hero.headlineSerif).toBe(
-      'Entertainment that audiences can change.',
+    expect(HOMEPAGE_CONTENT.hero.headlineSansBefore).toBe(
+      'adaptive entertainment that earns every fan',
+    )
+    expect(HOMEPAGE_CONTENT.hero.subheadline).toBe(
+      'Ship live experiences. Explore audience participation. Create emergent stories.',
     )
     expect(HOMEPAGE_CONTENT.hero.primaryCta.href).toBe('/interactive')
     expect(HOMEPAGE_CONTENT.hero.secondaryCta.href).toBe('/production')
@@ -49,7 +52,7 @@ describe('Portals Interactive content architecture', () => {
       '/production',
       '/px',
     ])
-    expect(ECOSYSTEM_OFFERINGS[0].accent).toBe('coral')
+    expect(ECOSYSTEM_OFFERINGS[0].accent).toContain('interactive-coral')
   })
 
   it('defines four-step sequences for both homepage and interactive landing page', () => {

@@ -74,6 +74,23 @@ The scene is dynamically imported on the client, capped at 1.5 device pixel rati
 
 Use `npm run dev --workspace channels` for local development, `npm run typecheck --workspace channels` for static checks, and `npm test --workspace channels -- --coverage` for the Vitest suite and coverage gate.
 
+## Homepage interactive hero
+
+The marketing homepage contains a responsive live-story shell in
+`frontend/src/components/interactive/`. Its explicit state controller advances
+from an ordinary audience member into a shared sword-or-shield decision, a
+knight transformation, and a persistent branch-specific consequence. The
+resolved `HeroPath` is available through the homepage hero context, mirrored as
+`data-hero-path`, and retained in `sessionStorage` for same-session navigation.
+Reduced-motion visitors receive a static decision composition instead of the
+autoplay sequence.
+
+Aval is integrated through `@pixel-point/aval-react`, with application-owned
+fatal failure handling and an empty-by-default codec source boundary. No final
+hero media is included, and an empty source configuration makes no `.avl`
+requests. See [docs/hero-motion-assets.md](docs/hero-motion-assets.md) for the
+required authored states, source configuration location, and compiler workflow.
+
 ## Infra target
 
 Kubernetes-first on **Linode (LKE)**, CDN/edge on **Akamai**. Rationale in
