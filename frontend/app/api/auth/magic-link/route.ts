@@ -1,8 +1,8 @@
 import {NextResponse} from 'next/server'
 import {sendApplicationAccessEmail} from '@/lib/leads/account-email'
-import {ensureApplicationUser, ensurePortalsTeamAccess, getApplicationUserByEmail} from '@/lib/leads/application-auth'
+import {ensureApplicationUser, ensureCustomerAccount, ensurePortalsTeamAccess, getApplicationUserByEmail} from '@/lib/leads/application-auth'
 import {hashValue} from '@/lib/leads/crypto'
-import {normalizeEmail} from '@/lib/leads/identity'
+import {emailDomain, normalizeEmail, requiresCompanyEmailDomain} from '@/lib/leads/identity'
 import {consumeRateLimit, getPilotById} from '@/lib/leads/store'
 import {isPortalsTeamReviewerEmail, portalsTeamEmailsFromEnv} from '@/lib/leads/pilot-team-reviewer'
 import {extractLegacyPilotId, pilotRoomPath, safeInternalPath} from '@/lib/leads/account-paths'
@@ -34,8 +34,21 @@ export async function POST(request: Request): Promise<NextResponse> {
     await ensurePortalsTeamAccess(user)
   }
   if (!user) {
-    console.warn('magic-link request skipped', { reason: 'unknown_email', emailHash })
-    return NextResponse.json({ok: true})
+    // Self-serve sign-up: an unknown work email gets its own account, no
+    // invite or pilot application required. The emailed link remains the
+    // verification boundary, and the response stays identical to avoid
+    // disclosing which addresses hold accounts.
+    const domain = emailDomain(normalizedEmail)
+    if (requiresCompanyEmailDomain(domain)) {
+      console.warn('magic-link request skipped', { reason: 'personal_email_domain', emailHash })
+      return NextResponse.json({ok: true})
+    }
+    try {
+      user = (await ensureCustomerAccount({ email: normalizedEmail, domain })).user
+    } catch (error) {
+      console.error('magic-link self-serve account provisioning failed', { emailHash, error })
+      return NextResponse.json({ok: false, error: 'signup_failed'}, {status: 500})
+    }
   }
   if (user.status !== 'active') {
     console.warn('magic-link request skipped', { reason: 'inactive_user', emailHash })
