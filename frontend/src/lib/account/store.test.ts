@@ -82,6 +82,29 @@ describe('MemoryAccountStore', () => {
     expect(await store.getGatewayCredential('u')).toMatchObject({refreshCiphertext: undefined, disconnectedAt: at})
   })
 
+  it('resolves users by gateway subject and binds without clobbering refresh credentials', async () => {
+    store.cognitoSubjects.set('s-cognito', 'u-cognito')
+    await store.saveGatewayCredential({userId: 'u', subjectId: 's', refreshCiphertext: 'c1'})
+    expect(await store.findUserIdByGatewaySubject('s')).toBe('u')
+    expect(await store.findUserIdByGatewaySubject('s-cognito')).toBe('u-cognito')
+    expect(await store.findUserIdByGatewaySubject('none')).toBeNull()
+
+    await store.bindGatewaySubject({userId: 'u-cognito', subjectId: 's-cognito'})
+    expect(await store.getGatewayCredential('u-cognito')).toMatchObject({subjectId: 's-cognito', refreshCiphertext: undefined})
+    await store.bindGatewaySubject({userId: 'u', subjectId: 's'})
+    expect((await store.getGatewayCredential('u'))?.refreshCiphertext).toBe('c1')
+    await expect(store.bindGatewaySubject({userId: 'v', subjectId: 's'})).rejects.toBeInstanceOf(AccountError)
+  })
+
+  it('lists the accounts an active member belongs to', async () => {
+    store.seedMember('a1', {userId: 'u', email: 'u@x.test', displayName: 'U', role: 'member', joinedAt: at})
+    store.seedMember('a2', {userId: 'u', email: 'u@x.test', displayName: 'U', role: 'owner', joinedAt: at})
+    store.seedMember('a3', {userId: 'u', email: 'u@x.test', displayName: 'U', role: 'member', joinedAt: at})
+    await store.revokeMember('a3', 'u', at)
+    expect(await store.listMembershipAccountIds('u')).toEqual(['a1', 'a2'])
+    expect(await store.listMembershipAccountIds('nobody')).toEqual([])
+  })
+
   it('consumes connect sessions once for the owning user before expiry', async () => {
     const session = {clientState: 's', userId: 'u', sessionCode: 'code', nextPath: '/a', expiresAt: new Date(at.getTime() + 1000)}
     await store.insertConnectSession(session)
@@ -195,6 +218,26 @@ describe('PgAccountStore', () => {
     await store.clearGatewayCredential('u', at)
     expect(sqlOf(query, 1)).toContain('ON CONFLICT (user_id) DO UPDATE')
     expect(sqlOf(query, 3)).toContain('refresh_ciphertext = NULL')
+  })
+
+  it('resolves users by gateway subject and binds subjects without touching refresh', async () => {
+    const {store, query} = fake([{userId: 'u'}])
+    expect(await store.findUserIdByGatewaySubject('s')).toBe('u')
+    expect(sqlOf(query)).toContain('FROM gateway_credentials WHERE subject_id = $1')
+    expect(sqlOf(query)).toContain('cognito_subject = $1')
+    expect(await fake([]).store.findUserIdByGatewaySubject('s')).toBeNull()
+
+    const bind = fake()
+    await bind.store.bindGatewaySubject({userId: 'u', subjectId: 's'})
+    expect(sqlOf(bind.query)).toContain('INSERT INTO gateway_credentials(user_id, subject_id)')
+    expect(sqlOf(bind.query)).not.toContain('refresh_ciphertext')
+    expect(bind.query.mock.calls[0][1]).toEqual(['u', 's'])
+    await expect(fake([], {code: '23505'}).store.bindGatewaySubject({userId: 'u', subjectId: 's'})).rejects.toMatchObject({code: 'conflict'})
+    await expect(fake([], 'weird').store.bindGatewaySubject({userId: 'u', subjectId: 's'})).rejects.toBe('weird')
+
+    const memberships = fake([{accountId: 'a1'}, {accountId: 'a2'}])
+    expect(await memberships.store.listMembershipAccountIds('u')).toEqual(['a1', 'a2'])
+    expect(sqlOf(memberships.query)).toContain('revoked_at IS NULL')
   })
 
   it('consumes connect sessions atomically', async () => {

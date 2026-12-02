@@ -37,6 +37,8 @@ export interface GatewayPort {
   setUserDisplayName(userToken: string, displayName: string): Promise<void>
   exchangeApiKey(apiKey: string): Promise<GatewayTokens>
   lookupUserPermissions(userToken: string): Promise<RepositoryPermission[]>
+  /** Verifies a user token and returns its gateway subject (user id). */
+  verifyUser(userToken: string): Promise<{userId: string}>
 
   issueApiKey(input: {serviceAccountId: string; displayName: string; lifetimeDays: number}): Promise<string>
   revokeApiKey(keyId: string): Promise<void>

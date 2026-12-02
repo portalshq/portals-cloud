@@ -118,6 +118,10 @@ function renderDirectory(entries) {
   );
 }
 
+const MODEL_VIEWER_URL = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.1/dist/model-viewer.min.js';
+const GSPLAT_URL = 'https://cdn.jsdelivr.net/npm/gsplat@1.2.9/dist/index.es.min.js';
+const MODEL_FALLBACK = 'The 3D preview could not be loaded. Please download the model to inspect it.';
+
 async function renderText(url, container) {
   try {
     const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
@@ -130,6 +134,37 @@ async function renderText(url, container) {
     container.append(el('pre', { class: 'code' }, await response.text()));
   } catch (ignored) {
     container.append(el('p', { class: 'muted' }, 'The text preview could not be loaded.'));
+  }
+}
+
+async function renderModel(url, container) {
+  try {
+    await import(MODEL_VIEWER_URL);
+    container.append(el('model-viewer', { src: url, 'camera-controls': '', 'auto-rotate': '', class: 'model' }));
+  } catch (ignored) {
+    container.append(el('p', { class: 'muted' }, MODEL_FALLBACK));
+  }
+}
+
+async function renderSplat(url, container) {
+  try {
+    const SPLAT = await import(GSPLAT_URL);
+    const scene = new SPLAT.Scene();
+    const camera = new SPLAT.Camera();
+    const renderer = new SPLAT.WebGLRenderer();
+    const controls = new SPLAT.OrbitControls(camera, renderer.canvas);
+    renderer.canvas.classList.add('splat');
+    container.append(renderer.canvas);
+    await SPLAT.Loader.LoadAsync(url, scene, () => {});
+    const frame = () => {
+      if (!renderer.canvas.isConnected) return;
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  } catch (ignored) {
+    container.append(el('p', { class: 'muted' }, MODEL_FALLBACK));
   }
 }
 
@@ -152,10 +187,9 @@ function renderFile(entry) {
   else if (kind === 'video') container.append(el('video', { src: url, controls: '', preload: 'metadata' }));
   else if (kind === 'audio') container.append(el('audio', { src: url, controls: '' }));
   else if (kind === 'text') renderText(url, container);
-  else
-    container.append(
-      el('p', { class: 'muted' }, kind === 'model' ? 'Inline 3D preview is not available yet. Please download the model to inspect it.' : 'No preview is available for this file type.'),
-    );
+  else if (kind === 'model') renderModel(url, container);
+  else if (kind === 'splat') renderSplat(url, container);
+  else container.append(el('p', { class: 'muted' }, 'No preview is available for this file type.'));
   els.preview.replaceChildren(
     el('div', { class: 'preview-head' }, el('h2', {}, leafName(entry.path)), el('a', { class: 'button', href: fileUrl({ ...base, download: true }) }, 'Download')),
     container,

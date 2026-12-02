@@ -159,6 +159,15 @@ export function createLiveGateway(config: LiveGatewayConfig): GatewayPort {
       )
       return (response.resource_permission ?? []).map((entry) => ({resourceId: entry.resource_id, permissions: entry.permission ?? []}))
     },
+    async verifyUser(userToken) {
+      const response = await unary<{user_info?: {user_id?: string}}>(
+        'VerifyUser',
+        {target_user: {user_token: userToken}, requirements: []},
+      )
+      const userId = response.user_info?.user_id
+      if (!userId) throw new AccountError('unavailable', 'The authorization service did not identify the user.')
+      return {userId}
+    },
     async issueApiKey(input) {
       const response = await admin('POST', '/v1/api-keys', {
         body: {service_account_id: input.serviceAccountId, display_name: input.displayName, lifetime_days: input.lifetimeDays},

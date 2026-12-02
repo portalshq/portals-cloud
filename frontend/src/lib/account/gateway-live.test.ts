@@ -145,6 +145,13 @@ describe('gRPC session and token APIs (in-process server on the real proto)', ()
         r.api_key === 'bad' ? ({code: grpc.status.UNAUTHENTICATED, details: 'bad key'} as grpc.ServiceError) : r.api_key === 'empty' ? {} : {user_token: token({user_id: 'sa-1'})},
       ),
       LookupUserPermissions: handler('LookupUserPermissions', () => ({resource_permission: [{resource_id: `urc-${REPO}`, permission: ['read', 'write', 'share', 'delete']}, {resource_id: 'urc-other'}]})),
+      VerifyUser: handler('VerifyUser', (r) =>
+        r.target_user?.user_token === 'expired'
+          ? ({code: grpc.status.UNAUTHENTICATED, details: 'token expired'} as grpc.ServiceError)
+          : r.target_user?.user_token === 'ghost'
+            ? {}
+            : {user_info: {user_id: 'sub-9', display_name: ''}},
+      ),
     })
     const port = await new Promise<number>((resolve, reject) => server.bindAsync('127.0.0.1:0', grpc.ServerCredentials.createInsecure(), (error, bound) => (error ? reject(error) : resolve(bound))))
     live = createLiveGateway({grpcAddress: `127.0.0.1:${port}`, grpcTls: false, adminBaseUrl: 'https://admin.test', internalAdminToken: 't', protoPath})
@@ -185,6 +192,13 @@ describe('gRPC session and token APIs (in-process server on the real proto)', ()
     const permissions = await live.lookupUserPermissions('ut')
     expect(permissions).toEqual([{resourceId: `urc-${REPO}`, permissions: ['read', 'write', 'share', 'delete']}, {resourceId: 'urc-other', permissions: []}])
     expect(seen.find((entry) => entry.method === 'LookupUserPermissions')).toMatchObject({request: {resource_filter: 'urc-'}, authorization: 'Bearer ut'})
+  })
+
+  it('verifies user tokens and maps failures', async () => {
+    expect(await live.verifyUser('ut-1')).toEqual({userId: 'sub-9'})
+    expect(seen.find((entry) => entry.method === 'VerifyUser')?.request).toMatchObject({target_user: {user_token: 'ut-1'}})
+    await expect(live.verifyUser('expired')).rejects.toMatchObject({code: 'forbidden'})
+    await expect(live.verifyUser('ghost')).rejects.toMatchObject({code: 'unavailable'})
   })
 
   it('treats malformed tokens as an outage', async () => {

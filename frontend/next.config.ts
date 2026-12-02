@@ -44,14 +44,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // The vendored px repository viewer: embeddable only by this site, no
-        // third-party origins, never indexed.
+        // The vendored px repository viewer: embeddable only by this site,
+        // never indexed. 3D previews lazy-load pinned renderers from jsdelivr;
+        // file bytes stay same-origin so connect-src is unchanged.
         source: '/viewer/:path*',
         headers: [
           {
             key: 'Content-Security-Policy',
             value:
-              "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+              "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
           },
           {key: 'X-Content-Type-Options', value: 'nosniff'},
           {key: 'Referrer-Policy', value: 'no-referrer'},

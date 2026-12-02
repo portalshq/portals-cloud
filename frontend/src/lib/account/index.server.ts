@@ -38,3 +38,19 @@ export function accountService(): AccountService {
     log: (event, fields) => console.debug('[account]', event, fields ?? {}),
   }))
 }
+
+/**
+ * Converge gateway repository relationships for an account after membership
+ * changed. Fire-and-forget: failures are logged and retried by the next
+ * reconcile trigger, never thrown into the calling request.
+ */
+export function scheduleAccessReconcile(accountId: string): void {
+  Promise.resolve()
+    .then(() => accountService().reconcileAccess(accountId))
+    .catch((error: unknown) => {
+      console.error('[account] scheduled access reconcile failed', {
+        accountId,
+        error: error instanceof Error ? error.message : 'unknown',
+      })
+    })
+}
