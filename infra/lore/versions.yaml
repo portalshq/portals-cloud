@@ -75,6 +75,20 @@ lore:
   platform: "linux/amd64"
   receipt_key: "portalshq/lore@sha256:be13e82521606050a5dcfaaef2a550af89994ae02d98907b7a7b7f95cff3d9bf"
 
+# The Intel Mac path is promoted independently from the retained ECR path.
+# Its immutable digests and packaging commit are written only by the Docker Hub
+# promotion script after build, signature, attestation, and scan verification.
+mac-lore:
+  version: "0.8.4-portals.10"
+  source_repository: "https://github.com/portalshq/lore"
+  source_commit: "f717f97c7efffb53674d6c10cae94bd994b0c7e9"
+  packaging_commit: ""
+  security_contract: "lore-auth-v1"
+  platform: "linux/amd64"
+  base_image: ""
+  image: ""
+  receipt_key: ""
+
 # The active control-plane runtime is the private Auth Gateway. The old
 # caller-selected-claims issuer is separately and permanently retired below.
 control-plane:
