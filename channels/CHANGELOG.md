@@ -1,5 +1,12 @@
 # channels
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies [d8f46f4]
+  - @portalshq/capability-identity@0.8.0
+
 ## 0.0.2
 
 ### Patch Changes
