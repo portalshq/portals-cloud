@@ -1,0 +1,151 @@
+.accountName {
+  overflow-wrap: break-word;
+}
+
+.accountSwitcher {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.primaryNavigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.link {
+  display: block;
+  flex-shrink: 0;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 9999px;
+}
+
+.accountSwitcherLink {
+  padding: 8px 12px;
+}
+
+.navigationLink {
+  padding: 11px 16px;
+}
+
+.activeLink {
+  border-color: #fff;
+  background-color: #fff;
+  color: #07112c;
+}
+
+.inactiveLink {
+  color: #fff;
+}
+
+.inactiveLink:hover {
+  border-color: #fff;
+}
+
+.mobileMenu {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 150;
+}
+
+.menuButton {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.menuButton:hover {
+  border-color: #fff;
+  background-color: rgb(255 255 255 / 16%);
+}
+
+.menuIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.sheetContent {
+  z-index: 200 !important;
+  width: 80vw;
+  max-width: 24rem;
+  border-left: 1px solid rgb(255 255 255 / 20%);
+  background-color: #07112c;
+  padding: 24px;
+  color: #fff;
+}
+
+.sheetContent > :global(button) {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 16px !important;
+  padding: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+  color: #fff !important;
+}
+
+.sheetContent > :global(button):hover {
+  background-color: rgb(255 255 255 / 10%) !important;
+}
+
+.sheetContent > :global(button) > :global(svg) {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.desktopSidebar {
+  position: relative;
+  z-index: 100;
+  display: none;
+  min-width: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0%);
+  background-color: #07112c;
+  padding: 24px;
+  color: #fff;
+}
+
+@media (min-width: 64rem) {
+  .accountSwitcher {
+    flex-direction: column;
+  }
+
+  .primaryNavigation {
+    display: block;
+  }
+
+  .primaryNavigation > * + * {
+    margin-top: 8px;
+  }
+
+  .mobileMenu {
+    display: none;
+  }
+
+  .desktopSidebar {
+    display: block;
+    min-height: 100dvh;
+    border-right: 1px solid rgb(255 255 255 / 0%);
+    border-bottom: 0;
+    padding: 32px 20px;
+  }
+}
+
+:global([data-radix-sheet-content]) {
+  z-index: 200 !important;
+}
+
+:global([data-radix-sheet-overlay]) {
+  z-index: 200 !important;
+}

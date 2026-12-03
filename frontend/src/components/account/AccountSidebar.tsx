@@ -4,8 +4,8 @@ import Link from 'next/link'
 import {usePathname} from 'next/navigation'
 import {Menu} from 'lucide-react'
 import {Sheet, SheetContent, SheetTrigger} from '@/components/ui/sheet'
-import {useIsMobile} from '@/hooks/use-mobile'
 import {useState} from 'react'
+import styles from './AccountSidebar.module.css'
 
 type AccountPilotLink = {
   id: string
@@ -25,6 +25,9 @@ type AccountLink = {
   active: boolean
 }
 
+const getSidebarLinkClassName = (sizeClassName: string, isActive: boolean) =>
+  `${styles.link} ${sizeClassName} ${isActive ? styles.activeLink : styles.inactiveLink} t-p-sm-sans`
+
 export function AccountSidebar({
   accountName,
   accountHref,
@@ -39,41 +42,32 @@ export function AccountSidebar({
   accounts?: AccountLink[]
 }) {
   const pathname = usePathname()
-  const isMobile = useIsMobile()
   const [isOpen, setIsOpen] = useState(false)
 
   const sidebarContent = (isMobileView: boolean) => (
     <>
-      <p className="break-words t-p-sm-sans">{accountName}</p>
+      <p className={`${styles.accountName} t-p-sm-sans`}>{accountName}</p>
       {accounts && accounts.length > 1 ? (
-        <nav className="mt-24 flex flex-row lg:flex-col gap-8" aria-label="Accounts">
+        <nav className={styles.accountSwitcher} aria-label="Accounts">
           {accounts.map((account) => (
             <Link
               key={account.id}
               href={account.href}
               onClick={isMobileView ? () => setIsOpen(false) : undefined}
               aria-current={account.active ? 'page' : undefined}
-              className={`block rounded-full shrink-0 border px-12 py-8 t-p-sm-sans ${
-                account.active
-                  ? 'border-white bg-white text-[#07112C]'
-                  : 'border-white/50 text-white hover:border-white'
-              }`}
+              className={getSidebarLinkClassName(styles.accountSwitcherLink, account.active)}
             >
               {account.name}
             </Link>
           ))}
         </nav>
       ) : null}
-      <nav className="mt-32 flex flex-col gap-8 lg:block lg:space-y-8" aria-label="Account">
+      <nav className={styles.primaryNavigation} aria-label="Account">
         <Link
           href={accountHref}
           onClick={isMobileView ? () => setIsOpen(false) : undefined}
           aria-current={pathname === accountHref ? 'page' : undefined}
-          className={`block rounded-full shrink-0 border px-16 py-11 t-p-sm-sans ${
-            pathname === accountHref
-              ? 'border-white bg-white text-[#07112C]'
-              : 'border-white/50 text-white hover:border-white'
-          }`}
+          className={getSidebarLinkClassName(styles.navigationLink, pathname === accountHref)}
         >
           Channel
         </Link>
@@ -85,11 +79,7 @@ export function AccountSidebar({
               href={section.href}
               onClick={isMobileView ? () => setIsOpen(false) : undefined}
               aria-current={active ? 'page' : undefined}
-              className={`block rounded-full shrink-0 border px-16 py-11 t-p-sm-sans ${
-                active
-                  ? 'border-white bg-white text-[#07112C]'
-                  : 'border-white/50 text-white hover:border-white'
-              }`}
+              className={getSidebarLinkClassName(styles.navigationLink, active)}
             >
               {section.label}
             </Link>
@@ -103,11 +93,7 @@ export function AccountSidebar({
               href={pilot.href}
               onClick={isMobileView ? () => setIsOpen(false) : undefined}
               aria-current={active ? 'page' : undefined}
-              className={`block rounded-full shrink-0 border px-16 py-11 t-p-sm-sans ${
-                active
-                  ? 'border-white bg-white text-[#07112C]'
-                  : 'border-white/50 text-white hover:border-white'
-              }`}
+              className={getSidebarLinkClassName(styles.navigationLink, active)}
             >
               {pilot.label || 'Pilot'}
             </Link>
@@ -119,30 +105,22 @@ export function AccountSidebar({
 
   return (
     <>
-      <div className="absolute right-16 top-16 z-[150] lg:hidden">
+      <div className={styles.mobileMenu}>
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
             <button
-              className="flex h-48 w-48 items-center justify-center rounded-full border border-white/30 bg-white/8 text-white hover:border-white hover:bg-white/16"
+              className={styles.menuButton}
               aria-label="Open menu"
             >
-              <Menu className="h-24 w-24" />
+              <Menu className={styles.menuIcon} />
             </button>
           </SheetTrigger>
-          <SheetContent side="right" className="!z-[200] w-[80vw] max-w-sm border-l bg-[#07112C] border-white/20 p-24 text-white [&>button]:!opacity-100 [&>button]:!h-40 [&>button]:!w-40 [&>button]:!p-8 [&>button]:!m-16 [&>button]:!flex [&>button]:!items-center [&>button]:!justify-center [&>button>svg]:!h-24 [&>button>svg]:!w-24 [&>button]:!text-white [&>button]:hover:!bg-white/10" style={{zIndex: 200}}>
+          <SheetContent side="right" className={styles.sheetContent}>
             {sidebarContent(true)}
           </SheetContent>
         </Sheet>
       </div>
-      <style>{`
-        [data-radix-sheet-content] {
-          z-index: 200 !important;
-        }
-        [data-radix-sheet-overlay] {
-          z-index: 200 !important;
-        }
-      `}</style>
-      <aside className="hidden relative fixed z-[100] min-w-0 border-b border-white/0 bg-[#07112C] px-24 py-24 text-white lg:min-h-[100dvh] lg:border-b-0 lg:border-r lg:px-20 lg:py-32 lg:block">
+      <aside className={styles.desktopSidebar}>
         {sidebarContent(false)}
       </aside>
     </>
