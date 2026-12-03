@@ -1,5 +1,11 @@
 # @portalshq/capability-identity
 
+## 0.8.0
+
+### Minor Changes
+
+- d8f46f4: Promote identity from stub to usable: verified access-token resolution, PostgreSQL-backed cross-channel interaction history stamped with the transaction clock, and bounded identifiers and reads.
+
 ## 0.7.0
 
 ### Minor Changes
