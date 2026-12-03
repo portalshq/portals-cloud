@@ -75,13 +75,13 @@ export function AccountSidebar({
               : 'border-white/30 text-white hover:border-white'
           }`}
         >
-          Account
+          Channel
         </Link>
         {sections.map((section) => {
           const active = pathname === section.href || pathname.startsWith(`${section.href}/`)
           return (
             <Link
-              key={section.href}
+              key={section.label}
               href={section.href}
               onClick={isMobileView ? () => setIsOpen(false) : undefined}
               aria-current={active ? 'page' : undefined}

@@ -125,6 +125,16 @@ Signed-in users manage their team at `/account/<id>/...`: **Projects** (Lore rep
 - AWS Cognito is deprecated and unused in production; `application_users.cognito_subject` is only a database column.
 - Future option: explicit per-repository grants (instead of account-wide sync) can reuse the same gateway relationship endpoints and the `repo_access_grants` ledger.
 
+## Channel Studio
+
+Open `/account` to build and play a private interactive program without signing in. `?new=1&format=interactive-stories` opens a fresh composer; `program=<id>` reopens an authorized draft. The browser receives a signed, seven-day sandbox cookie and five build attempts. Open the magic link in that browser to transfer the draft, its versions, and its assets to your owned account.
+
+- Apply `frontend/migrations/018_channel_app_builder.sql` to the application database before enabling traffic. Set `LEADS_DATABASE_URL` and `LEADS_HASH_KEY`. The database owns the credit ledger, one-active-build rule, and daily build cap (`BUILDER_DAILY_BUILD_LIMIT`).
+- The server uses AI SDK tools to produce validated branching scene documents, not executable code. Google is the default for text, image, and video tools. Configure server-only providers and keys using `frontend/.env.example`. `BUILDER_DRY_RUN=true` uses deterministic fixtures in development; it still needs a migrated test database.
+- Accounts start with 500 credits. Prototypes use 5 credits, optional production media uses 20 for an image or 80 for a video, and publishing a reviewed version uses 100. Set the two builder Stripe Price IDs to enable top-ups; the existing signed webhook grants credits once per paid Checkout session.
+- Publishing produces a public, unlisted playback URL. It does not register a Channels deployment or start a synchronized broadcast. Studio funnel interactions use the existing consent-gated browser analytics client, while the database records authoritative build, claim, publish, and purchase events.
+- Run `npm run test:builder --workspace=frontend`. Set `BUILDER_TEST_DATABASE_URL` to a **disposable** database with migration 018 applied to run the PostgreSQL and magic-link integration tests.
+
 ## Marketing lead qualification
 
 The progressive AI production assessment, scoring/routing, encrypted lead persistence, Apollo projection, and self-serve pilot handoff are documented in [marketing/ASSESSMENT.md](marketing/ASSESSMENT.md). Follow the frontend and lead-folder guidance when editing this funnel. The specification includes current field IDs, branches, analytics/privacy, compatibility, and local validation commands.

@@ -20,6 +20,7 @@
     "test:interactive": "vitest run --config vitest.config.ts --coverage",
     "test:px-telemetry": "node --import ./scripts/test-leads-setup.mjs --import tsx --test app/api/px/px-telemetry.test.ts",
     "test:account": "vitest run --config vitest.account.config.ts --coverage",
+    "test:builder": "vitest run --config vitest.builder.config.ts --coverage",
     "vendor:viewer": "node scripts/vendor-viewer.mjs",
     "check:viewer": "node scripts/vendor-viewer.mjs --check"
   },
@@ -88,6 +89,10 @@
     "zod": "^4.4.3"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.107",
+    "@ai-sdk/google": "4.0.125",
+    "@ai-sdk/openai": "4.0.122",
+    "@ai-sdk/react": "4.0.186",
     "@automerge/automerge": "^3.4.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
@@ -95,13 +100,17 @@
     "@pixel-point/aval-react": "^1.0.2",
     "@portalshq/platform-billing": "^0.0.5",
     "@react-pdf/renderer": "^4.5.1",
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "@ui-sdk/react": "0.1.0-beta.17",
+    "ai": "7.0.181",
     "dotenv": "^17.4.2",
     "fflate": "^0.8.2",
     "loops": "^7.5.0",
     "next-sanity": "^13.2.2",
     "pg": "^8.22.0",
     "stripe": "^22.4.0",
-    "ua-parser-js": "^1.0.39"
+    "ua-parser-js": "^1.0.39",
+    "zustand": "5.1.0"
   },
   "optionalDependencies": {
     "@tailwindcss/oxide-linux-x64-gnu": "^4.3.3"

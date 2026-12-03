@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server'
 import type Stripe from 'stripe'
 import {createStripePlatformBilling, createStripePlatformClient} from '@portalshq/platform-billing'
+import {fulfillBuilderCheckout} from '@/lib/builder/billing'
 import {
   createBillingCustomer,
   createBillingInvoice,
@@ -77,6 +78,15 @@ export async function POST(request: Request): Promise<NextResponse> {
   // Pilot payment: handle both sync and async success
   if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const session = event.data.object as Stripe.Checkout.Session
+    if (session.metadata?.product_type === 'builder-credits') {
+      try {
+        await fulfillBuilderCheckout(session)
+        return NextResponse.json({received: true})
+      } catch (error) {
+        console.error('[channel-builder] checkout fulfillment failed', {eventId: event.id, type: error instanceof Error ? error.name : typeof error})
+        return NextResponse.json({error: 'credit fulfillment failed'}, {status: 500})
+      }
+    }
     if (session.payment_status !== 'paid' && event.type === 'checkout.session.completed') {
       return NextResponse.json({received: true})
     }

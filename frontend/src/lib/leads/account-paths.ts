@@ -43,5 +43,5 @@ export function legacyPilotPath(pilotId: string, revise = false, search = ''): s
 }
 
 export function safeInternalPath(value: string | null | undefined, fallback = '/account'): string {
-  return value && value.startsWith('/') && !value.startsWith('//') ? value : fallback
+  return value && /^\/(?![\\/])/.test(value) && !/[\u0000-\u001F\u007F]/.test(value) ? value : fallback
 }

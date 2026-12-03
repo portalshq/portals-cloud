@@ -3,6 +3,9 @@
   "buildCommand": "npm run build",
   "installCommand": "node scripts/vercel-install.mjs",
   "functions": {
+    "app/api/builder/agent/route.ts": {
+      "maxDuration": 300
+    },
     "app/api/**/route.ts": {
       "maxDuration": 10
     }

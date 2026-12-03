@@ -42,8 +42,8 @@ export default async function AccountLayout({
   const otherAccounts = allAccounts.filter((a) => a.id !== account.id)
 
   return (
-    <div className="min-h-[100dvh]">
-      <div className="min-h-[100dvh] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_16rem]">
+    <div className="min-h-full lg:min-h-[100dvh]">
+      <div className="min-h-full lg:min-h-[100dvh] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
         <AccountSidebar
           accountName={account.name}
           accountHref={accountHref}
@@ -64,7 +64,7 @@ export default async function AccountLayout({
               : undefined
           }
         />
-        <div className="min-w-0 pt-80 lg:pt-0 lg:col-start-2">{children}</div>
+        <div className="min-w-0 pt-0 lg:col-start-2">{children}</div>
       </div>
     </div>
   )
