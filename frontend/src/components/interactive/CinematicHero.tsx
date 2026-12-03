@@ -1,19 +1,34 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { ReactNode } from 'react'
+import type { AvalVisualStateChangeDetail } from '@pixel-point/aval-react'
+import { Castle, Flame, Heart, Shield, Sparkles, Sword } from 'lucide-react'
 import { CTAButton } from '@/components/CTAButton'
 import type { LinkAction } from '@/lib/interactive/content'
-import {
-  computeSimulatedVoteShares,
-  createSimulationState,
-  resetSimulation,
-  selectSimulationOption,
-  type DecisionScenario,
-} from '@/lib/interactive/simulation'
 import { cn } from '@/lib/utils'
 import { cdnImageUrl } from '@/lib/cdn'
-import { InteractiveSimulation } from './InteractiveSimulation'
+import {
+  INITIAL_HERO_CONTROLLER_STATE,
+  getScheduledHeroTransition,
+  isAvalHeroState,
+  heroControllerReducer,
+  heroPhaseToAvalState,
+  type HeroControllerState,
+  type HeroPath,
+} from '@/lib/interactive/hero-state'
+import { HeroMotionSlot } from './HeroMotion'
+import { useHeroPath } from './HeroPathState'
+import { HERO_DEMO_AUDIENCE, HERO_IDLE_VIDEO_SOURCES } from './heroMediaConfig'
+import styles from './InteractiveHero.module.css'
+import { HeroShaderOverlay } from './HeroShaderOverlay'
+
+export type HeroSceneName = 'story' | 'idle'
+
+type CinematicHeroMedia =
+  | { readonly interactive: HeroSceneName; readonly preview?: never }
+  | { readonly preview: ReactNode; readonly interactive?: never }
+  | { readonly interactive?: undefined; readonly preview?: undefined }
 
 type CinematicHeroProps = {
   contextLabel?: string
@@ -23,11 +38,12 @@ type CinematicHeroProps = {
   primaryCta: LinkAction
   secondaryCta?: LinkAction
   supportingLine?: string
-  previewScenario?: DecisionScenario
   headingLevel?: 'd1' | 'd2'
-}
+} & CinematicHeroMedia
 
 export function CinematicHero({
+  interactive,
+  preview,
   contextLabel,
   headlineSansBefore,
   headlineSerif,
@@ -35,10 +51,12 @@ export function CinematicHero({
   primaryCta,
   secondaryCta,
   supportingLine,
-  previewScenario,
   headingLevel = 'd1',
   className,
 }: CinematicHeroProps & { className?: string }) {
+  const sectionRef = useRef<HTMLElement>(null)
+  const mediaVisible = useHeroVisibility(sectionRef)
+  const hasMediaSlot = Boolean(interactive || preview)
 
   const headlineClass = headingLevel === 'd1' ? 't-d1-sans' : 't-d2-sans'
   const serifClass = headingLevel === 'd1' ? 't-d1-serif' : 't-d2-serif'
@@ -58,11 +76,12 @@ export function CinematicHero({
     //       }
     //     ></div>
     <section
+      ref={sectionRef}
       data-header-theme="light"
-      className="relative flex min-h-screen items-center overflow-x-clip text-white"
+      className="relative flex h-screen items-center overflow-x-clip text-white"
     >
-      <div className={cn("relative z-40 w-full flex-1 h-full min-h-[100vh] items-center gap-y-fluid-[30,52] flex max-lg:flex-col",
-        previewScenario ? 'px-sms' : 'px-0',
+      <div className={cn("relative z-40 w-full flex-1 h-full h-[100svh] max-lg:h-[100svh] items-center gap-y-fluid-[30,52] flex max-lg:flex-col",
+        hasMediaSlot ? 'px-sms' : 'px-0',
       )}>
         <div
           className={
@@ -71,8 +90,8 @@ export function CinematicHero({
 //               previewScenario
 //                 ? 'max-lg:min-h-[100svh] lg:w-[90%] lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[32em] lg:max-w-[56em] 
               'w-full p-sms h-full flex flex-col',
-              previewScenario
-                ? 'max-lg:min-h-[100svh] lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[48em] lg:w-[90%] lg:max-w-[68em] justify-end lg:justify-center'
+              hasMediaSlot
+                ? 'max-lg:h-auto max-lg:min-h-0 lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[48em] lg:w-[90%] lg:max-w-[68em] justify-end lg:justify-center'
                 : 'space-y-28 h-[100svh] lg:pt-[var(--Header-h)] py-fluid-[76,106] justify-center md:justify-end md:max-w-[68em] lg:max-w-[68em]',
               className
             ])
@@ -94,7 +113,7 @@ export function CinematicHero({
           </h1>
 
           { subheadline && <p className={cn("text-white text-balance",
-            previewScenario ? "t-h3-sans mx-auto" : "t-p-lg-sans"
+            hasMediaSlot ? "t-h3-sans mx-auto" : "t-p-lg-sans"
           )}>
             {subheadline}
           </p>}
@@ -104,7 +123,7 @@ export function CinematicHero({
           ) : null}
 
           <div className={cn("w-full flex flex-wrap mx-auto gap-28",
-            previewScenario ? "justify-center lg:justify-start" : ""
+            hasMediaSlot ? "justify-center lg:justify-start" : ""
           )}>
             {secondaryCta ? (<CTAButton
               href={secondaryCta.href}
@@ -126,11 +145,15 @@ export function CinematicHero({
           </div>
         </div>
 
-        {previewScenario && (
-          <div className="lg:pt-[var(--Header-h)]">
-            <InteractiveSimulation
-              scenario={previewScenario}
-            />
+        {hasMediaSlot && (
+          <div className={cn(styles.mediaFrame, 'lg:pt-[var(--Header-h)]')}>
+            {mediaVisible ? (
+              interactive ? (
+                <HeroSceneExperience scene={interactive} visible={mediaVisible} />
+              ) : (
+                preview
+              )
+            ) : null}
             {/* <div className="interactive-stage overflow-hidden">
               <div className="flex items-center justify-between gap-12 border-b border-white/15 px-20 py-14">
                 <span className="t-p-sm-sans text-white">{simulation.scenario.statusLabel}</span>
@@ -217,5 +240,508 @@ export function CinematicHero({
         )}
       </div>
     </section>
+  )
+}
+
+function useReducedMotionPreference(): boolean {
+  const [reducedMotion, setReducedMotion] = useState(false)
+
+  useEffect(() => {
+    const query = globalThis.matchMedia('(prefers-reduced-motion: reduce)')
+    const updatePreference = () => setReducedMotion(query.matches)
+    updatePreference()
+    query.addEventListener('change', updatePreference)
+    return () => query.removeEventListener('change', updatePreference)
+  }, [])
+
+  return reducedMotion
+}
+
+function useHeroVisibility(sectionRef: RefObject<HTMLElement | null>): boolean {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || typeof IntersectionObserver === 'undefined') {
+      setVisible(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.08 },
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [sectionRef])
+
+  return visible
+}
+
+function useHeroController(
+  visible: boolean,
+): readonly [
+  HeroControllerState,
+  (path: HeroPath) => void,
+  (detail: Readonly<AvalVisualStateChangeDetail>) => void,
+  () => void,
+] {
+  const { path: persistedPath, hydrated, commitPath } = useHeroPath()
+  const reducedMotion = useReducedMotionPreference()
+  const [state, dispatch] = useReducer(
+    heroControllerReducer,
+    INITIAL_HERO_CONTROLLER_STATE,
+  )
+  const hydratedController = useRef(false)
+
+  useEffect(() => {
+    if (!hydrated || hydratedController.current) {
+      return
+    }
+    hydratedController.current = true
+    dispatch({
+      type: 'hydrate',
+      path: persistedPath,
+      reducedMotion,
+    })
+  }, [hydrated, persistedPath, reducedMotion])
+
+  useEffect(() => {
+    if (!hydratedController.current) {
+      return
+    }
+    dispatch({ type: 'motion-preference-changed', reducedMotion })
+  }, [reducedMotion])
+
+  useEffect(() => {
+    if (!state.path || state.path === persistedPath) {
+      return
+    }
+    commitPath(state.path)
+  }, [commitPath, persistedPath, state.path])
+
+  useEffect(() => {
+    if (!visible) {
+      return
+    }
+    const transition = getScheduledHeroTransition(state)
+    if (!transition) {
+      return
+    }
+
+    if (process.env.NODE_ENV === 'development') {
+      console.debug('[homepage-hero] Scheduling story transition.', {
+        delayMs: transition.delayMs,
+        event: transition.event.type,
+        phase: state.phase,
+      })
+    }
+
+    const timer = window.setTimeout(() => {
+      if (process.env.NODE_ENV === 'development') {
+        console.debug('[homepage-hero] Advancing story transition.', {
+          event: transition.event.type,
+          phase: state.phase,
+        })
+      }
+      dispatch(transition.event)
+    }, transition.delayMs)
+    return () => window.clearTimeout(timer)
+  }, [state.phase, state.visualState, state.reducedMotion, visible])
+
+  const selectPath = useCallback(
+    (path: HeroPath) => dispatch({ type: 'select', path }),
+    [],
+  )
+  const notifyVisualStateChange = useCallback(
+    (detail: Readonly<AvalVisualStateChangeDetail>) => {
+      if (!isAvalHeroState(detail.to)) {
+        console.error('[homepage-hero] Aval reported an unknown visual state.', {
+          state: detail.to,
+        })
+        dispatch({ type: 'motion-fatal' })
+        return
+      }
+      dispatch({ type: 'visual-state-changed', state: detail.to })
+    },
+    [],
+  )
+  const notifyMotionFatal = useCallback(
+    () => dispatch({ type: 'motion-fatal' }),
+    [],
+  )
+
+  return [state, selectPath, notifyVisualStateChange, notifyMotionFatal]
+}
+
+function HeroCopy({
+  headline,
+  supportingCopy,
+  primaryCta,
+  secondaryCta,
+}: {
+  readonly headline?: string
+  readonly supportingCopy?: string
+  readonly primaryCta?: LinkAction
+  readonly secondaryCta?: LinkAction
+}) {
+  if (!headline) return null;
+
+  return (
+    <div className={styles.copy}>
+      <h1 id="homepage-hero-title" className="t-d1-sans text-balance max-w-[9.2em]">
+        {headline}
+      </h1>
+      <p className={styles.supportingCopy}>
+        {supportingCopy}
+      </p>
+      <div className={styles.ctas}>
+        {secondaryCta ? (
+          <CTAButton
+            href={secondaryCta.href}
+            appearance="plain"
+            analyticsLabel={secondaryCta.label}
+            analyticsIntent={secondaryCta.analyticsIntent}
+            className="hidden md:flex"
+          >
+            {secondaryCta.label}
+          </CTAButton>
+        ) : null}
+        {primaryCta ? (
+          <CTAButton
+            href={primaryCta.href}
+            appearance="interactive"
+            analyticsLabel={primaryCta.label}
+            analyticsIntent={primaryCta.analyticsIntent}
+            className={styles.primaryCta}
+          >
+            {primaryCta.label}
+          </CTAButton>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function LiveAudienceLayer({ state }: { readonly state: HeroControllerState }) {
+  const socialVisible =
+    state.phase !== 'boot' && state.phase !== 'idle'
+  const reactionsPeak = state.phase === 'sword' || state.phase === 'shield'
+
+  return (
+    <div
+      className={styles.audienceLayer}
+      data-social-visible={socialVisible}
+      data-reactions-peak={reactionsPeak}
+    >
+      <div className={styles.audiencePresence}>
+        <span>Watch live with {HERO_DEMO_AUDIENCE.present} fans</span>
+        <div className={styles.avatarStack} aria-hidden="true">
+          {HERO_DEMO_AUDIENCE.participants.map((participant) => (
+            <span
+              className={styles.avatar}
+              key={participant.id}
+            >
+              {participant.initials}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className={styles.reactions} aria-hidden="true">
+        <span><Heart /></span>
+        <span><Sparkles /></span>
+        <span>{state.path === 'shield' ? <Castle /> : <Flame />}</span>
+      </div>
+    </div>
+  )
+}
+
+function voteCount(path: HeroPath, selectedPath: HeroPath | null): number {
+  return HERO_DEMO_AUDIENCE.baseVotes[path] + (selectedPath === path ? 1 : 0)
+}
+
+function HeroChoice({
+  state,
+  onSelect,
+}: {
+  readonly state: HeroControllerState
+  readonly onSelect: (path: HeroPath) => void
+}) {
+  if (
+    state.phase !== 'world' ||
+    (!state.reducedMotion && state.visualState !== 'world')
+  ) {
+    return null
+  }
+
+  return (
+    <fieldset className={styles.choice}>
+      <legend>Choose his path</legend>
+      <p className={styles.choiceHint}>
+        Chat's voting now.
+      </p>
+      <div className={styles.choiceOptions}>
+        <button
+          type="button"
+          className={styles.choiceButton}
+          aria-pressed={state.path === 'sword'}
+          onClick={() => onSelect('sword')}
+        >
+          <span className={styles.choiceIcon} aria-hidden="true"><img src={cdnImageUrl('sword-choice.png')} alt="" /></span>
+          <span className={styles.choiceLabel}>The sword</span>
+          <span className={styles.voteCount}>
+            {voteCount('sword', state.path)} choosing
+          </span>
+          <span className={styles.voteBar} style={{ '--vote-share': '56%' } as CSSProperties} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={styles.choiceButton}
+          aria-pressed={state.path === 'shield'}
+          onClick={() => onSelect('shield')}
+        >
+          <span className={styles.choiceIcon} aria-hidden="true"><img src={cdnImageUrl('shield-choice.png')} alt="" /></span>
+          <span className={styles.choiceLabel}>The shield</span>
+          <span className={styles.voteCount}>
+            {voteCount('shield', state.path)} choosing
+          </span>
+          <span className={styles.voteBar} style={{ '--vote-share': '44%' } as CSSProperties} aria-hidden="true" />
+        </button>
+      </div>
+
+    </fieldset>
+  )
+}
+
+function HeroOutcome({ state }: { readonly state: HeroControllerState }) {
+  if (!state.path || state.phase === 'world') {
+    return null
+  }
+
+  const transforming = state.phase === 'sword' || state.phase === 'shield'
+  const isSword = state.path === 'sword'
+
+  return (
+    <div className={styles.outcome} data-outcome-path={state.path}>
+      <div className={styles.outcomeResult}>
+        <span className={styles.outcomeIcon} aria-hidden="true">
+          {isSword ? <img src={cdnImageUrl('sword-choice.png')} alt="" /> : <img src={cdnImageUrl('shield-choice.png')} alt="" />}
+        </span>
+        <div>
+          <p className={styles.outcomeLabel}>
+            {transforming ? 'Audience response locked' : 'Story consequence'}
+          </p>
+          <p className={styles.outcomeTitle}>
+            {transforming
+              ? isSword
+                ? 'The sword path becomes a knight.'
+                : 'The shield path becomes a knight.'
+              : isSword
+                ? 'The knight advances toward the dragon.'
+                : 'The knight holds the village gate.'}
+          </p>
+        </div>
+      </div>
+      <div className={styles.resolvedVotes} aria-label="Resolved audience response">
+        <span data-selected={isSword}>
+          Sword {voteCount('sword', state.path)}
+        </span>
+        <span data-selected={!isSword}>
+          Shield {voteCount('shield', state.path)}
+        </span>
+        {state.resolution === 'audience' ? <strong>You joined</strong> : null}
+      </div>
+    </div>
+  )
+}
+
+function statusText(state: HeroControllerState): string {
+  switch (state.phase) {
+    case 'boot':
+    case 'idle':
+      return 'An audience member floats through the opening scene.'
+    case 'world':
+      return state.visualState === 'world'
+        ? 'The live audience is choosing a sword or a shield.'
+        : 'The live story world and its audience are arriving.'
+    case 'sword':
+      return 'The sword choice transforms the audience member into a knight.'
+    case 'shield':
+      return 'The shield choice transforms the audience member into a knight.'
+    case 'sword.aftermath':
+      return 'The sword knight advances toward danger.'
+    case 'shield.aftermath':
+      return 'The shield knight protects the village gate.'
+    case 'sword.end':
+      return 'The sword knight reaches the end of his path.'
+    case 'shield.end':
+      return 'The shield knight keeps watch over the village.'
+  }
+}
+
+function HeroExperience({
+  state,
+  onSelect,
+  idleOnly = false,
+  visible,
+  onAvalVisualStateChange,
+  onAvalFatalError,
+}: {
+  readonly state: HeroControllerState
+  readonly onSelect: (path: HeroPath) => void
+  readonly idleOnly?: boolean
+  readonly visible: boolean
+  readonly onAvalVisualStateChange?: (
+    detail: Readonly<AvalVisualStateChangeDetail>,
+  ) => void
+  readonly onAvalFatalError?: () => void
+}) {
+  const visualPhase = heroPhaseToAvalState(state.phase)
+
+  return (
+    <div className={styles.experience}>
+      <div className={styles.stage} data-state={visualPhase} data-path={state.path ?? undefined}>
+        {!idleOnly && <LiveAudienceLayer state={state} />}
+        <div className={styles.motionSlot}>
+          <div className={styles.atmosphere} aria-hidden="true">
+            {Array.from({ length: 7 }, (_, index) => (
+              <span key={index} />
+            ))}
+          </div>
+          {/* <HeroShaderOverlay /> */}
+          {visible ? (
+            <HeroMotionSlot
+              phase={state.phase}
+              path={state.path}
+              scene={idleOnly ? 'idle' : 'story'}
+              onVisualStateChange={onAvalVisualStateChange}
+              onFatalError={onAvalFatalError}
+            />
+          ) : null}
+          {HERO_IDLE_VIDEO_SOURCES.length > 0 ? (
+            <noscript>
+              <video
+                className={styles.idleVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-hidden="true"
+              >
+                {HERO_IDLE_VIDEO_SOURCES.map((source) => (
+                  <source key={source.src} src={source.src} type={source.type} />
+                ))}
+              </video>
+            </noscript>
+          ) : null}
+        </div>
+        {!idleOnly && <HeroChoice state={state} onSelect={onSelect} />}
+        {!idleOnly && <HeroOutcome state={state} />}
+        {/* <p className={styles.storyStatus} aria-hidden="true">
+          {statusText(state)}
+        </p> */}
+        {!idleOnly && <p className="sr-only" role="status" aria-live="polite">
+          {statusText(state)}
+        </p>}
+      </div>
+      {!idleOnly && <ol className={styles.causalLoop} aria-label="How the interactive story works">
+        <li data-active={visualPhase === 'idle' || visualPhase === 'world'}>Live experiences</li>
+        <li data-active={state.phase === 'world' && (state.visualState === 'world' || state.reducedMotion)}>Audience participation</li>
+        <li data-active={visualPhase.includes('aftermath') || visualPhase.endsWith('.end')}>Story consequences</li>
+        {/* <li data-active={visualPhase.startsWith('aftermath-')}>Persistent state</li> */}
+      </ol>}
+    </div>
+  )
+}
+
+export function InteractiveHero({
+  headline,
+  supportingCopy,
+  primaryCta,
+  secondaryCta,
+  scene = 'story',
+  embedded = false,
+}: {
+  readonly headline?: string
+  readonly supportingCopy?: string
+  readonly primaryCta?: LinkAction
+  readonly secondaryCta?: LinkAction
+  readonly scene?: HeroSceneName
+  readonly embedded?: boolean
+} = {}) {
+  const sectionRef = useRef<HTMLElement>(null)
+  const visible = useHeroVisibility(sectionRef)
+
+  return (
+    <section
+      ref={sectionRef}
+      className={embedded ? styles.embedded : styles.hero}
+      data-header-theme="light"
+      data-hero-visible={visible}
+      aria-labelledby={embedded ? undefined : 'homepage-hero-title'}
+    >
+        {embedded ? (
+          <>
+          <HeroCopy
+            headline={headline}
+            supportingCopy={supportingCopy}
+            primaryCta={primaryCta}
+            secondaryCta={secondaryCta}
+          />
+        <HeroSceneExperience scene={scene} visible={visible} />
+        </>
+        ) : (
+        <div className={styles.layout}>
+          <HeroCopy
+            headline={headline}
+            supportingCopy={supportingCopy}
+            primaryCta={primaryCta}
+            secondaryCta={secondaryCta}
+          />
+        <HeroSceneExperience scene={scene} visible={visible} />
+      </div>
+        )}
+      {scene !== 'idle' && <noscript>
+        <p className={styles.noScript}>
+          A live audience chooses the sword or shield. Either path creates a knight,
+          and each decision changes what happens next.
+        </p>
+      </noscript>}
+    </section>
+  )
+}
+
+function HeroSceneExperience({
+  scene,
+  visible,
+}: {
+  readonly scene: HeroSceneName
+  readonly visible: boolean
+}) {
+  if (scene === 'idle') {
+    return (
+      <HeroExperience
+        state={{ ...INITIAL_HERO_CONTROLLER_STATE, phase: 'idle' }}
+        onSelect={() => {}}
+        idleOnly
+        visible={visible}
+      />
+    )
+  }
+  return <ControlledHeroExperience visible={visible} />
+}
+
+function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
+  const [state, selectPath, handleAvalVisualStateChange, notifyMotionFatal] =
+    useHeroController(visible)
+
+  return (
+    <HeroExperience
+      state={state}
+      onSelect={selectPath}
+      visible={visible}
+      onAvalVisualStateChange={handleAvalVisualStateChange}
+      onAvalFatalError={notifyMotionFatal}
+    />
   )
 }

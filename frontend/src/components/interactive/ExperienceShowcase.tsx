@@ -1,19 +1,24 @@
 'use client'
+import { useEffect, useRef, useState } from 'react'
 import { CTAButton } from '@/components/CTAButton'
 import type { LinkAction } from '@/lib/interactive/content'
 import type { DecisionScenario } from '@/lib/interactive/simulation'
 import { InteractiveSimulation } from './InteractiveSimulation'
+import { HeroMotionSlot } from './HeroMotion'
+import { InteractiveHero } from './CinematicHero'
+import styles from './InteractiveHero.module.css'
 
 type ExperienceShowcaseProps = {
   id?: string
   contextLabel?: string
   headline: string
   description: string
-  scenario: DecisionScenario
+  scenario?: DecisionScenario
   sequenceSteps?: readonly string[]
   primaryCta?: LinkAction
   secondaryCta?: LinkAction
   footnote?: string
+  interactiveHero?: boolean
 }
 
 export function ExperienceShowcase({
@@ -26,24 +31,35 @@ export function ExperienceShowcase({
   primaryCta,
   secondaryCta,
   footnote,
+  interactiveHero = false,
 }: ExperienceShowcaseProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(false)
+  useEffect(() => {
+    if (interactiveHero) return
+    const el = ref.current
+    if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return }
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); o.disconnect() } }, { threshold: 0.1 })
+    o.observe(el)
+    return () => o.disconnect()
+  }, [interactiveHero])
 
   return (
     <section
       id={id}
       data-header-theme="light"
-      className="relative z-10 py-fluid-[76,106] text-white"
+      className="relative z-10 h-[100svh] p-y-fluid-[76,106] text-white"
     >
-      <div className="ui-grid">
-      <div className="ui-grid p-0 col-span-full gap-y-fluid-[30,52]">
-        <div className="col-span-full max-w-[42em] space-y-20 md:col-span-10 xl:-col-end-13">
+      <div className="ui-grid h-auto min-h-full">
+      <div className="relative ui-grid max-md:grid-rows-[auto_1fr] p-0 col-span-full h-auto gap-y-fluid-[20,52]">
+        <div className="md:absolute xl:flex z-[100] max-h-min top-0 col-span-full max-w-[42em] flex flex-col gap-y-fluid-[20,40] md:col-span-10 xl:-col-end-13">
           <p className="flex col-span-full items-center gap-x-10 t-m2">
             <span>{contextLabel}</span>
           </p>
-          <h2 className="t-d2-sans max-w-[14em] text-balance">{headline}</h2>
-          <p className="t-p-lg-sans max-w-[36em] text-white text-balance leading-[1.3]">{description}</p>
+          <h2 className="t-d2-sans text-balance">{headline}</h2>
+          <p className="t-p-lg-sans text-white text-balance leading-[1.3] m-0">{description}</p>
           {(primaryCta || secondaryCta || footnote) ? (
-          <div className="col-span-full flex flex-col gap-20 lg:justify-between">
+          <div className="col-span-full flex flex-col gap-20 lg:col-span-10 lg:justify-between xl:-col-end-13">
             {footnote ? <p className="t-p-sm-sans text-white">{footnote}</p> : null}
             <div className="flex flex-wrap items-center gap-20">
               {secondaryCta ? (
@@ -71,9 +87,15 @@ export function ExperienceShowcase({
         ) : null}
         </div>
 
-        <div className="col-span-full lg:col-start-13">
-          <InteractiveSimulation scenario={scenario} sequenceSteps={sequenceSteps} />
+        <div ref={ref} className={interactiveHero ? styles.showcaseFullBleed : 'col-span-full h-auto min-h-0 lg:col-start-13'}>
+          {interactiveHero ? <InteractiveHero embedded /> : inView
+            ? scenario
+              ? <InteractiveSimulation scenario={scenario} sequenceSteps={sequenceSteps} />
+              : <HeroMotionSlot phase={'idle'} path={null} scene="idle" />
+            : null}
         </div>
+
+
       </div>
       </div>
     </section>

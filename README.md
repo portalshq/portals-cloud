@@ -83,14 +83,19 @@ knight transformation, and a persistent branch-specific consequence. The
 resolved `HeroPath` is available through the homepage hero context, mirrored as
 `data-hero-path`, and retained in `sessionStorage` for same-session navigation.
 Reduced-motion visitors receive a static decision composition instead of the
-autoplay sequence.
+autoplay sequence. The controller presents the choice fieldset while `world` is
+the active body, holds that phase for the full authored world clip, and then
+requests the selected `sword` or `shield` state. `choice` remains a valid Aval
+visual state for graph routing and runtime events, but is not an application
+controller phase.
 
 Aval is integrated through `@pixel-point/aval-react` using the adapter's
 declarative state boundary. The application owns lazy-media, malformed-source,
-and fatal failure fallbacks; an empty-by-default codec source configuration
-makes no `.avl` requests. Live presence, audience avatars and reactions, vote
-accumulation, the visitor's joined vote, and outcome UI are DOM layers rather
-than authored media. No final hero media is included. See
+and fatal failure fallbacks. The four codec sources are hash-addressed files
+under `frontend/public/media/interactive/hero/`, configured in
+`frontend/src/components/interactive/heroMediaConfig.ts`. Live presence,
+audience avatars and reactions, vote accumulation, the visitor's joined vote,
+and outcome UI are DOM layers rather than authored media. See
 [docs/hero-motion-assets.md](docs/hero-motion-assets.md) for the required
 authored states, source configuration location, and compiler workflow.
 

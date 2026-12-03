@@ -1019,15 +1019,21 @@ class SagaEngine {
     this.meshUniforms.uUvYShift.value = shift;
   }
 
-  setDarkVoidThemeActive(on) {
+  setDarkVoidThemeActive(on, duration = 0) {
     this.darkVoidActive = !!on;
     this.scene.traverse((obj) => {
       if (obj.isMesh && obj.name === "mesh") obj.visible = !this.darkVoidActive;
     });
-    this.setBackgroundColors(
-      this.darkVoidActive ? DARK_VOID_BG_COLOR1 : ORIGINAL_BG_COLOR1,
-      this.darkVoidActive ? DARK_VOID_BG_COLOR2 : ORIGINAL_BG_COLOR2
-    );
+    const backgroundColor1 = this.darkVoidActive ? DARK_VOID_BG_COLOR1 : ORIGINAL_BG_COLOR1;
+    const backgroundColor2 = this.darkVoidActive ? DARK_VOID_BG_COLOR2 : ORIGINAL_BG_COLOR2;
+    if (duration > 0) {
+      this.animateBackgroundColors(backgroundColor1, backgroundColor2, duration);
+      if (!this.darkVoidActive) {
+        this.transitionColorRamps(DEFAULT_RAMP1, DEFAULT_RAMP2, duration);
+      }
+    } else {
+      this.setBackgroundColors(backgroundColor1, backgroundColor2);
+    }
   }
 
   setBackgroundColors(c1, c2) {
@@ -1662,6 +1668,7 @@ class ReactOwnedScrollSystem {
     this.overviewSection = null;
     this.lastColorRampIdx = -2;
     this.rafId = 0;
+    this.darkVoidEndMarker = null;
 
     this._parseMarkers();
     this._bind();
@@ -1672,10 +1679,12 @@ class ReactOwnedScrollSystem {
     const all = getVisibleWebGLMarkers();
     this.scrollFromEls = [];
     this.scrollToEls = [];
+    this.darkVoidEndMarker = null;
     for (const el of all) {
       const type = el.getAttribute("data-webgl-marker");
       if (type === "scrollFrom") this.scrollFromEls.push(el);
       if (type === "scrollTo") this.scrollToEls.push(el);
+      if (type === "darkVoidEnd") this.darkVoidEndMarker = el;
     }
     this.overviewSection = document.querySelector('main [data-slice-type="overview"]');
     this.engine.setUvYShift(readUvYShift());
@@ -1697,6 +1706,7 @@ class ReactOwnedScrollSystem {
     window.addEventListener("saga-webgl-route-change", () => {
       this.currentPath = window.location.pathname;
       this._parseMarkers();
+      this._updateDarkVoidTheme();
       if (isPostOverviewFlowRoute(this.currentPath)) {
         this.engine.transitionColorRamps(DEFAULT_RAMP1, DEFAULT_RAMP2, 1.2);
         this.engine.animateBackgroundColors(DEFAULT_BG_COLOR1, DEFAULT_BG_COLOR2, 1.2);
@@ -1725,8 +1735,17 @@ class ReactOwnedScrollSystem {
 
   _update() {
     this._updateScrollAnimation();
+    this._updateDarkVoidTheme();
     this._updateColorRamps();
     this._updateFlowMix();
+  }
+
+  _updateDarkVoidTheme() {
+    const darkVoidActive = this.darkVoidEndMarker !== null
+      && window.scrollY < this._scrollTop(this.darkVoidEndMarker) - window.innerHeight / 2;
+    if (darkVoidActive === this.engine.darkVoidActive) return;
+    this.engine.setDarkVoidThemeActive(darkVoidActive, 1.2);
+    this.lastColorRampIdx = -2;
   }
 
   _updateFlowMix() {

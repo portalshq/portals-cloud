@@ -1,9 +1,12 @@
 # Homepage hero motion assets
 
-The homepage hero shell is ready for an authored Aval bundle, but no source
-footage or compiled `.avl` file is checked in. Until real sources are
-configured, the hero deliberately renders labeled composition placeholders and
-makes no media requests.
+The frontend uses an Aval bundle configured in
+`frontend/src/components/interactive/heroMediaConfig.ts`, with hash-addressed
+codec files under `frontend/public/media/interactive/hero/`. The authoritative
+project and source footage live in the sibling `interactive-runtime-hero`
+workspace. The app presents the choice fieldset on the visible `world` body and
+does not enter a `choice` phase; Aval can still report `choice` as an
+intermediate visual state while following the existing graph.
 
 ## Required authored states
 
@@ -13,11 +16,13 @@ Use these legal lowercase state identifiers in the final Aval state graph:
 | --- | --- |
 | `idle` | An ordinary audience member reclines or floats in space while holding a glowing phone. The pose must compose vertically on mobile and retain transparent space for the DOM story UI. |
 | `world` | Fantasy-world atmosphere and restrained environmental motion begin to surround the same audience member. |
-| `choice` | The authored motion holds a composition that leaves the DOM sword and shield controls unobstructed. |
-| `knight-sword` | The audience member transforms into a sword-oriented knight. This is the high-value authored transformation for the sword branch. |
-| `knight-shield` | The audience member transforms into a shield-oriented knight. This is the corresponding high-value transformation for the shield branch. |
-| `aftermath-sword` | The sword knight advances toward danger, such as a dragon or distant objective. The pose must make the earlier decision's consequence legible. |
-| `aftermath-shield` | The shield knight protects a village, gate, or group. The pose must visibly differ from the sword aftermath. |
+| `choice` | Existing Aval routing state between the world transition and path-specific bridge; the application fieldset is shown on `world`. |
+| `sword` | The audience member transforms into a sword-oriented knight. |
+| `shield` | The audience member transforms into a shield-oriented knight. |
+| `sword.aftermath` | The sword knight advances toward danger, such as a dragon or distant objective. |
+| `shield.aftermath` | The shield knight protects a village, gate, or group. |
+| `sword.end` | The sword knight's terminal body. |
+| `shield.end` | The shield knight's terminal body. |
 
 Character motion, transformation, authored world motion, and state-to-state
 continuity belong in Aval. The social context remains DOM UI rather than baked
@@ -28,15 +33,15 @@ semantic or decorative DOM owned by the application.
 
 ## Authoring and compilation
 
-Once final source footage exists, author a real `motion.json` using the footage's
-exact frame ranges, transitions, ports, loops, dimensions, transparency mode,
-and codec outputs. Do not infer frame ranges from the shell or use placeholder
+When updating source footage, author `aval.json` using the footage's exact
+frame ranges, transitions, ports, loops, dimensions, transparency mode, and
+codec outputs. Do not infer frame ranges from the shell or use placeholder
 timings as media timings.
 
 Compile the authored project with:
 
 ```bash
-npx @pixel-point/aval-compiler compile motion.json --out <output>
+npx @pixel-point/aval-compiler compile aval.json --out <output>
 ```
 
 Copy the emitted bundle through the application's normal static-asset/CDN
@@ -61,12 +66,14 @@ export const HERO_AVAL_SOURCES: AvalSources = {
 
 At least one non-empty source is required before the Aval component mounts. An
 empty configuration renders the placeholder and intentionally issues no `.avl`
-request. `AvalHeroMotion` passes the current hero phase to Aval's declarative
-`state` option so restored branches initialize directly in `aftermath-sword` or
-`aftermath-shield`. The lazy media slot and configuration validation sit inside
-an application-owned error boundary; malformed configuration, a failed media
-chunk, or a fatal Aval error renders the static placeholder while preserving the
-story UI.
+request. `AvalHeroMotion` passes the controller target to Aval's declarative
+`state` option. The controller holds `world` through its full authored body
+duration, then requests `sword` or `shield`; body timers begin only after Aval
+reports the corresponding visual state, so bridge playback cannot consume body
+time. The lazy media slot and configuration validation sit inside an
+application-owned error boundary; malformed configuration, a failed media
+chunk, or a fatal Aval error renders the static placeholder while preserving
+the story UI.
 
 After adding real sources, test every branch in supported desktop and mobile
 browsers, test reduced motion, and deliberately exercise Aval's fatal

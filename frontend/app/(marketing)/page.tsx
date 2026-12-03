@@ -16,9 +16,7 @@ import {
   HOMEPAGE_PROCESS_STEPS,
   INTERACTIVE_FORMATS,
 } from '@/lib/interactive/content'
-import {
-  BEARS_SIMULATION_SCENARIO,
-} from '@/lib/interactive/simulation'
+
 import { marketingMetadata, softwareApplicationJsonLd } from '@/lib/seo'
 import { getBlogPosts } from '@/sanity/lib/blog'
 
@@ -58,7 +56,13 @@ export default async function HomePage() {
           data-webgl-easing="easeInOut"
         />
 
-        <InteractiveHero />
+        <InteractiveHero
+          scene="idle"
+          headline={HOMEPAGE_CONTENT.hero.headlineSansBefore}
+          supportingCopy={HOMEPAGE_CONTENT.hero.subheadline}
+          primaryCta={HOMEPAGE_CONTENT.hero.primaryCta}
+          secondaryCta={HOMEPAGE_CONTENT.hero.secondaryCta}
+        />
 
         <div
           className="pointer-events-none h-0 w-full"
@@ -73,13 +77,19 @@ export default async function HomePage() {
 
         <ExperienceShowcase
           id="experience-showcase"
+          interactiveHero
           {...HOMEPAGE_CONTENT.showcase}
-          scenario={BEARS_SIMULATION_SCENARIO}
+        />
+
+        <div
+          className="pointer-events-none h-0 w-full"
+          aria-hidden="true"
+          data-webgl-marker="darkVoidEnd"
         />
 
         <section
           data-header-theme="light"
-          className="relative z-10 py-fluid-[76,106] text-white"
+          className="relative z-10 min-h-[100svh] py-fluid-[76,106] text-white"
         >
           <div className="ui-grid gap-y-fluid-[30,52]">
             <div className="col-span-full space-y-20 lg:col-span-16">
