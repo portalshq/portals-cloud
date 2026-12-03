@@ -74,6 +74,26 @@ The scene is dynamically imported on the client, capped at 1.5 device pixel rati
 
 Use `npm run dev --workspace channels` for local development, `npm run typecheck --workspace channels` for static checks, and `npm test --workspace channels -- --coverage` for the Vitest suite and coverage gate.
 
+## Homepage interactive hero
+
+The marketing homepage contains a responsive live-story shell in
+`frontend/src/components/interactive/`. Its explicit state controller advances
+from an ordinary audience member into a shared sword-or-shield decision, a
+knight transformation, and a persistent branch-specific consequence. The
+resolved `HeroPath` is available through the homepage hero context, mirrored as
+`data-hero-path`, and retained in `sessionStorage` for same-session navigation.
+Reduced-motion visitors receive a static decision composition instead of the
+autoplay sequence.
+
+Aval is integrated through `@pixel-point/aval-react` using the adapter's
+declarative state boundary. The application owns lazy-media, malformed-source,
+and fatal failure fallbacks; an empty-by-default codec source configuration
+makes no `.avl` requests. Live presence, audience avatars and reactions, vote
+accumulation, the visitor's joined vote, and outcome UI are DOM layers rather
+than authored media. No final hero media is included. See
+[docs/hero-motion-assets.md](docs/hero-motion-assets.md) for the required
+authored states, source configuration location, and compiler workflow.
+
 ## Infra target
 
 Kubernetes-first on **Linode (LKE)**, CDN/edge on **Akamai**. Rationale in
@@ -87,6 +107,18 @@ storage API.
 
 Pre-alpha. Contracts and runtime are scaffolds, not yet wired to live infra. Treat this
 as the structural skeleton the team fills in, not a deployable system yet.
+
+## Account SaaS and repository viewer
+
+Signed-in users manage their team at `/account/<id>/...`: **Projects** (Lore repositories linked to the account, with an embedded repository and asset viewer), **Team** (members, roles, invitations), **Developers** (service-account API keys for CI), **Settings**, and **Preferences** (including connecting a Lore identity).
+
+- Code: `frontend/src/lib/account/` (service, store, gateway adapters), API under `frontend/app/api/account/` and `frontend/app/api/repo-view/`, migration `frontend/migrations/017_account_saas.sql`. Tests: `npm run test:account` (vitest).
+- Authorization reuses the auth gateway: a project is a Lore repository whose owner links it. A platform service account becomes an owner, and `reconcileAccess` grants every active member (with a connected Lore identity) and the account service account `collaborator` on each linked repository (gateway resource id `urc-<32 hex>`). Grants are recorded in `repo_access_grants` and reconciled idempotently; nothing is deleted.
+- Members connect their Lore identity once (Account > Preferences or the link flow) so their gateway subject is known; until then the team page shows access as pending.
+- The viewer is the dependency-free static app from the px repo (`px/viewer`), vendored into `frontend/public/viewer` by `npm run vendor:viewer` (`npm run check:viewer` verifies the manifest). It reads through `/api/repo-view/<account>/...`, which authorizes membership and forwards to the `px-view cloud` server.
+- Environment: `AUTH_GATEWAY_GRPC_ADDRESS`, `AUTH_GATEWAY_GRPC_TLS`, `AUTH_GATEWAY_ADMIN_URL`, `AUTH_GATEWAY_INTERNAL_ADMIN_TOKEN`, `PLATFORM_SERVICE_ACCOUNT_ID`, `PLATFORM_SERVICE_ACCOUNT_API_KEY`, `PX_VIEW_SERVER_URL`, `PX_VIEW_INTERNAL_TOKEN`. The gateway's login redirect allowlist must include the site origin.
+- AWS Cognito is deprecated and unused in production; `application_users.cognito_subject` is only a database column.
+- Future option: explicit per-repository grants (instead of account-wide sync) can reuse the same gateway relationship endpoints and the `repo_access_grants` ledger.
 
 ## Marketing lead qualification
 

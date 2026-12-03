@@ -2,8 +2,6 @@
 
 import {useState} from 'react'
 import {
-  ArrowDownToLine,
-  ArrowUpRight,
   Check,
   CircleAlert,
 } from 'lucide-react'

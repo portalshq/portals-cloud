@@ -6,7 +6,6 @@ import { ThemeProvider } from '@mui/material/styles'
 import { Toaster } from '@/components/ui/toaster'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AnalyticsProvider } from '@/components/leads/AnalyticsProvider'
-import { SagaWebGLEngine } from '@/lib/SagaWebGLEngine'
 import { MarketingRouteEntrance } from '@/components/marketing/MarketingRouteEntrance'
 import { muiTheme } from '@/lib/mui/theme'
 
@@ -25,7 +24,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={muiTheme}>
         <TooltipProvider>
-          <SagaWebGLEngine />
           <MarketingRouteEntrance />
           <Suspense fallback={null}>
             <AnalyticsProvider />

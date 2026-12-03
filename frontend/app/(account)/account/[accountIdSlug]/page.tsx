@@ -1,5 +1,8 @@
 import {cookies} from 'next/headers'
+import Link from 'next/link'
 import {notFound, redirect} from 'next/navigation'
+import {ACCOUNT_SECTIONS} from '@/lib/account/sections'
+import {accountPath} from '@/lib/leads/account-paths'
 import {
   APP_SESSION_COOKIE,
   currentApplicationUser,
@@ -31,6 +34,15 @@ export default async function AccountPage({
       <p className="mt-12 t-p-sm-sans">
         Use an invitation link or the menu to access a pilot room.
       </p>
+      <ul className="mt-24 space-y-8">
+        {ACCOUNT_SECTIONS.map((section) => (
+          <li key={section.slug}>
+            <Link href={`${accountPath(account.id)}/${section.slug}`} className="t-p-sm-sans underline">
+              {section.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </main>
   )
 }

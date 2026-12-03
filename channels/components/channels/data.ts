@@ -11,7 +11,6 @@ export type PlaybackPreview = {
 
 export type ChannelApp = {
   entry: string
-  legacyMountExport?: string
   theme?: 'light'
 }
 

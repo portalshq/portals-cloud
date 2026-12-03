@@ -1,3 +1,6 @@
+// DEPRECATED: AWS Cognito is not used in production. This reference is retained only for
+// legacy compatibility; do not build new behavior on it. `application_users.cognito_subject`
+// is just a database column and must not imply a live Cognito service.
 import {createPublicKey, verify} from 'node:crypto'
 import type {IncomingMessage} from 'node:http'
 import {config} from './config.js'

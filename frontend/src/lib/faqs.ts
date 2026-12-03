@@ -41,7 +41,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'What is production memory?',
     answer:
-      'Production memory is the complete, recoverable organizational record of how valuable creative work was made.',
+      'Production memory is the complete organizational record of creative work and how it was made.',
     categories: ['general'],
   },
   {

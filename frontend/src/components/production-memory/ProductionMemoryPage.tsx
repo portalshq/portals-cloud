@@ -7,7 +7,7 @@ import type { KnownLeadContext } from '@/lib/leads/contracts'
 import type { UseCaseDocument } from '@/types/use-case'
 import { PortableTextBlock, ResourceDocument } from '@/types/resource'
 import FAQ from '../FAQ'
-import { getFaqsByCategories } from '@/lib/faqs'
+import { faqs, getFaqsByCategories } from '@/lib/faqs'
 
 const risks = [
   ['01', 'Approved version confusion', 'Find the canonical approved asset, its history, and its approval context.', 'approved-version-control'],
@@ -42,8 +42,7 @@ export function ProductionMemoryPage({ context, sanityDocument, useCases }: { co
       <CTAButton href="#download" appearance="plain" analyticsLabel="Download the Production Memory Brief" analyticsIntent="resource_download">Download the Production Memory Brief</CTAButton>
       <CTAButton href="/assessment" analyticsLabel="Assess Your Production Workflow" analyticsIntent="assessment">Assess Your Production Workflow</CTAButton>
     </div></div></section>
-    <section className="ui-grid py-fluid-[76,106] lg:py-48 pm-snap-section lg:min-h-[90vh] lg:content-center"><div className="col-span-full lg:col-span-12"><h2 className="t-d2-sans">What is production memory?</h2></div><div className="col-span-full mt-32 max-w-2xl lg:col-span-9 lg:mt-0 content-center"><p className="t-p-sans text-white">Production memory is the complete, recoverable organizational record of how valuable creative work was made.</p>
-      {/* <p className="t-p-sans mt-24 text-white">It connects an asset to versions, prompts, models, source references, settings, approvals, rejected directions, production decisions, derivatives, delivery status, and reuse opportunities. A finished asset tells you what shipped. Production memory tells you how it happened, why it changed, what it connects to, and how to build from it again.</p> */}
+    <section className="ui-grid py-fluid-[76,106] lg:py-48 pm-snap-section lg:min-h-[90vh] lg:items-center"><div className="col-span-full lg:col-span-12"><h2 className="t-d2-sans">What is production memory?</h2></div><div className="col-span-full mt-32 max-w-2xl lg:col-span-9 lg:mt-0 content-center"><p className="t-p-sans text-white">{faqs.find((faq) => faq.question === 'What is production memory?')?.answer}</p>
     </div></section>
     <section className="ui-grid py-fluid-[76,106] lg:py-48 pm-snap-section lg:min-h-[90vh] lg:content-center">
       <div className="col-span-full">

@@ -43,7 +43,7 @@ export default async function CheckoutSuccessPage({
         </p>
         <CheckoutSuccessRedirect href={returnHref} />
         {/* {sessionId ? (
-          <p className="t-p-sans mt-24 max-w-2xl text-white/80">session {sessionId}</p>
+          <p className="t-p-sans mt-24 max-w-2xl text-white">session {sessionId}</p>
         ) : null} */}
         <div className="mt-40 flex flex-wrap gap-16">
           <CTAButton href={returnHref} analyticsLabel="checkout success primary">

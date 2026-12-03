@@ -11,6 +11,19 @@ const MAGIC_LINK_MAX_AGE_SECONDS = 60 * 15
 export type ApplicationRole = 'owner' | 'admin' | 'member'
 export type PilotMemberRole = 'owner' | 'participant' | 'approver' | 'signer'
 
+/**
+ * Converge gateway repository access for the account after a membership
+ * grant. Dynamic import keeps the account gateway stack out of this module's
+ * static graph (this file is imported by most leads modules); the reconcile
+ * is fire-and-forget so a gateway outage can never fail an auth path.
+ */
+function reconcileRepositoryAccess(customerAccountId: string | undefined): void {
+  if (!customerAccountId || leadsDryRun()) return
+  void import('@/lib/account/index.server')
+    .then((module) => module.scheduleAccessReconcile(customerAccountId))
+    .catch(() => undefined)
+}
+
 const PILOT_MEMBER_ROLE_PRIVILEGE: Record<PilotMemberRole, number> = {
   owner: 4,
   signer: 3,
@@ -383,6 +396,98 @@ export async function ensurePilotCustomerAccount(input: {
       )
     }
     await client.query('COMMIT')
+    reconcileRepositoryAccess(customer.id)
+    return { user, customer }
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
+/**
+ * Self-serve account provisioning for first-time sign-in. Unlike
+ * ensurePilotCustomerAccount, no pilot room membership or Portals staff
+ * access is seeded; the new owner simply receives a customer account so
+ * /account has somewhere to land. A later pilot application reuses the owned
+ * account and adds staff access through ensurePilotCustomerAccount.
+ */
+export async function ensureCustomerAccount(input: {
+  email: string
+  displayName?: string
+  companyName?: string
+  domain?: string
+}): Promise<{ user: ApplicationUser; customer: CustomerAccount }> {
+  const email = normalizeEmail(input.email)
+  const user = await ensureApplicationUser({ email, displayName: input.displayName })
+  const accountName = input.companyName || input.domain || email
+  if (leadsDryRun()) {
+    const stored = memoryStore()
+    const ownedCustomerId = [...stored.memberships.entries()].find(
+      ([key, role]) => key.endsWith(`:${user.id}`) && role === 'owner',
+    )?.[0].split(':')[0]
+    const existingCustomer = ownedCustomerId ? stored.customers.get(ownedCustomerId) : undefined
+    const customer: CustomerAccount = existingCustomer
+      ? { ...existingCustomer, role: 'owner' as const }
+      : { id: randomUUID(), name: accountName, domain: input.domain, role: 'owner' as const }
+    stored.customers.set(customer.id, customer)
+    stored.memberships.set(memberKey(customer.id, user.id), 'owner')
+    return { user, customer }
+  }
+
+  const client = await leadPool().connect()
+  try {
+    await client.query('BEGIN')
+    const owned = await client.query<CustomerAccount>(
+      `SELECT customer.id, customer.name, customer.domain,
+              customer.stripe_customer_id AS "stripeCustomerId",
+              membership.role
+         FROM customer_accounts customer
+         JOIN customer_memberships membership ON membership.customer_account_id = customer.id
+        WHERE membership.user_id = $1 AND membership.role = 'owner' AND membership.revoked_at IS NULL
+        ORDER BY membership.created_at ASC
+        LIMIT 1 FOR UPDATE OF customer`,
+      [user.id],
+    )
+    let customer = owned.rows[0]
+    if (!customer) {
+      const domainMatch = input.domain
+        ? await client.query<{ id: string }>(
+          'SELECT id FROM customer_accounts WHERE domain = $1 FOR UPDATE',
+          [input.domain],
+        )
+        : { rows: [] as { id: string }[] }
+      // A matching domain is only a duplicate-review signal. It must never
+      // grant an unrelated sign-up access to an existing organization.
+      const newCustomer: CustomerAccount = {
+        id: randomUUID(),
+        name: accountName,
+        domain: domainMatch.rows[0] ? undefined : input.domain,
+        role: 'owner',
+      }
+      await client.query(
+        `INSERT INTO customer_accounts(id, name, domain) VALUES ($1,$2,$3)`,
+        [newCustomer.id, newCustomer.name, newCustomer.domain || null],
+      )
+      customer = newCustomer
+      await client.query(
+        `INSERT INTO application_audit_events(customer_account_id, pilot_id, actor_user_id, event_type)
+         VALUES ($1,NULL,$2,'self_serve_account_created')`,
+        [customer.id, user.id],
+      )
+    } else {
+      customer = { ...customer, role: 'owner' }
+    }
+    await client.query(
+      `INSERT INTO customer_memberships(customer_account_id, user_id, role)
+       VALUES ($1,$2,'owner')
+       ON CONFLICT(customer_account_id, user_id)
+       DO UPDATE SET revoked_at = NULL`,
+      [customer.id, user.id],
+    )
+    await client.query('COMMIT')
+    reconcileRepositoryAccess(customer.id)
     return { user, customer }
   } catch (error) {
     await client.query('ROLLBACK')
@@ -431,6 +536,9 @@ export async function ensurePortalsTeamAccess(user: ApplicationUser): Promise<vo
       )
     }
     await client.query('COMMIT')
+    for (const { customerAccountId } of pairs) {
+      reconcileRepositoryAccess(customerAccountId)
+    }
   } catch (error) {
     await client.query('ROLLBACK')
     throw error
@@ -550,6 +658,7 @@ export async function consumeMagicLink(token: string): Promise<{ sessionToken: s
       [hashValue(sessionToken), row.user_id],
     )
     await client.query('COMMIT')
+    reconcileRepositoryAccess(row.customer_account_id ?? undefined)
     const user = await getApplicationUserById(row.user_id)
     return user ? { sessionToken, user, nextPath: row.next_path || undefined } : null
   } catch (error) {
@@ -795,6 +904,7 @@ export async function invitePilotMember(input: {
       [customerAccountId, input.pilotId, user.id, JSON.stringify({ role: input.role })],
     )
     await client.query('COMMIT')
+    reconcileRepositoryAccess(customerAccountId)
     return { user, customerAccountId }
   } catch (error) {
     await client.query('ROLLBACK')
@@ -875,6 +985,7 @@ export async function ensurePilotRecipientAccess(input: {
       [input.pilotId, user.id, input.pilotRole],
     )
     await client.query('COMMIT')
+    reconcileRepositoryAccess(customerAccountId)
     return { user, customerAccountId }
   } catch (error) {
     await client.query('ROLLBACK')

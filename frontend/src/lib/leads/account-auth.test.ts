@@ -7,6 +7,7 @@ process.env.NEXT_PUBLIC_SANITY_DATASET = 'test-dataset'
 import {
   consumeMagicLink,
   ensureApplicationUser,
+  ensureCustomerAccount,
   ensurePilotCustomerAccount,
   getApplicationUserByEmail,
   getCustomerAccountsForUser,
@@ -218,6 +219,58 @@ test('nested account authorization requires direct account membership', async ()
   // User should not have access to the other account
   const noAccess = await getCustomerAccountForUser(otherAccountId, user.id)
   assert.equal(noAccess, null)
+})
+
+test('ensureCustomerAccount provisions a self-serve owner account without pilot or staff seeding', async () => {
+  const email = `self-serve-${crypto.randomUUID()}@studio.example`
+
+  const {user, customer} = await ensureCustomerAccount({email, domain: 'studio.example'})
+
+  assert.equal(user.email, email)
+  assert.equal(customer.role, 'owner')
+  assert.equal(customer.domain, 'studio.example')
+
+  const accounts = await getCustomerAccountsForUser(user.id)
+  assert.equal(accounts.length, 1)
+  assert.equal(accounts[0].id, customer.id)
+  assert.equal(accounts[0].role, 'owner')
+
+  // No pilot membership and no staff membership are created for self-serve sign-up.
+  const memory = (globalThis as any).portalsApplicationAuth
+  assert.equal([...memory.pilotMemberships.keys()].filter((key: string) => key.includes(user.id)).length, 0)
+  assert.deepEqual(
+    [...memory.memberships.keys()].filter((key: string) => key.startsWith(`${customer.id}:`)),
+    [`${customer.id}:${user.id}`],
+  )
+})
+
+test('ensureCustomerAccount reuses the existing owned account on repeat sign-in', async () => {
+  const email = `repeat-${crypto.randomUUID()}@studio.example`
+
+  const first = await ensureCustomerAccount({email, domain: 'repeat.example'})
+  const second = await ensureCustomerAccount({email, domain: 'repeat.example'})
+
+  assert.equal(second.user.id, first.user.id)
+  assert.equal(second.customer.id, first.customer.id)
+  assert.equal((await getCustomerAccountsForUser(second.user.id)).length, 1)
+})
+
+test('ensureCustomerAccount upgrades to a pilot account when a pilot application arrives later', async () => {
+  const email = `upgrade-${crypto.randomUUID()}@studio.example`
+
+  const {user, customer} = await ensureCustomerAccount({email, domain: 'upgrade.example'})
+
+  const pilotId = crypto.randomUUID()
+  const {customer: pilotCustomer} = await ensurePilotCustomerAccount({
+    pilotId,
+    email,
+    companyName: 'Upgrade Account',
+    companyDomain: 'upgrade.example',
+    profile: {identity: {email, company: 'Upgrade Account'}, companyDomain: 'upgrade.example'},
+  })
+
+  assert.equal(pilotCustomer.id, customer.id)
+  assert.equal(await pilotMembershipRole(pilotId, user.id), 'owner')
 })
 
 test('pilotMembershipWithAccountRole validates both pilot and account membership', async () => {

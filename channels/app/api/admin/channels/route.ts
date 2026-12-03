@@ -1,3 +1,4 @@
+import { readChannelBindings } from "@portalshq/channel-registry";
 import { authenticateAdmin } from "../../../../lib/admin/auth";
 import { appDb, centralDb } from "../../../../lib/admin/db";
 import { adminEnv } from "../../../../lib/admin/env";
@@ -9,14 +10,14 @@ import { getChannelApps } from "../../../../lib/channel-apps";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-interface BindingRow {
+type BindingRow = {
   channel_id: string;
   station_id: string | null;
   program_id: string;
   program_name: string;
   description: string | null;
   tagline: string | null;
-}
+};
 
 interface NextSlotRow {
   channel_id: string;
@@ -48,16 +49,17 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const central = centralDb();
     const [bindingRows, nextRows, registryApps] = await Promise.all([
-      central.query<BindingRow>(
-        `SELECT DISTINCT b.channel_id, b.station_id, b.program_id, p.name AS program_name,
-                p.description, p.tagline
-         FROM (
-           SELECT channel_id, station_id, program_id FROM station_schedule_rules
-           UNION
-           SELECT channel_id, station_id, program_id FROM station_program_slots
-         ) b
-         JOIN programs p ON p.id = b.program_id
-         ORDER BY b.channel_id, b.program_id, b.station_id NULLS LAST`,
+      readChannelBindings(
+        (sql, values) => central.query(sql, values) as Promise<{ rows: Record<string, unknown>[] }>,
+      ).then((rows): BindingRow[] =>
+        rows.map((row) => ({
+          channel_id: row.channelId,
+          station_id: row.stationId,
+          program_id: row.programId,
+          program_name: row.programName,
+          description: row.description,
+          tagline: row.tagline,
+        })),
       ),
       central.query<NextSlotRow>(
         `SELECT DISTINCT ON (channel_id) channel_id, starts_at, ends_at, metadata
@@ -84,7 +86,7 @@ export async function GET(request: Request): Promise<Response> {
     }
 
     const bindingsByChannel = new Map<string, BindingRow[]>();
-    for (const row of bindingRows.rows) {
+    for (const row of bindingRows) {
       const bindings = bindingsByChannel.get(row.channel_id) ?? [];
       bindings.push(row);
       bindingsByChannel.set(row.channel_id, bindings);

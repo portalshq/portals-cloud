@@ -1,37 +1,130 @@
-import type {Metadata} from 'next'
-import {getPackageSpecifications} from '@/lib/package-specifications'
-import {marketingMetadata, softwareApplicationJsonLd} from '@/lib/seo'
-import {VCS} from '@/views/vcs/a'
+import type { Metadata } from 'next'
+import {
+  ConversionCTA,
+  EditorialStatement,
+  ExperienceShowcase,
+  FormatCard,
+  InteractiveHero,
+  ProcessSteps,
+  ProductEcosystem,
+  ProductFeature,
+} from '@/components/interactive'
+import { HeroPathRoot } from '@/components/interactive/HeroPathState'
+import {
+  ECOSYSTEM_OFFERINGS,
+  HOMEPAGE_CONTENT,
+  HOMEPAGE_PROCESS_STEPS,
+  INTERACTIVE_FORMATS,
+} from '@/lib/interactive/content'
+import {
+  BEARS_SIMULATION_SCENARIO,
+} from '@/lib/interactive/simulation'
+import { marketingMetadata, softwareApplicationJsonLd } from '@/lib/seo'
+import { getBlogPosts } from '@/sanity/lib/blog'
 
 export const metadata: Metadata = marketingMetadata({
-  title: 'AI Creative Production Repository & Memory | portals',
+  title: 'Portals — Interactive Entertainment & Creative Production',
   description:
-    'Portals is the AI creative production repository preserving approved assets, versions, prompts, and provenance so teams reuse proven work and deliver faster.',
+    'Create entertainment audiences can influence. Portals develops interactive experiences and production technology for creators, studios, and brands.',
   path: '/',
   keywords: [
-    'AI creative asset management',
-    'AI-generated asset management',
+    'interactive entertainment',
+    'live audience participation',
+    'interactive channels',
+    'participatory storytelling',
+    'creative production technology',
     'AI creative production',
     'production memory',
-    'AI production workflow',
-    'generative AI asset management',
-    'AI asset version control',
-    'AI asset provenance',
-    'AI prompt management',
-    'AI production repository',
   ],
 })
 
 export default async function HomePage() {
-  const packageSpecifications = await getPackageSpecifications()
+  const posts = await getBlogPosts().catch(() => [])
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{__html: JSON.stringify(softwareApplicationJsonLd())}}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareApplicationJsonLd()),
+        }}
       />
-      <VCS packageSpecifications={packageSpecifications} />
+      <HeroPathRoot className="relative z-(--z-main) text-white">
+        <div
+          className="pointer-events-none h-0 w-full"
+          aria-hidden="true"
+          data-webgl-marker="scrollFrom"
+          data-webgl-position="0"
+          data-webgl-easing="easeInOut"
+        />
+
+        <InteractiveHero />
+
+        <div
+          className="pointer-events-none h-0 w-full"
+          aria-hidden="true"
+          data-webgl-marker="scrollTo"
+          data-webgl-position="0.96"
+        />
+
+        <EditorialStatement
+          {...HOMEPAGE_CONTENT.shift}
+        />
+
+        <ExperienceShowcase
+          id="experience-showcase"
+          {...HOMEPAGE_CONTENT.showcase}
+          scenario={BEARS_SIMULATION_SCENARIO}
+        />
+
+        <section
+          data-header-theme="light"
+          className="relative z-10 py-fluid-[76,106] text-white"
+        >
+          <div className="ui-grid gap-y-fluid-[30,52]">
+            <div className="col-span-full space-y-20 lg:col-span-16">
+
+              <h2 className="t-d2-sans max-w-[14em] text-balance">
+                {HOMEPAGE_CONTENT.formats.headline}
+              </h2>
+
+            </div>
+
+            <div className="col-span-full grid grid-cols-1 gap-16 md:grid-cols-2 lg:grid-cols-3">
+              {INTERACTIVE_FORMATS.map((format) => (
+                <FormatCard key={format.id} format={format} />
+              ))}
+            </div>
+
+            {/* <div className="col-span-full flex flex-col gap-16 lg:flex-row lg:items-center lg:justify-between">
+              <CTAButton
+                href={HOMEPAGE_CONTENT.formats.cta.href}
+                appearance="default"
+                analyticsLabel={HOMEPAGE_CONTENT.formats.cta.label}
+                analyticsIntent={HOMEPAGE_CONTENT.formats.cta.analyticsIntent}
+              >
+                {HOMEPAGE_CONTENT.formats.cta.label}
+              </CTAButton>
+             { HOMEPAGE_CONTENT.formats.footnote && <p className="t-p-sm-sans text-white">
+                {HOMEPAGE_CONTENT.formats.footnote}
+              </p>}
+            </div> */}
+          </div>
+        </section>
+
+        <ProductEcosystem
+          {...HOMEPAGE_CONTENT.ecosystem}
+          offerings={ECOSYSTEM_OFFERINGS}
+        />
+
+        <ProcessSteps
+          id="how-it-works"
+          {...HOMEPAGE_CONTENT.howItWorks}
+          steps={HOMEPAGE_PROCESS_STEPS}
+        />
+
+        <ConversionCTA {...HOMEPAGE_CONTENT.finalCta} />
+      </HeroPathRoot>
     </>
   )
 }

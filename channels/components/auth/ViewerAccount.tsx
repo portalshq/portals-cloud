@@ -16,51 +16,9 @@ export function ViewerAccount({ roomAccount, menuAction }: { roomAccount?: RoomA
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [name, setName] = useState('')
-  const [fetchedBalance, setFetchedBalance] = useState<number | null>(null)
-  const balance = roomAccount?.balance ?? fetchedBalance
-
-  useEffect(() => {
-    if (roomAccount?.balance != null) {
-      setFetchedBalance(roomAccount.balance)
-      return
-    }
-    let active = true
-    async function refreshBalance() {
-      try {
-        const guestToken = readBearsGuestToken()
-        if (viewer?.token && guestToken) {
-          try {
-            const claim = await viewerFetch('/api/channels/bears/interactions/guest/claim', {
-              method: 'POST', headers: { 'X-Guest-Token': guestToken },
-            })
-            if (claim.ok) clearBearsGuestToken()
-          } catch { /* A failed guest claim must not block the signed-in balance read. */ }
-        }
-
-        let token = viewer?.token ? null : readBearsGuestToken()
-        if (!viewer?.token && !token) {
-          const response = await viewerFetch('/api/channels/bears/channel')
-          if (!response.ok) throw new Error('Could not initialize viewer credits')
-          const data = await response.json() as { guestToken?: string | null }
-          if (data.guestToken) {
-            token = data.guestToken
-            saveBearsGuestToken(token)
-          }
-        }
-
-        const headers = new Headers()
-        if (token) headers.set('X-Guest-Token', token)
-        const response = await viewerFetch('/api/channels/bears/guides/balance', { headers })
-        if (!response.ok) throw new Error('Could not read viewer credits')
-        const data = await response.json() as { balance?: unknown }
-        if (active) setFetchedBalance(typeof data.balance === 'number' ? data.balance : null)
-      } catch {
-        if (active) setFetchedBalance(null)
-      }
-    }
-    void refreshBalance()
-    return () => { active = false }
-  }, [viewer?.token, roomAccount?.balance, menuOpen])
+  /* The mounted room publishes the viewer's credit balance via onAccountChange —
+     that prop is the single source of truth. No per-app fetches here. */
+  const balance = roomAccount?.balance ?? null
 
   useEffect(() => {
     const show = () => setMenuOpen(true)
@@ -188,23 +146,6 @@ export function ViewerAccount({ roomAccount, menuAction }: { roomAccount?: RoomA
       </div>
     </div>
   )
-}
-
-const BEARS_GUEST_TOKEN = 'bears:guest-token'
-
-function readBearsGuestToken() {
-  try {
-    const token = localStorage.getItem(BEARS_GUEST_TOKEN)
-    return token?.startsWith('gt1.') ? token : null
-  } catch { return null }
-}
-
-function saveBearsGuestToken(token: string) {
-  try { localStorage.setItem(BEARS_GUEST_TOKEN, token) } catch { /* Storage can be unavailable. */ }
-}
-
-function clearBearsGuestToken() {
-  try { localStorage.removeItem(BEARS_GUEST_TOKEN) } catch { /* Storage can be unavailable. */ }
 }
 
 function CreditCoin({ amount, decorative = false, className }: { amount: number | null; decorative?: boolean; className?: string }) {

@@ -197,7 +197,7 @@ export function ResourceLeadForm({
         <h3 className="t-h1-sans">Your document is ready.</h3>
         <p className="t-p-sans text-white max-w-3xl">
           {state.result.message ||
-            (title ? `${title}, then assess how reliably your team preserves approved versions, production context, and reusable creative knowledge.` : 'Download the document, then assess how reliably your team preserves approved versions, production context, and reusable creative knowledge.')}
+            (title ? `${title}, then assess how reliably your team preserves and extends production context.` : 'Download the document, then assess how reliably your team preserves and extends production context.')}
         </p>
         <div className="flex flex-col gap-16 sm:flex-row lg:justify-center">
           {state.result.downloadUrl ? (
@@ -415,7 +415,7 @@ export function ResourceLeadForm({
         analyticsLabel={downloadLabel}
         analyticsIntent={submissionType}
       >
-        {state.status === 'submitting' ? 'submitting...' : downloadLabel}
+        {state.status === 'submitting' ? 'Submitting...' : downloadLabel}
       </CTAButton>
     </form>
   )

@@ -1,3 +1,5 @@
+// DEPRECATED: the Cognito OAuth integration is not used in production. It is retained only
+// for legacy compatibility; do not build new behavior on it.
 use crate::{
     config::GatewayConfig,
     store::{AuthSession, SecurityStore},

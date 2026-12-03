@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
     .split(',')
     .map((value) => value.trim())
     .filter(Boolean),
-  serverExternalPackages: ['@automerge/automerge'],
+  serverExternalPackages: ['@automerge/automerge', '@grpc/grpc-js', '@grpc/proto-loader'],
   images: {
     unoptimized: true,
   },
@@ -41,6 +41,27 @@ const nextConfig: NextConfig = {
       { source: '/paid-pilot/:path*', destination: '/pilot/:path*', permanent: true },
     ]
   },
+  async headers() {
+    return [
+      {
+        // The vendored px repository viewer: embeddable only by this site,
+        // never indexed. 3D previews lazy-load pinned renderers from jsdelivr;
+        // file bytes stay same-origin so connect-src is unchanged.
+        source: '/viewer/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+          },
+          {key: 'X-Content-Type-Options', value: 'nosniff'},
+          {key: 'Referrer-Policy', value: 'no-referrer'},
+          {key: 'X-Robots-Tag', value: 'noindex, nofollow'},
+          {key: 'Cache-Control', value: 'no-cache'},
+        ],
+      },
+    ]
+  },
   async rewrites() {
     return [
       // Proxy PX landing page from GitHub Pages while keeping /px URL
@@ -58,6 +79,7 @@ const nextConfig: NextConfig = {
       './public/fonts/pdf/*',
       './public/images/pdf/*',
       './node_modules/@automerge/automerge/dist/**/*.wasm',
+      '../node_modules/@portalshq/capability-identity/dist/proto/*.proto',
     ],
   },
   typescript: {

@@ -25,7 +25,7 @@ export function CheckoutSuccessRedirect({href}: {href: string}) {
   }, [href, router])
 
   return (
-    <p className="mt-16 t-p-sans text-white/80" role="status" aria-live="polite">
+    <p className="mt-16 t-p-sans text-white" role="status" aria-live="polite">
       Redirecting in {secondsRemaining}…
     </p>
   )

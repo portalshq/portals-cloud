@@ -21,7 +21,18 @@ const checkpointRow = {
   updated_at: new Date("2026-11-06T18:00:00Z"),
 };
 
-const gardenRegistration = { slug: "garden", channel_id: "garden", app_origin: "https://garden.test", app_config: {} };
+const gardenRegistration = {
+  channel_id: "garden",
+  station_id: "garden-station",
+  program_id: "garden-program",
+  program_slug: "garden",
+  program_name: "Garden",
+  description: null,
+  tagline: null,
+  tenant_id: null,
+  app_origin: "https://garden.test",
+  app_config: {},
+};
 
 /** Central handler covering admin-scope, registry, and control-token reads. */
 function centralHandler(text: string) {

@@ -58,9 +58,10 @@ live from the channel app, never persisted.**
   joined with central `station_schedule_rules`/`station_program_slots`
   (binding, next session) — the same join `GET /api/admin/channels` does
   today, minus privileged fields.
-- Playback resolve: `GET /api/channels/:id/playback` route handler → fetch the
-  bound app's `/api/channel` → normalize `{playback, offAir, nextSession}` for
-  the tile. Cache briefly (seconds); never persist.
+- Playback resolve: fetch the bound app's `/api/channel` (playback, delivery,
+  and broadcast status live there — channel apps expose one channel read, not a
+  separate playback route) → normalize `{playback, offAir, nextSession}` for the
+  tile. Cache briefly (seconds); never persist.
 - Player: `playback.kind === 'video'` → hls.js on `url`;
   `kind === 'reactor'` → grant flow via the app's `POST /api/reactor/session`
   (per-viewer, minted lazily); `null` → off-air card with `nextSession`.

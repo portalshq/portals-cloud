@@ -1142,7 +1142,7 @@ export function PilotScopeForm({
               {submitState.status === 'submitting'
                 ? 'Creating your plan…'
                 : isRevision
-                  ? 'submit the revised plan'
+                  ? 'Submit the revised plan'
                   : 'Create my pilot plan'}
             </span>
             <ArrowRight aria-hidden="true" size={18} strokeWidth={1.8} />

@@ -1,3 +1,4 @@
+import { readChannelBindings } from '@portalshq/channel-registry'
 import type { ChannelHeading, PlaybackPreview } from '../components/channels/data'
 import { centralDb } from './admin/db'
 import { adminEnv } from './admin/env'
@@ -21,7 +22,6 @@ type RegisteredApp = {
   chatMessages?: number
   poster?: string
   publicAssets: string[]
-  legacyMountExport?: string
 }
 
 function register(slug: string, value: unknown): RegisteredApp | undefined {
@@ -103,7 +103,7 @@ const appDefaults: Record<string, Record<string, unknown>> = {
 
 type RegistrationRow = {
   slug: string
-  program_id?: string
+  program_id: string
   app_origin: string
   app_config: Record<string, unknown> | null
 }
@@ -111,27 +111,34 @@ type RegistrationRow = {
 /* Program-app registrations live on the central `programs` row. A program
    publishes its immutable public slug, `app_origin` and optional presentation
    overrides in `app_config`. Its creator channel is `programs.tenant_id`, not
-   the room key. A central row wins over CHANNELS_APPS for the same slug. */
+   the room key. A central row wins over CHANNELS_APPS for the same slug.
+   A slug-less program adopts its channel id when that channel binds exactly
+   one program — a channel shared by several programs stays unnamed. */
 async function readRegistrations(): Promise<RegistrationRow[]> {
   if (!adminEnv().centralDatabaseUrl) return []
   try {
     const db = centralDb()
-    const { rows } = await db.query<RegistrationRow>(
-      `WITH bindings AS (
-         SELECT channel_id, program_id FROM station_schedule_rules
-         UNION
-         SELECT channel_id, program_id FROM station_program_slots
-       ), legacy AS (
-         SELECT channel_id, min(program_id) AS program_id
-         FROM bindings GROUP BY channel_id HAVING count(*) = 1
-       )
-       SELECT coalesce(p.slug, b.channel_id) AS slug,
-              p.id AS program_id, p.app_origin, p.app_config
-       FROM programs p
-       LEFT JOIN legacy b ON b.program_id = p.id AND p.slug IS NULL
-       WHERE p.app_origin IS NOT NULL AND coalesce(p.slug, b.channel_id) IS NOT NULL
-       ORDER BY (p.slug IS NOT NULL), p.id`,
+    const bindings = await readChannelBindings(
+      (sql, values) => db.query(sql, values) as Promise<{ rows: Record<string, unknown>[] }>,
     )
+    const bindingsPerChannel = new Map<string, number>()
+    for (const row of bindings) {
+      bindingsPerChannel.set(row.channelId, (bindingsPerChannel.get(row.channelId) ?? 0) + 1)
+    }
+    const seen = new Set<string>()
+    const rows: RegistrationRow[] = []
+    for (const row of bindings) {
+      if (!row.appOrigin) continue
+      const slug = row.programSlug
+        ?? (bindingsPerChannel.get(row.channelId) === 1 ? row.channelId : null)
+      if (!slug || seen.has(`${slug}:${row.programId}`)) continue
+      seen.add(`${slug}:${row.programId}`)
+      rows.push({ slug, program_id: row.programId, app_origin: row.appOrigin, app_config: row.appConfig })
+    }
+    /* Deterministic order mirrors the old `ORDER BY (p.slug IS NOT NULL),
+       p.id`: named programs first (every surviving slug is non-null), then
+       program id. */
+    rows.sort((a, b) => (a.program_id < b.program_id ? -1 : a.program_id > b.program_id ? 1 : 0))
     return rows
   } catch (error) {
     console.error('[channels] Central channel app registrations unavailable', error)
@@ -149,7 +156,7 @@ export function getChannelApps(): Promise<Map<string, RegisteredApp>> {
       origin: adminEnv().bearsApiBaseUrl,
       ...bearsDefaults,
     })
-    if (bears) apps.set(bears.slug, { ...bears, legacyMountExport: 'mountBears' })
+    if (bears) apps.set(bears.slug, bears)
 
     try {
       const config: unknown = JSON.parse(process.env.CHANNELS_APPS?.trim() || '{}')
@@ -159,7 +166,7 @@ export function getChannelApps(): Promise<Map<string, RegisteredApp>> {
         const app = register(slug, defaults && value && typeof value === 'object'
           ? { ...defaults, ...value }
           : value)
-        if (app) apps.set(slug, slug === 'bears' ? { ...app, legacyMountExport: 'mountBears' } : app)
+        if (app) apps.set(slug, app)
       }
     } catch {
       console.error('[channels] CHANNELS_APPS must be a JSON object keyed by program slug')
@@ -172,7 +179,7 @@ export function getChannelApps(): Promise<Map<string, RegisteredApp>> {
         ...(row.app_config && typeof row.app_config === 'object' ? row.app_config : {}),
         origin: row.app_origin,
       })
-      if (app) apps.set(app.slug, { ...app, programId: row.program_id, ...(app.slug === 'bears' ? { legacyMountExport: 'mountBears' } : {}) })
+      if (app) apps.set(app.slug, { ...app, programId: row.program_id })
       else if (typeof row.app_origin === 'string') apps.delete(row.slug)
     }
     return apps

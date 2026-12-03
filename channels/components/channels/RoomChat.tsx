@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { getViewer, requestSignIn, subscribeViewer, viewerFetch } from '@/lib/viewer'
+import { randomId } from '@/lib/uuid'
 import { emptyLiveMessages, getLiveMessages, subscribeLiveMessages, type ChatMessage } from './chat-live'
 import styles from './RoomChat.module.css'
 
@@ -144,7 +145,7 @@ function Thread({ endpoint, privateRead, signedIn }: { endpoint: string; private
     setFailed(false)
     try {
       const response = await viewerFetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: draft, clientId: crypto.randomUUID() }) })
+        body: JSON.stringify({ text: draft, clientId: randomId() }) })
       if (!response.ok) throw new Error(`Chat send returned ${response.status}`)
       setDraft('')
       window.dispatchEvent(new CustomEvent('channels:chat-written', { detail: { endpoint } }))

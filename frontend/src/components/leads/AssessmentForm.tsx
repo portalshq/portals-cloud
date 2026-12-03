@@ -128,7 +128,7 @@ function QuestionItem({
             {q.required ? ' *' : ''}
           </legend>
           {q.help ? (
-            <p id={helpId} className="t-p-sm-sans text-white/80">
+            <p id={helpId} className="t-p-sm-sans text-white">
               {q.help}
             </p>
           ) : null}
@@ -201,7 +201,7 @@ function QuestionItem({
             />
           )}
           {q.help ? (
-            <span id={helpId} className="t-p-sm-sans text-white/80">
+            <span id={helpId} className="t-p-sm-sans text-white">
               {q.help}
             </span>
           ) : null}
@@ -587,7 +587,7 @@ export function AssessmentForm({
           ) : null}
         </div>
         {result.nextAction === 'pilot_scope' ? (
-          <p className="t-p-sm-sans text-white/80">
+          <p className="t-p-sm-sans text-white">
             Your answers carry into the pilot application. You can review the
             scope, measurable outcomes, requirements, and terms before approving
             a pilot. A meeting is optional unless the requirements need

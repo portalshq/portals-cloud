@@ -15,6 +15,7 @@ import {
   consumeMagicLink,
   getApplicationUserByEmail,
   getCustomerAccountForUser,
+  getCustomerAccountsForUser,
   invitePilotMember,
   issueMagicLink,
   pilotMembershipRoles,
@@ -1776,13 +1777,30 @@ test('magic-link sign-in auto-provisions configured Portals team accounts and ba
 
     process.env.PORTALS_TEAM_EMAILS = `ops@portals.test, ${extraTeamEmail}`
 
-    // Unregistered non-team emails still receive nothing and gain no account.
-    const strangerEmail = `stranger-${crypto.randomUUID()}@portals.test`
+    // Unregistered non-team work emails self-serve sign up: the application
+    // user and an owned customer account are provisioned and the same magic
+    // link verifies ownership.
+    const strangerEmail = `stranger-${crypto.randomUUID()}@studio.example`
     const strangers = await postMagicLink({email: strangerEmail})
     assert.equal(strangers.status, 200)
     assert.deepEqual(await strangers.json(), {ok: true})
-    assert.equal(await getApplicationUserByEmail(strangerEmail), null)
-    assert.equal(fetches.some((entry) => entry.body.to === strangerEmail), false)
+    const stranger = await getApplicationUserByEmail(strangerEmail)
+    assert.ok(stranger, 'an unknown work email self-serve signs up')
+    const strangerAccounts = await getCustomerAccountsForUser(stranger.id)
+    assert.equal(strangerAccounts.length, 1)
+    assert.equal(strangerAccounts[0].role, 'owner')
+    const strangerLink = fetches.find(
+      (entry) => entry.body.to === strangerEmail && String(entry.body.text).includes('/auth/verify?token='),
+    )
+    assert.ok(strangerLink, 'the self-serve sign-up link is delivered')
+
+    // Personal email domains still cannot self-serve sign up.
+    const personalEmail = `personal-${crypto.randomUUID()}@gmail.com`
+    const personal = await postMagicLink({email: personalEmail})
+    assert.equal(personal.status, 200)
+    assert.deepEqual(await personal.json(), {ok: true})
+    assert.equal(await getApplicationUserByEmail(personalEmail), null)
+    assert.equal(fetches.some((entry) => entry.body.to === personalEmail), false)
 
     // A configured staff email is provisioned at sign-in with backfilled access.
     const signIn = await postMagicLink({email: ` ${extraTeamEmail.toUpperCase()} `})

@@ -10,6 +10,7 @@ import {
   getCustomerAccountForUser,
   getCustomerAccountsForUser,
 } from '@/lib/leads/application-auth'
+import {ACCOUNT_SECTIONS} from '@/lib/account/sections'
 import {accountPath, pilotRoomPath} from '@/lib/leads/account-paths'
 import {getPilotNavigationForCustomerAccount} from '@/lib/leads/store'
 
@@ -46,6 +47,7 @@ export default async function AccountLayout({
         <AccountSidebar
           accountName={account.name}
           accountHref={accountHref}
+          sections={ACCOUNT_SECTIONS.map((section) => ({href: `${accountHref}/${section.slug}`, label: section.label}))}
           pilots={pilots.map((pilot) => ({
             id: pilot.id,
             href: pilotRoomPath(account.id, pilot.id),
