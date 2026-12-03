@@ -121,14 +121,6 @@
     flex-direction: column;
   }
 
-  .primaryNavigation {
-    display: block;
-  }
-
-  .primaryNavigation > * + * {
-    margin-top: 8px;
-  }
-
   .mobileMenu {
     display: none;
   }
