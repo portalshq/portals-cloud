@@ -87,7 +87,7 @@ describe('public catalog', () => {
     const { getChannelCatalog } = await import('../lib/catalog')
     const catalog = await getChannelCatalog()
     expect(catalog[0]).toMatchObject({
-      slug: 'bears', title: 'Bears live', app: { entry: '/channel-apps/bears/watch.js', legacyMountExport: 'mountBears', theme: 'light' }, live: false, nextSession: next, previewStatus: 'off-air',
+      slug: 'bears', title: 'Bears live', app: { entry: '/channel-apps/bears/watch.js', theme: 'light' }, live: false, nextSession: next, previewStatus: 'off-air',
     })
     expect(catalog[0].headingFontUrl).toBe('/channel-apps/bears/public/fonts/baloo-2-latin-700-v1.woff2')
     expect(catalog[0].heading).toEqual({ fontFamily: '"Channel bears", "Baloo 2", sans-serif', fontWeight: 700 })
@@ -297,7 +297,9 @@ describe('registered channel apps', () => {
     vi.stubEnv('CHANNELS_APPS', JSON.stringify({ '25th-chapter': { origin: 'https://stale-env.test' } }))
     const pool = makePool((text) => {
       if (text.includes('app_origin')) return { rows: [{
-        slug: '25th-chapter', app_origin: 'https://chapter.test/',
+        channel_id: 'chapter-room', station_id: 'public-station', program_id: '25th-chapter',
+        program_slug: '25th-chapter', program_name: '25th Chapter', description: null,
+        tagline: null, tenant_id: null, app_origin: 'https://chapter.test/',
         app_config: { publicAssets: ['preview/3.png'] },
       }] }
       return { rows: [] }

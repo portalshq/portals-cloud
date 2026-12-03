@@ -127,7 +127,9 @@ export function ChannelAppRoom({
           reportFailure()
           return
         }
-        const mountChannel = bundle.mountChannel ?? bundle[app.legacyMountExport ?? '']
+        /* `mountBears` remains as the inline fallback for an older Bears
+           bundle still in CDN cache; new bundles export `mountChannel`. */
+        const mountChannel = bundle.mountChannel ?? bundle.mountBears
         if (typeof mountChannel !== 'function') throw new Error('Missing channel app mount function')
         unmount = (mountChannel as MountChannel)(target, variant ? previewViewer : viewer, {
           sound,
@@ -165,7 +167,7 @@ export function ChannelAppRoom({
       publishFollowDialog(null)
       if (!variant) publishAccount(null)
     }
-  }, [app.entry, app.legacyMountExport, sound, variant, elementsKey, mountKey, shellChat, captions])
+  }, [app.entry, sound, variant, elementsKey, mountKey, shellChat, captions])
 
   return (
     <ChannelProgramSurface app={app} heading={heading} variant={variant}>

@@ -1,21 +1,11 @@
 import { cache } from 'react'
+import { readChannelCatalog, type ChannelCatalogRow } from '@portalshq/channel-registry'
 import { channels as mocks, type Channel } from '../components/channels/data'
 import { centralDb } from './admin/db'
 import { adminEnv } from './admin/env'
 import { CHANNEL_SLUG, getChannelApps, getChannelPreview } from './channel-apps'
 
-type CatalogRow = {
-  slug: string
-  tenant_id?: string
-  creator_name: string | null
-  program_id: string
-  program_name: string
-  program_description: string | null
-  program_tagline: string | null
-  station_name: string | null
-  scheduled_live: boolean
-  next_start: Date | null
-}
+type CatalogRow = ChannelCatalogRow
 
 let centralCache: { until: number; result: Promise<CatalogRow[]> } | undefined
 const centralSlugCache = new Map<string, { until: number; result: Promise<CatalogRow[]> }>()
@@ -28,38 +18,10 @@ function readCentral(slug?: string): Promise<CatalogRow[]> {
   if (cachedSlug && cachedSlug.until > Date.now()) return cachedSlug.result
   const result = (async () => {
     try {
-      const { rows } = await centralDb().query<CatalogRow>(`
-        WITH bindings AS (
-          SELECT channel_id, program_id, station_id FROM station_schedule_rules
-          UNION
-          SELECT channel_id, program_id, station_id FROM station_program_slots
-          WHERE status IN ('scheduled', 'live') AND ends_at > now()
-        ), slot_state AS (
-          SELECT channel_id, program_id, station_id,
-                 bool_or(starts_at <= now()) AS scheduled_live,
-                 min(starts_at) FILTER (WHERE starts_at > now()) AS next_start
-          FROM station_program_slots
-          WHERE status IN ('scheduled', 'live') AND ends_at > now()
-          GROUP BY channel_id, program_id, station_id
-        )
-        SELECT DISTINCT ON (coalesce(p.slug, b.channel_id))
-          coalesce(p.slug, b.channel_id) AS slug, p.id AS program_id,
-          p.tenant_id, t.name AS creator_name, p.name AS program_name,
-          p.description AS program_description, p.tagline AS program_tagline, s.name AS station_name,
-          coalesce(ss.scheduled_live, false) AS scheduled_live, ss.next_start
-        FROM programs p
-        LEFT JOIN tenants t ON t.id = p.tenant_id
-        LEFT JOIN bindings b ON p.id = b.program_id
-        LEFT JOIN stations s ON s.id = b.station_id
-        LEFT JOIN slot_state ss ON ss.channel_id = b.channel_id AND ss.program_id = b.program_id
-          AND ss.station_id IS NOT DISTINCT FROM b.station_id
-        WHERE coalesce(p.slug, b.channel_id) IS NOT NULL
-          AND ($2::text IS NULL OR coalesce(p.slug, b.channel_id) = $2)
-          AND ($1::text IS NULL OR b.station_id = $1)
-        ORDER BY coalesce(p.slug, b.channel_id),
-                 (p.slug IS NOT NULL) DESC, scheduled_live DESC, ss.next_start NULLS LAST,
-                 b.program_id, b.station_id NULLS LAST
-      `, [slug ? null : process.env.CHANNELS_CATALOG_STATION_ID?.trim() || null, slug ?? null])
+      const rows = await readChannelCatalog(
+        (sql, values) => centralDb().query(sql, values) as Promise<{ rows: Record<string, unknown>[] }>,
+        { stationId: slug ? null : process.env.CHANNELS_CATALOG_STATION_ID?.trim() || null, slug: slug ?? null },
+      )
       for (const row of rows) lastProgramRows.set(row.slug, row)
       return rows
     } catch (error) {
@@ -97,19 +59,19 @@ async function catalog(slug?: string): Promise<Channel[]> {
     const mock = merged.get(row.slug)
     merged.set(row.slug, {
       slug: row.slug,
-      programId: row.program_id,
-      creatorId: row.tenant_id ?? undefined,
-      title: row.program_name,
+      programId: row.programId,
+      creatorId: row.tenantId ?? undefined,
+      title: row.programName,
       heading: mock?.heading,
-      by: row.creator_name ?? mock?.by ?? row.program_name,
-      description: row.program_description ?? '',
-      tagline: row.program_tagline ?? undefined,
+      by: row.creatorName ?? mock?.by ?? row.programName,
+      description: row.programDescription ?? '',
+      tagline: row.programTagline ?? undefined,
       metadataDescription: '',
       category: mock?.category ?? 'Live worlds',
-      live: row.scheduled_live,
+      live: row.scheduledLive,
       viewers: '',
-      source: row.next_start ? 'Scheduled' : 'Channel',
-      nextSession: row.next_start?.toISOString(),
+      source: row.nextStart ? 'Scheduled' : 'Channel',
+      nextSession: row.nextStart?.toISOString(),
     })
   }
   const appChannels = apps.map((app, index): Channel => {
@@ -117,32 +79,31 @@ async function catalog(slug?: string): Promise<Channel[]> {
     const playback = previews[index]
     const central = centralRows.get(app.slug)
     const last = !central ? lastProgramRows.get(app.slug) : undefined
-    const previous = last && (!playback?.program || playback.program.id === last.program_id) ? last : undefined
-    const appProgram = playback?.program && (!central || playback.program.id === central.program_id) ? playback.program : undefined
+    const previous = last && (!playback?.program || playback.program.id === last.programId) ? last : undefined
+    const appProgram = playback?.program && (!central || playback.program.id === central.programId) ? playback.program : undefined
     const assets = `/channel-apps/${app.slug}`
     merged.delete(app.slug)
     return {
       slug: app.slug,
-      programId: app.programId ?? existing?.programId ?? appProgram?.id ?? previous?.program_id,
-      creatorId: existing?.creatorId ?? previous?.tenant_id ?? undefined,
+      programId: app.programId ?? existing?.programId ?? appProgram?.id ?? previous?.programId,
+      creatorId: existing?.creatorId ?? previous?.tenantId ?? undefined,
       title: existing?.title ?? app.name,
       heading: app.heading ?? existing?.heading,
       headingFontFallbackUrl: app.headingFontFallbackUrl,
       headingFontUrl: app.headingFont ? `${assets}/public/${app.headingFont}` : undefined,
-      by: central?.creator_name ?? app.by ?? existing?.by ?? app.name,
-      description: central?.program_description ?? appProgram?.description ?? previous?.program_description ?? existing?.description ?? '',
-      tagline: central?.program_tagline ?? appProgram?.tagline ?? previous?.program_tagline ?? existing?.tagline,
+      by: central?.creatorName ?? app.by ?? existing?.by ?? app.name,
+      description: central?.programDescription ?? appProgram?.description ?? previous?.programDescription ?? existing?.description ?? '',
+      tagline: central?.programTagline ?? appProgram?.tagline ?? previous?.programTagline ?? existing?.tagline,
       metadataDescription: existing?.metadataDescription ?? existing?.description ?? '',
       category: existing?.category ?? 'Live worlds',
       viewers: '',
       source: 'Live video',
-      nextSession: playback?.nextSession ?? existing?.nextSession ?? previous?.next_start?.toISOString(),
+      nextSession: playback?.nextSession ?? existing?.nextSession ?? previous?.nextStart?.toISOString(),
       live: playback?.live ?? false,
       stream: playback?.stream,
       previewVideo: playback?.previewVideo,
       app: {
         entry: `${assets}/watch.js`,
-        legacyMountExport: app.legacyMountExport,
         theme: app.theme,
       },
       preview: {

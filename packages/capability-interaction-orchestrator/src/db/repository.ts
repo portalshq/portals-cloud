@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient, QueryResultRow } from "pg";
+import {
+  PENDING_SUBMISSION_STATUSES,
+  WINDOW_ALLOWANCE_STATUSES,
+} from "../public-stream.js";
 import type {
   CreateWindowInput,
   InputWindow,
@@ -275,6 +279,20 @@ export class InteractionRepository {
     );
     return r.rows.map(submissionFromRow);
   }
+  /** How many of the actor's submissions to `windowId` sit in `statuses` —
+   *  the same canonical list `admit` enforces so callers can report a
+   *  remaining per-window allowance. */
+  async countActorWindowSubmissions(
+    windowId: string,
+    actorId: string,
+    statuses: readonly string[] = PENDING_SUBMISSION_STATUSES
+  ): Promise<number> {
+    const { rows } = await this.query(
+      "SELECT count(*)::int AS n FROM submissions WHERE window_id=$1 AND actor_id=$2 AND status = ANY($3::text[])",
+      [windowId, actorId, [...statuses]]
+    );
+    return Number(rows[0]?.n ?? 0);
+  }
   async withSubmission<T>(
     id: string,
     work: (
@@ -343,14 +361,11 @@ export class InteractionRepository {
       // Fulfilled submissions keep counting on once-per-user-per-event
       // windows (feedback), where the reward marks the response fulfilled
       // while the window is still open.
-      const pendingStatuses = ["received","moderating","awaiting_entitlement","eligible","selected","executing"];
-      const cappedStatuses = [...pendingStatuses];
-      if (w.appMetadata.feedbackEvent === true) cappedStatuses.push("fulfilled");
-      const count = await r.query(
-        "SELECT count(*)::int AS n FROM submissions WHERE window_id=$1 AND actor_id=$2 AND status = ANY($3::text[])",
-        [w.id, input.actorId, cappedStatuses]
-      );
-      if (count.rows[0].n >= w.maxSubmissionsPerUser)
+      const cappedStatuses = w.appMetadata.feedbackEvent === true
+        ? WINDOW_ALLOWANCE_STATUSES
+        : PENDING_SUBMISSION_STATUSES;
+      const count = await r.countActorWindowSubmissions(w.id, input.actorId, cappedStatuses);
+      if (count >= w.maxSubmissionsPerUser)
         throw new InteractionError(
           "QUOTA_EXCEEDED",
           "Max submissions per user exceeded"
@@ -361,11 +376,8 @@ export class InteractionRepository {
       // uncapped: a declined prompt never burns the allowance.
       const userSubmissionsPerWindow = w.appMetadata.userSubmissionsPerWindow;
       if (Number.isSafeInteger(userSubmissionsPerWindow) && (userSubmissionsPerWindow as number) >= 1) {
-        const submitted = await r.query(
-          "SELECT count(*)::int AS n FROM submissions WHERE window_id=$1 AND actor_id=$2 AND status = ANY($3::text[])",
-          [w.id, input.actorId, [...pendingStatuses, "fulfilled"]]
-        );
-        if (submitted.rows[0].n >= (userSubmissionsPerWindow as number))
+        const submitted = await r.countActorWindowSubmissions(w.id, input.actorId, WINDOW_ALLOWANCE_STATUSES);
+        if (submitted >= (userSubmissionsPerWindow as number))
           throw new InteractionError(
             "QUOTA_EXCEEDED",
             "Max submissions per user for this window exceeded"

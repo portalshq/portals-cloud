@@ -3,6 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 
 export * from "./program-metadata.js";
+export * from "./channel-bindings.js";
 
 const secretRef = z.string().regex(/^[A-Z][A-Z0-9_]*$/);
 const entityUri = z.string().regex(/^px:\/\/[\w.-]+\/[\w.-]+\/[\w.-]+$/);

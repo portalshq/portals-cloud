@@ -88,3 +88,9 @@ export { FeedbackCoordinator, type OpenFeedbackInput, type FeedbackReward } from
 export { ReactionGateway, REACTION_EMOTIONS, type Reaction, type ReactionEmotion, type RecordReactionInput } from "./reactions.js";
 
 export { noopMetrics, type InteractionMetrics } from "./metrics.js";
+export {
+  PENDING_SUBMISSION_STATUSES,
+  PUBLIC_EVENT_TYPES,
+  WINDOW_ALLOWANCE_STATUSES,
+  windowSnapshotFrame,
+} from "./public-stream.js";

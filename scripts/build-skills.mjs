@@ -17,7 +17,7 @@ async function files(directory) {
 }
 
 async function packages() {
-  const manifests = (await files(path.join(root, "packages"))).filter((file) => path.basename(file) === "package.json");
+  const manifests = (await files(path.join(root, "packages"))).filter((file) => path.basename(file) === "package.json" && !file.includes(`${path.sep}node_modules${path.sep}`));
   return Promise.all(manifests.map(async (file) => JSON.parse(await readFile(file, "utf8"))));
 }
 
