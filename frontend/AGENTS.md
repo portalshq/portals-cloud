@@ -1,3 +1,5 @@
+**Do not delete any commented code. Refactoring is active -- changes are allowed, but commented code should be preserved.**
+
 For all UI styling and color token rules, read DESIGN.md.
 
 ## UI and UX best practices

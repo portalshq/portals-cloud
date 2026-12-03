@@ -59,10 +59,10 @@ export function resolveHeaderNavigation(rawPathname: string): ResolvedHeaderConf
       primaryLinks: LAUNCH_NAV_LINKS,
       activeNavHref: null,
       action: {
-        href: '/interactive',
-        label: 'Explore Interactive',
+        href: '/account',
+        label: 'Launch your channel',
         appearance: 'interactive',
-        analyticsIntent: 'interactive_discovery',
+        analyticsIntent: 'interactive_conversion',
       },
       hidden: false,
     }
@@ -82,10 +82,10 @@ export function resolveHeaderNavigation(rawPathname: string): ResolvedHeaderConf
             analyticsIntent: 'interactive_pilot_intake',
           }
         : {
-            href: '/interactive/pilot',
-            label: 'Start a pilot',
+            href: '/account',
+            label: 'Launch your channel',
             appearance: 'interactive',
-            analyticsIntent: 'interactive_pilot',
+            analyticsIntent: 'interactive_conversion',
           },
       hidden: false,
     }
@@ -97,10 +97,10 @@ export function resolveHeaderNavigation(rawPathname: string): ResolvedHeaderConf
       primaryLinks: LAUNCH_NAV_LINKS,
       activeNavHref: '/journal/interactive',
       action: {
-        href: '/interactive/pilot',
-        label: 'Start a pilot',
+        href: '/account',
+        label: 'Launch your channel',
         appearance: 'interactive',
-        analyticsIntent: 'interactive_pilot',
+        analyticsIntent: 'interactive_conversion',
       },
       hidden: false,
     }

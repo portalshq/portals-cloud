@@ -104,8 +104,8 @@ export function MarketingFooter() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/interactive/pilot" className="transition-colors hover:text-white interactive-focus">
-                    launch a channel
+                  <Link href="/account" className="transition-colors hover:text-white interactive-focus">
+                    launch your channel
                   </Link>
                 </li>
                 <li>

@@ -17,11 +17,11 @@ theme:
       magenta: "#DD30C9"
       dustyPink: "#C243A7"
       mutedGreen: "#8BBFAF"
-  translucentSurface: "rgb(255 255 255 / 0.12)"
-  translucentSurfaceHover: "rgb(255 255 255 / 0.30)"
-  subtleBorder: "rgb(255 255 255 / 0.10)"
-  structuralBorder: "rgb(255 255 255 / 0.20)"
-  quoteBorder: "rgb(255 255 255 / 0.30)"
+  translucentSurface: "rgb(255 255 255 / 0.10)"
+  translucentSurfaceHover: "rgb(255 255 255 / 0.20)"
+  subtleBorder: "rgb(255 255 255 / 0.50)"
+  structuralBorder: "rgb(255 255 255 / 0.50)"
+  quoteBorder: "rgb(255 255 255 / 0.50)"
 typography:
   displaySans: "DieGroteskC"
   textSans: "DieGroteskB"
@@ -45,11 +45,13 @@ motion:
 
 # Portals Design Language
 
+Always read the root DESIGN.md for core tokens. When editing UI inside a specific directory (e.g., (account) or (marketing)), also check for a local DESIGN.md in that directory and prioritize its layout and component overrides.
+
 ## 1. Creative direction
 
-Portals is presented as a living creative environment rather than a conventional software interface. The page combines production-system precision with the scale and pacing of an editorial campaign: oversized type, long full-viewport chapters, sparse white UI, and a continuously changing field of color behind the content.
+Portals is presented as a living creative environment rather than a conventional software interface. The page combines production-system precision with the scale and pacing of an editorial campaign: precise display headings size and positions, long full-viewport chapters, sparse white UI, and a continuously changing field of color behind the content.
 
-The defining impression is **cinematic continuity**. The background, typography, scroll pacing, and pinned transitions make the page feel like one evolving composition instead of a stack of isolated marketing sections.
+The defining impression is **continuous immersive slate**. The background, typography, scroll pacing, and pinned transitions make the page feel like one evolving composition instead of a stack of isolated marketing sections.
 
 The current design language is:
 
@@ -73,9 +75,10 @@ Color progression is a core part of the identity and gives each scroll chapter a
 White is the universal foreground:
 
 - Primary text and icons: `#ffffff`
-- Text is fully opaque white by default. `text-white` is the sole translucent text treatment; use it sparingly for brief field names or compact secondary metadata. Never use lower-opacity text classes.
+- Text is fully opaque white by default. `text-white/80` is the primary translucent text treatment; use it sparingly for labels or compact secondary metadata.
 - Disabled-control opacity is an interaction state, not a text-hierarchy token; do not apply opacity to supporting copy to make it recede.
-- Quiet borders and fills: white at 10–30% opacity
+- Quiet fills: white at 10% opacity, 20% hover opacity.
+- Borders : white at 50% opacity
 
 The system does not use a separate brand accent for calls to action. Text hierarchy comes from type role, scale, spacing, and placement—not progressively weaker opacity. Surface and border opacity remain separate tools and do not set a precedent for translucent text.
 
@@ -83,19 +86,15 @@ The system does not use a separate brand accent for calls to action. Text hierar
 
 Translucent white surfaces are intentionally used over the animated canvas:
 
-- CTA fill: `white / 12%`
-- CTA border: `white / 30%`
-- CTA hover: `white / 80%`
 - Overview list items: `white / 10%` with `20px` backdrop blur
 - Capability group: `20%` white separators with `12px` backdrop blur
-- CTA control: `50px` backdrop blur
 
 These treatments should remain sparse. They are functional lenses over the moving background, not a universal container style.
 
 ### Color rules
 
 - Keep text white across all color-ramp states.
-- Keep text fully white by default. Reserve `text-white` for sparse, short labels or metadata that genuinely needs a quieter tier; do not reduce paragraph, helper, or explanatory-copy opacity.
+- Keep text fully white by default. Reserve `text-white/80` for sparse, short labels or metadata that genuinely needs a quieter tier; do not reduce paragraph, helper, or explanatory-copy opacity.
 - Preserve enough darkness or saturation behind text to maintain contrast.
 - Treat the WebGL palette as a continuous environmental field, not as discrete section background tokens.
 - Do not introduce amber, slate, beige, or solid charcoal themes; they are not part of this page.
@@ -222,11 +221,11 @@ The primary CTA is a compact glass control:
 - Height `48px`
 - Horizontal padding `18px` left and `12px` right
 - `4px` radius
-- `1px` white/50 border
+- `1px` text-white/50 border
 - White/8 fill
 - `32px` backdrop blur
 - White text in medium sans
-- 240ms backdrop transition; hover fill moves to white/16 and border to white/80
+- 240ms backdrop transition; hover fill moves to bg-white/20 and border to border-white/80
 
 There is no solid accent button, shadow, lift, or transform.
 
@@ -254,13 +253,11 @@ The comparison is a typographic three-column matrix:
 - Without Portals
 - With Portals
 
-Rows use white/50 top rules. Desktop columns use white/50 left rules. Keep table text white; a short field or column label may use `text-white` sparingly. The table remains visually integrated with the canvas rather than enclosed in a card.
-
 ### Capability group
 
 Capabilities form a two-column glass-adjacent grid on desktop:
 
-- `1px` gaps created by a white/20 parent background
+- `1px` gaps created by a bg-white/20 parent background
 - `4px` group radius
 - `12px` backdrop blur
 - `24px` item padding
@@ -293,6 +290,8 @@ Motion is a principal design material.
 ### Environmental motion
 
 The fixed WebGL layer responds to scroll markers and changes color ramps across the narrative. Page content remains transparent so this background can unify every section.
+
+The homepage hero uses the Aval experience's idle clip without audience controls. The showcase reuses the interactive experience and starts it only when visible; its player and story timer stop while it is offscreen.
 
 ### Overview chapter
 
@@ -371,7 +370,7 @@ contrast on its own.
   `/use-cases` hub. Use sentence case or intentional lowercase throughout; do
   not add uppercase eyebrow labels. Keep supporting copy fully white, with
   `text-white` used only for sparse, brief labels or metadata.
-- Surfaces: hairlines `white/15–20`, fills `white/5–12`, hover `white/10–15`.
+- Surfaces: hairlines `white/20`, fills `white/10`, hover `white/20`.
   One primary glass CTA + one quiet `plain` secondary per viewport.
 - Banned on subpages (do not reintroduce): solid `#343434`, `#101010`, amber/beige
   `#d4a15c`, `bg-white/8`, forced `!lowercase` on containers, per-page bespoke
@@ -395,6 +394,7 @@ Use these principles as the default when creating any new page or component. The
 
 - Choose the layout to fit the content: use the 24-column asymmetric grid and fluid margins for editorial/marketing compositions; use a readable constrained column for focused tasks and forms. Do not force every page into one template.
 - Use whitespace to group related content and distinguish hierarchy. Prefer the existing fluid spacing tokens for page-level rhythm and a consistent compact scale (`8`, `12`, `16`, `20`, `24`, `32`) inside controls and groups.
+- Fluid spacing utilities accept any `[min,max]` pair in px: `p-fluid-[76,106]`, `p-x-fluid-[30,52]`/`px-fluid-[30,52]` (padding-inline), `p-y-fluid`/`py-fluid` (padding-block), `pt`/`pr`/`pb`/`pl`/`ps`/`pe-fluid`, `m*`/`gap*`/`space-x`/`space-y`/`w`/`h`/`min-w`/`min-h`/`max-w`/`max-h`/`size`/`inset*`/`top`/`right`/`bottom`/`left-fluid`. They emit `clamp(min - 0.0523Δ, vw-linear, max + 0.6218Δ)` interpolated across the 320–2560px viewport range, matching the saga scale values exactly. Generated by `src/lib/fluid-spacing-plugin.js` (registered via `@plugin` in `app/globals.css`); the vendored `src/saga.css` also ships a fixed, enumerable subset of the same classes.
 - Align repeated elements to a shared grid or edge. Stack controls on narrow screens and introduce columns only when they remain legible and comfortably operable.
 - Let the ambient background remain visible. Do not add a panel simply to contain content; a surface needs a clear grouping, interaction, or readability purpose.
 

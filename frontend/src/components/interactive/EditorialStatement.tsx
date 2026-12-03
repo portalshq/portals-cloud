@@ -9,7 +9,7 @@ type ComparisonColumn = {
 type EditorialStatementProps = {
   contextLabel?: string
   headline: ReactNode
-  lead: string
+  lead?: string
   traditional?: ComparisonColumn
   interactive?: ComparisonColumn
   closing?: string
@@ -29,13 +29,13 @@ export function EditorialStatement({
       className="relative z-10 h-[72vh] w-full flex items-center text-white"
     >
       <div className="ui-grid w-full gap-y-fluid-[36,52]">
-        <div className="col-span-full mx-auto space-y-24 lg:col-span-22">
+        <div className="col-span-full w-fit mx-auto space-y-24">
           {contextLabel && <p className="flex items-center gap-x-10 t-m2 text-white">
             <span aria-hidden="true" className="inline-block size-8 bg-white" />
             <span>{contextLabel}</span>
           </p>}
-          <h2 className="t-d2-sans max-w-[15em] text-right ml-0 mr-auto lg:mx-auto">{headline}</h2>
-          <p className="t-h3-sans max-w-[38em] text-white leading-[1.35] lg:mx-auto">{lead}</p>
+          <h2 className="t-d2-sans text-right ml-0 mr-auto lg:mx-auto">{headline}</h2>
+          {lead && <p className="t-h3-sans text-white leading-[1.35] lg:mx-auto">{lead}</p>}
         </div>
 
         {traditional && interactive && (

@@ -24,14 +24,15 @@ export type InteractiveFormat = {
   readonly imageSrc: string
   readonly imageAlt: string
   readonly mechanics: readonly string[]
+  readonly placement?: string
 }
 
 export type EcosystemOffering = {
   readonly id: 'interactive' | 'production' | 'px'
-  readonly index: string
+  readonly index?: string
   readonly name: string
-  readonly role: string
-  readonly headline: string
+  readonly role?: string
+  readonly headline?: string
   readonly description: string
   readonly ctaLabel: string
   readonly href: string
@@ -85,10 +86,12 @@ export const INTERACTIVE_FORMATS: readonly InteractiveFormat[] = [
     // buyers: 'Animation studios, filmmakers, IP owners, and narrative creators.',
     // statusLabel: 'Supported pilot template',
     availability: 'pilot-ready',
-    ctaLabel: 'Launch a channel',
-    ctaHref: '/interactive/pilot?format=interactive-stories',
+    ctaLabel: 'Launch your channel',
+    // ctaHref: '/interactive/pilot?format=interactive-stories',
+    ctaHref: '/account',
     imageSrc: '/eye-candy/optimized/dua-orbit-station-coat.webp',
     imageAlt: 'Cinematic narrative character standing inside an orbital station scene',
+    placement: 'top',
     mechanics: [
       'Timed collective voting windows that branch the active scene',
       'Persistent character and location continuity backed by approved assets',
@@ -163,16 +166,17 @@ export const PLATFORM_PILLARS = [
 export const ECOSYSTEM_OFFERINGS: readonly EcosystemOffering[] = [
   {
     id: 'interactive',
-    index: '01',
+    // index: '01',
     name: 'interactive entertainment',
-    role: 'Audience-facing experiences',
-    headline: 'Create experiences audiences can influence.',
+    // role: 'Audience-facing experiences',
+    // headline: 'Create experiences audiences can influence.',
     description:
-      'Design and run live interactive entertainment using the toolkit for programmable content.',
+      'Build and run live interactive entertainment using the toolkit for programmable content.',
     ctaLabel: 'Explore Interactive',
     href: '/interactive',
-    image: cdnImageUrl('group_friends.png'),
     accent: `
+    overflow-hidden transition-all hover:text-shadow-[0_2px_2px_rgba(0,0,0,1)] border border-[var(--interactive-coral)]/50 hover:border-[var(--interactive-coral)]
+
     before:content-[''] before:pointer-events-none before:absolute before:inset-0 before:z-[1]
   before:bg-[radial-gradient(circle_at_top_right,var(--interactive-navy-surface),transparent_100%)]
   before:opacity-100 before:transition-opacity before:duration-[500ms]
@@ -186,25 +190,32 @@ export const ECOSYSTEM_OFFERINGS: readonly EcosystemOffering[] = [
   },
   {
     id: 'production',
-    index: '02',
+    // index: '02',
     name: 'portals production',
-    role: 'Production infrastructure',
-    headline: 'Keep creative production moving.',
+    // role: 'Production infrastructure',
+    // headline: 'Keep creative production moving.',
     description:
-      'Manage project history, approved assets, production context, and creative workflows with tools built for modern media teams.',
+      'Project history, approvals, production context, and creative workflows for modern creative teams.',
     ctaLabel: 'Explore Production',
     href: '/production',
+    accent: `
+    border border-white/50 bg-white/20 backdrop-blur-[12px] hover:
+border-white hover:bg-white/25
+`
   },
   {
     id: 'px',
-    index: '03',
+    // index: '03',
     name: 'px',
-    role: 'Open entity foundation',
-    headline: 'Media production for agents.',
+    // role: 'Open entity foundation',
+    // headline: 'Media production for agents.',
     description:
-      'Bring your AI agents and creative tools into one persistent mulitmedia project using px.',
+      'Your AI agents and creative tools into one persistent multimedia project.',
     ctaLabel: 'Explore PX',
     href: '/px',
+    accent: `
+    bg-[var(--color-px-primary)] text-black!
+`
   },
 ] as const
 
@@ -439,11 +450,11 @@ export const HOMEPAGE_CONTENT = {
   hero: {
     headlineSansBefore: 'adaptive entertainment that earns every fan',
     subheadline:
-      'Ship live experiences. Explore audience participation. Create emergent stories.',
+      'Ship live experiences. Build audience participation. Create emergent stories.',
       primaryCta: {
-        href: '/interactive',
-        label: 'Launch a channel',
-        analyticsIntent: 'interactive_discovery',
+        href: '/account',
+        label: 'Launch your channel',
+        analyticsIntent: 'interactive_conversion',
       },
       secondaryCta: {
         href: '/production',
@@ -451,11 +462,13 @@ export const HOMEPAGE_CONTENT = {
         analyticsIntent: 'production_discovery',
       },
       // supportingLine: 'Portals builds live interactive experiences where audiences participate in what happens next—and the production technology creative teams need to bring them to life.',
+      // footnote: 'Interactive functionality and live-session availability are identified within each experience.',
   },
   shift: {
-    headline: <>our full-stack approach<br/>to interactive entertainment.</>,
+    // headline: <>our full-stack approach<br/>to interactive entertainment.</>,
+    headline: <>The premier <br className="md:hidden"/>creator-driven <br className="hidden md:block"/>interactive entertainment network.</>,
     // lead: 'We build creator-powered experiences at the frontier of entertainment.',
-    lead: 'The premier creator-driven network at the frontier of entertainment.',
+    // lead: "We’re building the premier creator-driven interactive entertainment network.",
     // traditional: {
     //   label: 'Traditional media',
     //   headline: 'The audience watches.',
@@ -469,9 +482,10 @@ export const HOMEPAGE_CONTENT = {
   },
   showcase: {
     contextLabel: 'Showcase',
-    headline: "Don't just watch. Participate.",
+    headline: "Watch, and participate.",
     description:
-      'See what happens when a story responds to the people watching it. Try a simulated decision from Bears—an original Portals prototype—to see how audience input shifts the scene.',
+      // 'See what happens when a story responds to the people watching it. Try a simulated decision from Bears—an original Portals prototype—to see how audience input shifts the scene.',
+      'Shows and films that interact with audiences in subtle and dramatic ways.',
     primaryCta: {
       href: '/interactive/channels/bears',
       label: 'Watch now',
@@ -563,9 +577,9 @@ export const HOMEPAGE_CONTENT = {
     description:
       'A new kind of show. An interactive story. A live brand experience. Portals works with creative production teams to deliver next-generation experiences using the latest technologies.',
     primaryCta: {
-      href: '/interactive/pilot',
-      label: 'Launch a channel',
-      analyticsIntent: 'interactive_pilot',
+      href: '/account',
+      label: 'Launch your channel',
+      analyticsIntent: 'interactive_conversion',
     },
     secondaryCta: {
       href: '/production',

@@ -101,7 +101,7 @@ export function ProductEcosystem({
                 <CTAButton
                 href={offering.href}
                 appearance="plain"
-                  className={`px-0! z-10 text-inherit inline-flex w-fit items-center gap-x-8 t-p-sm-sans underline decoration-2 underline-offset-4 ${
+                  className={`z-10 text-inherit w-min md:min-w-fit md:px-0 gap-0 px-0 ${
                     isInteractive
                       && 'text-[var(--interactive-coral)] hover:text-[var(--interactive-coral-hover)]'
                   }`}

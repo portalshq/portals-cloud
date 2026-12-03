@@ -264,7 +264,7 @@ function PilotCTASection({ document }: { document: ResourceDocument }) {
           {cta.primaryCta ? (
             <div className="flex flex-col items-center justify-center gap-24 sm:flex-row">
               <a
-                className="t-button min-w-220 w-fit inline-flex justify-center items-center rounded-sm h-48 gap-x-9 px-12 border border-white/10 bg-white/12 text-white backdrop-blur-[50px] transition-colors duration-500 hover:!bg-white/30"
+                className="t-button min-w-220 w-fit inline-flex justify-center items-center rounded-sm gap-x-9 px-12 border border-white/10 bg-white/12 text-white backdrop-blur-[50px] transition-colors duration-500 hover:!bg-white/30"
                 href={href}
                 target={cta.primaryCta.openInNewTab ? '_blank' : undefined}
                 rel={cta.primaryCta.openInNewTab ? 'noreferrer' : undefined}

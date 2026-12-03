@@ -82,10 +82,10 @@ export function PortalsHeader({
   }, [])
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-(--z-header) bg-transparent text-white transition-transform duration-300 ease-out ${hidden && !mobileMenuOpen ? '-translate-y-full' : 'translate-y-0'} ${className}`}>
+    <header className={`fixed inset-x-0 top-0 z-(--z-header) bg-transparent text-white transition-transform duration-300 ease-out ${hidden && !mobileMenuOpen ? 'lg:-translate-y-full' : 'translate-y-0'} ${className}`}>
       <div className="flex min-h-Header-h items-center justify-between gap-x-16 px-sms">
         <div className="flex min-w-0 items-baseline-last gap-x-12">
-          <Link href="/" className="t-h3-sans !font-medium text-white interactive-focus">
+          <Link href="/" className="hidden lg:block t-h3-sans !font-medium text-white interactive-focus">
             portals
           </Link>
           {breadcrumb?.map(({ href, label }, index) => (
@@ -154,7 +154,7 @@ export function PortalsHeader({
               aria-controls="portals-mobile-menu"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="inline-flex size-44 items-center justify-center rounded border border-white/30 bg-[#010528]/70 text-white backdrop-blur-[16px] lg:hidden interactive-focus cursor-pointer"
+              className="z-10 inline-flex size-44 items-center justify-center rounded border border-white/30 bg-[#010528]/70 text-white backdrop-blur-[16px] lg:hidden interactive-focus cursor-pointer"
             >
               {mobileMenuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
             </button>
@@ -162,11 +162,26 @@ export function PortalsHeader({
         </div>
       </div>
 
-      {mobileMenuOpen && navLinks?.length ? (
+      {navLinks?.length ? (
         <div
           id="portals-mobile-menu"
-          className="border-t border-white/15 bg-[#010528]/95 px-sms py-24 backdrop-blur-[24px] lg:hidden"
+          aria-hidden={!mobileMenuOpen}
+          className={`fixed inset-x-0 top-0 max-h-svh overflow-y-auto bg-[#010528]/95 px-sms pb-24 backdrop-blur-[24px] transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden ${
+            mobileMenuOpen
+              ? 'pointer-events-auto visible translate-x-0 translate-y-0 opacity-100'
+              : 'pointer-events-none invisible translate-x-8 -translate-y-8 opacity-0'
+          }`}
         >
+          <div className="flex min-h-Header-h items-center">
+            <Link
+              href="/"
+              aria-current={activeNavHref === '/' ? 'page' : undefined}
+              onClick={() => setMobileMenuOpen(false)}
+              className="t-h3-sans !font-medium text-white interactive-focus"
+            >
+              portals
+            </Link>
+          </div>
           <nav aria-label="Mobile navigation" className="flex flex-col gap-y-16">
             {navLinks.map((item) => {
               const isActive = activeNavHref === item.href

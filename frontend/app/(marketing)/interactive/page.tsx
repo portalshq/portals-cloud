@@ -169,8 +169,8 @@ export default function InteractiveLandingPage() {
             description={INTERACTIVE_LANDING_CONTENT.howItWorks.description}
             steps={HOMEPAGE_PROCESS_STEPS}
             cta={{
-              href: '/interactive/pilot',
-              label: 'Launch a channel now',
+              href: '/account',
+              label: 'Launch your channel',
               analyticsIntent: 'launch_channel',
             }}
           />
@@ -368,7 +368,7 @@ export default function InteractiveLandingPage() {
             analyticsLabel="interactive-final-cta"
             analyticsIntent="interactive_pilot"
           >
-              Launch a channel
+              Launch your channel
           </CTAButton>
         </section>
       </main>

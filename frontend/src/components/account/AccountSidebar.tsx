@@ -44,7 +44,7 @@ export function AccountSidebar({
 
   const sidebarContent = (isMobileView: boolean) => (
     <>
-      <p className="mt-8 break-words t-p-sm-sans">{accountName}</p>
+      <p className="break-words t-p-sm-sans">{accountName}</p>
       {accounts && accounts.length > 1 ? (
         <nav className="mt-24 flex flex-row lg:flex-col gap-8" aria-label="Accounts">
           {accounts.map((account) => (
@@ -53,10 +53,10 @@ export function AccountSidebar({
               href={account.href}
               onClick={isMobileView ? () => setIsOpen(false) : undefined}
               aria-current={account.active ? 'page' : undefined}
-              className={`block rounded shrink-0 border px-12 py-8 t-p-sm-sans transition-colors ${
+              className={`block rounded-full shrink-0 border px-12 py-8 t-p-sm-sans ${
                 account.active
                   ? 'border-white bg-white text-[#07112C]'
-                  : 'border-white/30 text-white hover:border-white'
+                  : 'border-white/50 text-white hover:border-white'
               }`}
             >
               {account.name}
@@ -69,10 +69,10 @@ export function AccountSidebar({
           href={accountHref}
           onClick={isMobileView ? () => setIsOpen(false) : undefined}
           aria-current={pathname === accountHref ? 'page' : undefined}
-          className={`block rounded shrink-0 border px-16 py-12 t-p-sm-sans transition-colors ${
+          className={`block rounded-full shrink-0 border px-16 py-11 t-p-sm-sans ${
             pathname === accountHref
               ? 'border-white bg-white text-[#07112C]'
-              : 'border-white/30 text-white hover:border-white'
+              : 'border-white/50 text-white hover:border-white'
           }`}
         >
           Channel
@@ -85,10 +85,10 @@ export function AccountSidebar({
               href={section.href}
               onClick={isMobileView ? () => setIsOpen(false) : undefined}
               aria-current={active ? 'page' : undefined}
-              className={`block rounded shrink-0 border px-16 py-12 t-p-sm-sans transition-colors ${
+              className={`block rounded-full shrink-0 border px-16 py-11 t-p-sm-sans ${
                 active
                   ? 'border-white bg-white text-[#07112C]'
-                  : 'border-white/30 text-white hover:border-white'
+                  : 'border-white/50 text-white hover:border-white'
               }`}
             >
               {section.label}
@@ -103,13 +103,13 @@ export function AccountSidebar({
               href={pilot.href}
               onClick={isMobileView ? () => setIsOpen(false) : undefined}
               aria-current={active ? 'page' : undefined}
-              className={`block rounded shrink-0 border px-16 py-12 t-p-sm-sans transition-colors ${
+              className={`block rounded-full shrink-0 border px-16 py-11 t-p-sm-sans ${
                 active
                   ? 'border-white bg-white text-[#07112C]'
-                  : 'border-white/30 text-white hover:border-white'
+                  : 'border-white/50 text-white hover:border-white'
               }`}
             >
-              {pilot.label || 'Pilot room'}
+              {pilot.label || 'Pilot'}
             </Link>
           )
         })}
@@ -123,13 +123,13 @@ export function AccountSidebar({
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
             <button
-              className="flex h-48 w-48 items-center justify-center rounded-sm border border-white/30 bg-white/8 text-white transition-colors hover:border-white hover:bg-white/16"
+              className="flex h-48 w-48 items-center justify-center rounded-full border border-white/30 bg-white/8 text-white hover:border-white hover:bg-white/16"
               aria-label="Open menu"
             >
               <Menu className="h-24 w-24" />
             </button>
           </SheetTrigger>
-          <SheetContent side="right" className="!z-[200] w-[80vw] max-w-sm border-l border-white/20 bg-[#07112C] p-24 text-white !bg-[#07112C] [&>button]:!opacity-100 [&>button]:!h-40 [&>button]:!w-40 [&>button]:!p-8 [&>button]:!m-16 [&>button]:!flex [&>button]:!items-center [&>button]:!justify-center [&>button>svg]:!h-24 [&>button>svg]:!w-24 [&>button]:!text-white [&>button]:hover:!bg-white/10" style={{zIndex: 200}}>
+          <SheetContent side="right" className="!z-[200] w-[80vw] max-w-sm border-l bg-[#07112C] border-white/20 p-24 text-white [&>button]:!opacity-100 [&>button]:!h-40 [&>button]:!w-40 [&>button]:!p-8 [&>button]:!m-16 [&>button]:!flex [&>button]:!items-center [&>button]:!justify-center [&>button>svg]:!h-24 [&>button>svg]:!w-24 [&>button]:!text-white [&>button]:hover:!bg-white/10" style={{zIndex: 200}}>
             {sidebarContent(true)}
           </SheetContent>
         </Sheet>
@@ -142,7 +142,7 @@ export function AccountSidebar({
           z-index: 200 !important;
         }
       `}</style>
-      <aside className="hidden relative fixed z-[100] min-w-0 border-b border-white/20 bg-[#07112C] px-24 py-24 text-white lg:min-h-[100dvh] lg:border-b-0 lg:border-r lg:px-20 lg:py-32 lg:block">
+      <aside className="hidden relative fixed z-[100] min-w-0 border-b border-white/0 bg-[#07112C] px-24 py-24 text-white lg:min-h-[100dvh] lg:border-b-0 lg:border-r lg:px-20 lg:py-32 lg:block">
         {sidebarContent(false)}
       </aside>
     </>

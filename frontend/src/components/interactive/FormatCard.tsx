@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { InteractiveFormat } from '@/lib/interactive/content'
+import { cn } from '@/lib/utils'
 
 type FormatCardProps = {
   format: InteractiveFormat
@@ -12,13 +13,16 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
   return (
     <article
       id={format.id}
-      className="group flex h-full flex-col overflow-hidden rounded bg-[var(--interactive-navy-surface)]/85 transition-colors duration-240"
+      className="group relative flex flex-col h-full overflow-hidden rounded bg-[var(--interactive-navy-surface)]/85 transition-colors duration-240"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--interactive-navy)]">
+      <div className="relative w-full overflow-hidden bg-[var(--interactive-navy)]">
         <img
           src={format.imageSrc}
           alt={format.imageAlt}
-          className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
+          className={cn(
+            format.placement ? `object-${format.placement}` : 'object-[50%_40%]',
+            "w-full aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
+          )}
         />
         <div
           aria-hidden="true"
@@ -33,7 +37,7 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-8 p-24">
+      <div className="z-[10] max-md:absolute bottom-0 flex flex-1 flex-col md:gap-8 p-24">
         {format.statusLabel && <div className="flex items-center justify-between gap-8 cursor-default">
           <span
             className={`inline-block rounded px-10 py-4 t-m3 ${

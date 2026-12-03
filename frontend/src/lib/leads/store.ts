@@ -543,7 +543,7 @@ function pilotNavigationLabel(createdAt: string, pilotId: string): string {
   const date = new Date(createdAt)
   const formatted = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   // Include short id suffix to keep multiple pilots distinct even if created same day
-  return `Pilot room • ${formatted} • ${pilotId.slice(0, 4)}`
+  return `Pilot: ${formatted}-${pilotId.slice(0, 4)}`
 }
 
 export async function getPilotNavigationForCustomerAccount(

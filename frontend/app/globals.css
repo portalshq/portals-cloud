@@ -6,6 +6,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
+@plugin "../src/lib/fluid-spacing-plugin.js";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -75,14 +76,6 @@
   --radius-md: 0px;
   --radius-lg: 0px;
   --radius-xl: 0px;
-
-  --width-fit: fit-content;
-  --height-fit: fit-content;
-  --max-width-fit: fit-content;
-  --max-height-fit: fit-content;
-  --min-width-fit: fit-content;
-  --min-height-fit: fit-content;
-  --size-fit: fit-content;
 }
 
 :root,
