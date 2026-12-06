@@ -75,6 +75,12 @@ export default async function HomePage() {
           {...HOMEPAGE_CONTENT.shift}
         />
 
+        <div
+          className="pointer-events-none h-0 w-full"
+          aria-hidden="true"
+          data-webgl-marker="darkVoidStart"
+        />
+
         <ExperienceShowcase
           id="experience-showcase"
           interactiveHero

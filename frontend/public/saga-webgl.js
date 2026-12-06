@@ -126,9 +126,10 @@ const PX_MESH_COLOR2 = "#000000";
 const PX_MESH_MIDDLE = "#efdc3d";
 
 // Dark Void: the near-black, navy-noise field in the historical hero reference.
-// The background shader keeps moving while the bright mesh stays hidden.
+// The background shader keeps moving as the bright mesh fades away.
 const DARK_VOID_BG_COLOR1 = "#010528";
 const DARK_VOID_BG_COLOR2 = "#0E115F";
+const DARK_VOID_TRANSITION_DURATION = 0.24;
 
 // Post Overview Flow: the homepage treatment after Overview has finished.
 // The named route preset reuses its default palette, full flowing geometry,
@@ -528,6 +529,7 @@ uniform float uHueShift;
 uniform float uSaturation;
 uniform float uFlowMix;
 uniform float uUvYShift;
+uniform float uOpacity;
 uniform sampler2D uColorRamp1;
 uniform sampler2D uColorRamp1To;
 uniform float uColorRamp1Mix;
@@ -667,7 +669,7 @@ void main() {
     wave, 0.52, 1.0);
   color = mix(brightColor, flowColor, uFlowMix);
   color = applySaturation(color, uSaturation);
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(color, uOpacity);
 }`;
 
 const CHROMATIC_ABERRATION = {
@@ -778,6 +780,7 @@ class SagaEngine {
 
     this.scene = new THREE.Scene();
     this.darkVoidActive = false;
+    this.meshOpacityTransition = null;
     this.camera = null;
     this.baseCameraFov = null;
     this.designAspect = 1.5;
@@ -831,12 +834,15 @@ class SagaEngine {
       uSaturation:    { value: 1 },
       uFlowMix:       { value: 0 },
       uUvYShift:      { value: readUvYShift() },
+      uOpacity:       { value: 1 },
     };
 
     this.meshMat = new THREE.ShaderMaterial({
       uniforms: this.meshUniforms,
       vertexShader: MESH_VS,
       fragmentShader: MESH_FS,
+      transparent: true,
+      depthWrite: false,
     });
 
     this.postEffects = null;
@@ -887,6 +893,7 @@ class SagaEngine {
 
     this._updateColorRampTransition(elapsed);
     this._updateBackgroundColorTransition(elapsed);
+    this._updateMeshOpacityTransition(elapsed);
     this._updatePositionAnimation(elapsed);
 
     if (this.rig) this.rig.update(delta);
@@ -1021,19 +1028,50 @@ class SagaEngine {
 
   setDarkVoidThemeActive(on, duration = 0) {
     this.darkVoidActive = !!on;
+    const targetMeshOpacity = this.darkVoidActive ? 0 : 1;
     this.scene.traverse((obj) => {
-      if (obj.isMesh && obj.name === "mesh") obj.visible = !this.darkVoidActive;
+      if (obj.isMesh && obj.name === "mesh" && targetMeshOpacity > 0) obj.visible = true;
     });
     const backgroundColor1 = this.darkVoidActive ? DARK_VOID_BG_COLOR1 : ORIGINAL_BG_COLOR1;
     const backgroundColor2 = this.darkVoidActive ? DARK_VOID_BG_COLOR2 : ORIGINAL_BG_COLOR2;
     if (duration > 0) {
       this.animateBackgroundColors(backgroundColor1, backgroundColor2, duration);
+      this.animateMeshOpacity(targetMeshOpacity, duration);
       if (!this.darkVoidActive) {
         this.transitionColorRamps(DEFAULT_RAMP1, DEFAULT_RAMP2, duration);
       }
     } else {
       this.setBackgroundColors(backgroundColor1, backgroundColor2);
+      this.setMeshOpacity(targetMeshOpacity);
     }
+  }
+
+  setMeshOpacity(opacity) {
+    this.meshOpacityTransition = null;
+    this.meshUniforms.uOpacity.value = opacity;
+    if (opacity > 0) return;
+    this.scene.traverse((obj) => {
+      if (obj.isMesh && obj.name === "mesh") obj.visible = false;
+    });
+  }
+
+  animateMeshOpacity(targetOpacity, duration) {
+    this.meshOpacityTransition = {
+      from: this.meshUniforms.uOpacity.value,
+      to: targetOpacity,
+      duration,
+      start: this._now(),
+    };
+  }
+
+  _updateMeshOpacityTransition(elapsed) {
+    if (!this.meshOpacityTransition) return;
+    const { from, to, duration, start } = this.meshOpacityTransition;
+    const progress = Math.min(1, (elapsed - start) / duration);
+    this.meshUniforms.uOpacity.value = from + (to - from) * easeValue(progress, "easeOutCubic");
+    if (progress < 1) return;
+    this.meshOpacityTransition = null;
+    if (to === 0) this.setMeshOpacity(0);
   }
 
   setBackgroundColors(c1, c2) {
@@ -1668,6 +1706,7 @@ class ReactOwnedScrollSystem {
     this.overviewSection = null;
     this.lastColorRampIdx = -2;
     this.rafId = 0;
+    this.darkVoidStartMarker = null;
     this.darkVoidEndMarker = null;
 
     this._parseMarkers();
@@ -1679,11 +1718,13 @@ class ReactOwnedScrollSystem {
     const all = getVisibleWebGLMarkers();
     this.scrollFromEls = [];
     this.scrollToEls = [];
+    this.darkVoidStartMarker = null;
     this.darkVoidEndMarker = null;
     for (const el of all) {
       const type = el.getAttribute("data-webgl-marker");
       if (type === "scrollFrom") this.scrollFromEls.push(el);
       if (type === "scrollTo") this.scrollToEls.push(el);
+      if (type === "darkVoidStart") this.darkVoidStartMarker = el;
       if (type === "darkVoidEnd") this.darkVoidEndMarker = el;
     }
     this.overviewSection = document.querySelector('main [data-slice-type="overview"]');
@@ -1741,10 +1782,13 @@ class ReactOwnedScrollSystem {
   }
 
   _updateDarkVoidTheme() {
-    const darkVoidActive = this.darkVoidEndMarker !== null
-      && window.scrollY < this._scrollTop(this.darkVoidEndMarker) - window.innerHeight / 2;
+    const transitionThreshold = window.innerHeight / 2;
+    const darkVoidActive = this.darkVoidStartMarker !== null
+      && this.darkVoidEndMarker !== null
+      && window.scrollY >= this._scrollTop(this.darkVoidStartMarker) - transitionThreshold
+      && window.scrollY < this._scrollTop(this.darkVoidEndMarker) - transitionThreshold;
     if (darkVoidActive === this.engine.darkVoidActive) return;
-    this.engine.setDarkVoidThemeActive(darkVoidActive, 1.2);
+    this.engine.setDarkVoidThemeActive(darkVoidActive, DARK_VOID_TRANSITION_DURATION);
     this.lastColorRampIdx = -2;
   }
 
