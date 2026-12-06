@@ -30,7 +30,7 @@ export function AvalHeroMotion({
   readonly onFatalError?: () => void
 }) {
   const [fatalFailureCode, setFatalFailureCode] = useState<string | null>(null)
-  const avalState = heroPhaseToAvalState(phase)
+  const avalState = heroPhaseToAvalState(phase, path)
   const handleError = useCallback(
     (detail: Readonly<AvalErrorDetail>) => {
       if (!detail.fatal) {

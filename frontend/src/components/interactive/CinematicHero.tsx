@@ -469,6 +469,7 @@ function HeroChoice({
 }) {
   if (
     state.phase !== 'choice' ||
+    state.path !== null ||
     state.visualState !== 'world'
   ) {
     return null

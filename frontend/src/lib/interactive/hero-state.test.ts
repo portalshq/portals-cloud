@@ -100,30 +100,42 @@ describe('homepage hero state controller', () => {
     })
   })
 
-  it('holds the completed world body until the audience selects a branch', () => {
+  it('holds the completed world body, then completes the selected sword path', () => {
     const visibleWorld = enteredWorldState()
     const choicePhase = heroControllerReducer(visibleWorld, { type: 'advance' })
     const branchTarget = heroControllerReducer(choicePhase, {
       type: 'select',
-      path: 'shield',
+      path: 'sword',
     })
 
     expect(branchTarget).toMatchObject({
-      phase: 'shield',
-      path: 'shield',
+      phase: 'choice',
+      path: 'sword',
       resolution: 'audience',
       visualState: 'world',
     })
-    const visibleResult = heroControllerReducer(branchTarget, {
+    expect(getScheduledHeroTransition(branchTarget)).toBeNull()
+    const selectedChoiceBridge = heroControllerReducer(branchTarget, {
       type: 'visual-state-changed',
-      state: 'shield',
+      state: 'choice',
+    })
+    expect(selectedChoiceBridge).toMatchObject({
+      phase: 'sword',
+      path: 'sword',
+      visualState: 'choice',
+    })
+    expect(getScheduledHeroTransition(selectedChoiceBridge)).toBeNull()
+
+    const visibleResult = heroControllerReducer(selectedChoiceBridge, {
+      type: 'visual-state-changed',
+      state: 'sword',
     })
     expect(visibleResult).toMatchObject({
-      phase: 'shield',
-      visualState: 'shield',
+      phase: 'sword',
+      visualState: 'sword',
     })
     expect(getScheduledHeroTransition(visibleResult)).toEqual({
-      delayMs: HERO_PHASE_DURATIONS_MS.shield,
+      delayMs: HERO_PHASE_DURATIONS_MS.sword,
       event: { type: 'advance' },
     })
 
@@ -131,22 +143,22 @@ describe('homepage hero state controller', () => {
       type: 'advance',
     })
     expect(aftermathTarget).toMatchObject({
-      phase: 'shield.aftermath',
-      visualState: 'shield',
+      phase: 'sword.aftermath',
+      visualState: 'sword',
     })
     expect(getScheduledHeroTransition(aftermathTarget)).toBeNull()
 
     const visibleAftermath = heroControllerReducer(aftermathTarget, {
       type: 'visual-state-changed',
-      state: 'shield.aftermath',
+      state: 'sword.aftermath',
     })
     expect(getScheduledHeroTransition(visibleAftermath)).toEqual({
-      delayMs: HERO_PHASE_DURATIONS_MS['shield.aftermath'],
+      delayMs: HERO_PHASE_DURATIONS_MS['sword.aftermath'],
       event: { type: 'advance' },
     })
     expect(
       heroControllerReducer(visibleAftermath, { type: 'advance' }).phase,
-    ).toBe('shield.end')
+    ).toBe('sword.end')
   })
 
   it('automatically selects the default path when choice finishes without a vote', () => {
@@ -155,11 +167,11 @@ describe('homepage hero state controller', () => {
     expect(choicePhase.phase).toBe('choice')
     expect(
       heroControllerReducer(choicePhase, { type: 'advance' }).phase,
-    ).toBe(DEFAULT_HERO_PATH)
+    ).toBe('choice')
     expect(
       heroControllerReducer(choicePhase, { type: 'automatic-resolution' }),
     ).toMatchObject({
-      phase: DEFAULT_HERO_PATH,
+      phase: 'choice',
       path: DEFAULT_HERO_PATH,
       resolution: 'automatic',
     })
@@ -331,6 +343,7 @@ describe('homepage hero state controller', () => {
   it('maps requested phases to authored Aval states', () => {
     expect(heroPhaseToAvalState('boot')).toBe('idle')
     expect(heroPhaseToAvalState('choice')).toBe('world')
+    expect(heroPhaseToAvalState('choice', 'shield')).toBe('choice')
     expect(heroPhaseToAvalState('shield')).toBe('shield')
     expect(heroPhaseToAvalState('sword.aftermath')).toBe('sword.aftermath')
     expect(heroPhaseToAvalState('sword.end')).toBe('sword.end')

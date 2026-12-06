@@ -6,6 +6,7 @@ import { HeroPathRoot } from '@/components/interactive/HeroPathState'
 import { InteractiveHero } from '@/components/interactive/CinematicHero'
 import {
   heroPhaseToAvalState,
+  type HeroPath,
   type HeroPhase,
 } from './hero-state'
 
@@ -15,14 +16,16 @@ vi.mock('@/components/CTAButton', () => ({
 vi.mock('@/components/interactive/HeroMotion', () => ({
   HeroMotionSlot: ({
     phase,
+    path,
     onVisualStateChange,
   }: {
     phase: HeroPhase
+    path: HeroPath | null
     onVisualStateChange?: (detail: { readonly to: string }) => void
   }) => {
     useEffect(() => {
-      onVisualStateChange?.({ to: heroPhaseToAvalState(phase) })
-    }, [onVisualStateChange, phase])
+      onVisualStateChange?.({ to: heroPhaseToAvalState(phase, path) })
+    }, [onVisualStateChange, path, phase])
 
     return createElement('div', { 'data-player-phase': phase })
   },

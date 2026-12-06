@@ -126,7 +126,7 @@ function endPhase(path: HeroPath): HeroEndPhase {
 }
 
 function isPhasePresented(state: HeroControllerState): boolean {
-  return state.visualState === heroPhaseToAvalState(state.phase)
+  return state.visualState === heroPhaseToAvalState(state.phase, state.path)
 }
 
 function resolvePath(
@@ -140,7 +140,9 @@ function resolvePath(
 
   return {
     ...state,
-    phase: state.reducedMotion ? endPhase(path) : path,
+    // Aval only authors result transitions from choice, so enter that bridge
+    // after the audience selects without presenting the choice body beforehand.
+    phase: state.reducedMotion ? endPhase(path) : 'choice',
     path,
     resolution,
   }
@@ -166,7 +168,7 @@ function resolveChoiceAtCompletion(
   const path = state.path ?? DEFAULT_HERO_PATH
   return {
     ...state,
-    phase: state.reducedMotion ? endPhase(path) : path,
+    phase: state.reducedMotion ? endPhase(path) : 'choice',
     path,
     resolution: state.resolution ?? 'automatic',
   }
@@ -182,6 +184,14 @@ export function heroControllerReducer(
     case 'select':
       return resolvePath(state, event.path, 'audience')
     case 'visual-state-changed':
+      if (
+        state.phase === 'choice' &&
+        state.path &&
+        !state.reducedMotion &&
+        event.state === 'choice'
+      ) {
+        return { ...state, phase: state.path, visualState: event.state }
+      }
       return state.visualState === event.state
         ? state
         : { ...state, visualState: event.state }
@@ -262,12 +272,16 @@ export function getScheduledHeroTransition(
   }
 }
 
-export function heroPhaseToAvalState(phase: HeroPhase): AvalHeroState {
+export function heroPhaseToAvalState(
+  phase: HeroPhase,
+  selectedPath: HeroPath | null = null,
+): AvalHeroState {
   if (phase === 'boot') {
     return 'idle'
   }
-  // Keep the completed world frame on screen while the audience selects a path.
-  return phase === 'choice' ? 'world' : phase
+  // Aval requires its authored choice bridge before it can reach either result.
+  // Until a path is selected, keep the completed world body visible instead.
+  return phase === 'choice' ? (selectedPath ? 'choice' : 'world') : phase
 }
 
 const AVAL_HERO_STATES: ReadonlySet<string> = new Set([
