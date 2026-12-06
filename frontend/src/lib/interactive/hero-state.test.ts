@@ -114,15 +114,39 @@ describe('homepage hero state controller', () => {
       resolution: 'audience',
       visualState: 'world',
     })
-    const resultBridge = heroControllerReducer(branchTarget, {
+    const visibleResult = heroControllerReducer(branchTarget, {
       type: 'visual-state-changed',
-      state: 'world',
+      state: 'shield',
     })
-    expect(resultBridge).toMatchObject({
+    expect(visibleResult).toMatchObject({
       phase: 'shield',
-      visualState: 'world',
+      visualState: 'shield',
     })
-    expect(getScheduledHeroTransition(resultBridge)).toBeNull()
+    expect(getScheduledHeroTransition(visibleResult)).toEqual({
+      delayMs: HERO_PHASE_DURATIONS_MS.shield,
+      event: { type: 'advance' },
+    })
+
+    const aftermathTarget = heroControllerReducer(visibleResult, {
+      type: 'advance',
+    })
+    expect(aftermathTarget).toMatchObject({
+      phase: 'shield.aftermath',
+      visualState: 'shield',
+    })
+    expect(getScheduledHeroTransition(aftermathTarget)).toBeNull()
+
+    const visibleAftermath = heroControllerReducer(aftermathTarget, {
+      type: 'visual-state-changed',
+      state: 'shield.aftermath',
+    })
+    expect(getScheduledHeroTransition(visibleAftermath)).toEqual({
+      delayMs: HERO_PHASE_DURATIONS_MS['shield.aftermath'],
+      event: { type: 'advance' },
+    })
+    expect(
+      heroControllerReducer(visibleAftermath, { type: 'advance' }).phase,
+    ).toBe('shield.end')
   })
 
   it('automatically selects the default path when choice finishes without a vote', () => {
