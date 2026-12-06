@@ -269,7 +269,7 @@ function useHeroVisibility(sectionRef: RefObject<HTMLElement | null>): boolean {
 
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry.isIntersecting),
-      { threshold: 0.08 },
+      { rootMargin: '0px 0px 50% 0px', threshold: 0 },
     )
     observer.observe(section)
     return () => observer.disconnect()
