@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement, act } from 'react'
+import { createElement, act, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeroPathRoot } from '@/components/interactive/HeroPathState'
@@ -9,7 +9,19 @@ vi.mock('@/components/CTAButton', () => ({
   CTAButton: ({ children }: { children: React.ReactNode }) => createElement('span', null, children),
 }))
 vi.mock('@/components/interactive/HeroMotion', () => ({
-  HeroMotionSlot: ({ phase }: { phase: string }) => createElement('div', { 'data-player-phase': phase }),
+  HeroMotionSlot: ({
+    phase,
+    onVisualStateChange,
+  }: {
+    phase: string
+    onVisualStateChange?: (detail: { readonly to: string }) => void
+  }) => {
+    useEffect(() => {
+      onVisualStateChange?.({ to: phase })
+    }, [onVisualStateChange, phase])
+
+    return createElement('div', { 'data-player-phase': phase })
+  },
 }))
 
 let notify: (visible: boolean) => void
@@ -53,11 +65,16 @@ describe('Aval hero visibility', () => {
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('idle')
     act(() => vi.advanceTimersByTime(8_000))
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('world')
+    act(() => vi.advanceTimersByTime(8_000))
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('choice')
+    expect(container.querySelector('fieldset')).not.toBeNull()
+    act(() => container.querySelector<HTMLButtonElement>('fieldset button')?.click())
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword')
     act(() => notify(false))
     act(() => vi.advanceTimersByTime(20_000))
     expect(container.querySelector('[data-player-phase]')).toBeNull()
     act(() => notify(true))
-    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('world')
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword')
   })
 
   it('keeps the hero idle without interactive controls or story transitions', () => {

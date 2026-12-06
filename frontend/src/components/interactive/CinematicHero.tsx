@@ -468,8 +468,8 @@ function HeroChoice({
   readonly onSelect: (path: HeroPath) => void
 }) {
   if (
-    state.phase !== 'world' ||
-    (!state.reducedMotion && state.visualState !== 'world')
+    state.phase !== 'choice' ||
+    (!state.reducedMotion && state.visualState !== 'choice')
   ) {
     return null
   }

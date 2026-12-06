@@ -11,11 +11,12 @@ export type AvalHeroState =
   | 'sword.end'
   | 'shield.end'
 
-/** Controller phases omit Aval's graph-only `choice` routing state. */
+/** Controller phases track every authored Aval body that the visitor can see. */
 export type HeroPhase =
   | 'boot'
   | 'idle'
   | 'world'
+  | 'choice'
   | 'sword'
   | 'shield'
   | 'sword.aftermath'
@@ -75,6 +76,7 @@ export const HERO_PHASE_DURATIONS_MS: Readonly<
   // These frame counts match the authored body ranges in interactive-runtime-hero/aval.json.
   idle: bodyDurationMs(191),
   world: bodyDurationMs(192),
+  choice: bodyDurationMs(185),
   sword: bodyDurationMs(91),
   shield: bodyDurationMs(91),
   'sword.aftermath': bodyDurationMs(144),
@@ -106,7 +108,7 @@ export function createHydratedHeroState(
     }
   }
 
-  const phase: HeroPhase = reducedMotion ? 'world' : 'idle'
+  const phase: HeroPhase = reducedMotion ? 'choice' : 'idle'
   return {
     phase,
     path: null,
@@ -129,26 +131,39 @@ function resolvePath(
   resolution: Exclude<HeroResolution, null>,
 ): HeroControllerState {
   if (
-    state.phase !== 'world' ||
-    (!state.reducedMotion && state.visualState !== 'world')
+    state.phase !== 'choice' ||
+    (!state.reducedMotion && state.visualState !== 'choice')
   ) {
     return state
   }
 
   return {
     ...state,
-    phase: state.reducedMotion ? endPhase(path) : 'world',
+    phase: state.reducedMotion ? endPhase(path) : path,
     path,
     resolution,
   }
 }
 
-function resolveWorldAtCompletion(
+function advanceWorldAtCompletion(
   state: HeroControllerState,
 ): HeroControllerState {
   if (
     state.phase !== 'world' ||
     (!state.reducedMotion && state.visualState !== 'world')
+  ) {
+    return state
+  }
+
+  return { ...state, phase: 'choice' }
+}
+
+function resolveChoiceAtCompletion(
+  state: HeroControllerState,
+): HeroControllerState {
+  if (
+    state.phase !== 'choice' ||
+    (!state.reducedMotion && state.visualState !== 'choice')
   ) {
     return state
   }
@@ -182,9 +197,9 @@ export function heroControllerReducer(
             phase: endPhase(state.path),
             visualState: endPhase(state.path),
           }
-        : { ...state, phase: 'world', visualState: 'world' }
+        : { ...state, phase: 'choice', visualState: 'choice' }
     case 'automatic-resolution':
-      return resolveWorldAtCompletion(state)
+      return resolveChoiceAtCompletion(state)
     case 'motion-preference-changed': {
       if (event.reducedMotion === state.reducedMotion) {
         return state
@@ -200,7 +215,7 @@ export function heroControllerReducer(
       }
       return {
         ...state,
-        phase: event.reducedMotion ? 'world' : state.phase,
+        phase: event.reducedMotion ? 'choice' : state.phase,
         visualState: event.reducedMotion ? 'world' : state.visualState,
         reducedMotion: event.reducedMotion,
       }
@@ -210,7 +225,9 @@ export function heroControllerReducer(
         case 'idle':
           return { ...state, phase: 'world' }
         case 'world':
-          return resolveWorldAtCompletion(state)
+          return advanceWorldAtCompletion(state)
+        case 'choice':
+          return resolveChoiceAtCompletion(state)
         case 'sword':
           return { ...state, phase: 'sword.aftermath' }
         case 'shield':
@@ -244,7 +261,7 @@ export function getScheduledHeroTransition(
   return {
     delayMs,
     event:
-      state.phase === 'world'
+      state.phase === 'choice'
         ? { type: 'automatic-resolution' }
         : { type: 'advance' },
   }
