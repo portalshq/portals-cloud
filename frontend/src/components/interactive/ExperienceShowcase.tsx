@@ -39,7 +39,7 @@ export function ExperienceShowcase({
     if (interactiveHero) return
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return }
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); o.disconnect() } }, { threshold: 0.1 })
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); o.disconnect() } }, { rootMargin: '0px 0px 50% 0px', threshold: 0 })
     o.observe(el)
     return () => o.disconnect()
   }, [interactiveHero])
