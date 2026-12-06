@@ -40,17 +40,30 @@ type ButtonProps = SharedProps & {
 type CTAButtonProps = LinkProps | ButtonProps
 
 const defaultClasses =
-  'inline-flex shrink-0 t-p-sm-sans justify-center items-center gap-x-9 transition-[background-color,border-color,color,transform] duration-240 cursor-pointer interactive-focus'
+  'inline-flex shrink-0 t-p-sm-sans justify-center items-center gap-x-9 transition-[background-color,border-color,color,transform] duration-90 cursor-pointer interactive-focus'
 
 const sizeClasses = {
-  regular: 'h-[42px] rounded px-12 md:min-w-180 min-w-32',
-  large: 'h-[56px] rounded-md px-16 md:min-w-200 min-w-40 whitespace-normal',
+  regular: 'h-[42px] rounded-sm px-12 md:min-w-180 min-w-32',
+  large: 'h-[56px] rounded-sm px-16 md:min-w-200 min-w-40 whitespace-normal',
 }
 
 const appearanceClasses = {
-  default: `w-fit border border-white/50 bg-white/8 backdrop-blur-[32px] text-white hover:bg-white/16 hover:border-white/80`,
+  default: `w-fit border border-white/60 bg-white/8 backdrop-blur-[1.2px] text-white hover:bg-white/20 hover:border-white/90 duration-119`,
   plain: `gap-x-9 w-fit px-0 md:px-12 underline decoration-2 text-white underline-offset-4`,
-  interactive: `relative w-fit px-24 normal-case backdrop-blur-[1.45px] bg-[color-mix(in_srgb,_var(--interactive-coral)_34%,_transparent)] shadow-[inset_0_1px_0_color-mix(in_srgb,_var(--interactive-coral-deep)_40%,_white_33%),inset_0_0_16px_-4px_color-mix(in_srgb,_var(--interactive-coral-deep)_40%,_white_33%)] tracking-tight hover:shadow-[inset_0_1px_1px_color-mix(in_srgb,_var(--interactive-coral-deep)_75%,_transparent)] hover:bg-[color-mix(in_srgb,_var(--interactive-coral)_50%,_transparent)] hover:backdrop-blur-[1.39px] active:bg-[color-mix(in_srgb,_var(--interactive-coral)_34%,_transparent)] transition-all`,
+  interactive: cn(
+    "relative w-fit px-24 normal-case tracking-tight rounded-button!",
+  "transition-[box-shadow,background-color] duration-210",
+  "backdrop-blur-[1.45px] hover:backdrop-blur-[1.39px]",
+  "bg-[color-mix(in_srgb,var(--interactive-coral)_57%,transparent)]",
+  "hover:bg-[color-mix(in_srgb,var(--interactive-coral)_51%,transparent)]",
+  "active:bg-[color-mix(in_srgb,var(--interactive-coral)_34%,transparent)]",
+  // Base shadow
+  "shadow-[inset_0_1px_1px_color-mix(in_srgb,var(--interactive-coral-deep)_40%,white_33%),inset_0_0_8px_0px_transparent,inset_0_12px_16px_4px_color-mix(in_srgb,var(--interactive-coral)_47%,transparent)]",
+  // Hover shadow
+  "hover:shadow-[inset_0_1px_1px_color-mix(in_srgb,var(--interactive-coral-deep)_75%,white_37%),inset_0_0_8px_0px_color-mix(in_srgb,var(--interactive-coral-deep)_99%,_black_33%),inset_0_9px_33px_4px_color-mix(in_srgb,var(--interactive-coral)_34%,_white_53%)]",
+  // Active shadow
+  "active:shadow-[inset_0_1px_1px_color-mix(in_srgb,var(--interactive-coral-deep)_40%,white_33%),inset_0_0_8px_0px_color-mix(in_srgb,var(--interactive-coral-deep)_40%,white_33%),inset_0_12px_16px_4px_transparent]"
+)
 }
 
 export function CTAButton(props: CTAButtonProps) {

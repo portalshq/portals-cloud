@@ -46,7 +46,7 @@ export function AnalyticsProvider() {
     >
       <div className="mx-auto flex max-w-[1200px] flex-col gap-16 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-[58em] t-p-sm-sans text-white">
-          portals uses optional analytics to understand which workflows lead to useful commercial outcomes. no form answers or free text are sent to analytics.
+          portals uses optional analytics to learn what leads to best outcomes for creators and audiences. press 'allow&nbsp;analytics' to help us improve.
         </p>
         <div className="flex shrink-0 gap-10">
           <CTAButton

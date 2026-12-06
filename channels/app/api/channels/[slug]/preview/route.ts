@@ -12,8 +12,7 @@ async function loadPreview(slug: string) {
   const result = (async () => {
     const app = (await getChannelApps()).get(slug)
     let preview = app ? await getChannelPreview(app) : null
-    // The program row wins over a stale app cache. If central is unavailable,
-    // the app's last known public copy is still usable.
+    // Central program metadata is authoritative over potentially stale app copy.
     if (preview?.program && adminEnv().centralDatabaseUrl) {
       try {
         const pool = centralDb()
@@ -21,13 +20,18 @@ async function loadPreview(slug: string) {
           const request = { text: sql, values, query_timeout: 1_500 }
           return pool.query(request)
         }, preview.program.id)
-        if (metadata) preview = { ...preview, program: {
-          ...preview.program,
-          ...(metadata.description !== null ? { description: metadata.description } : {}),
-          ...(metadata.tagline !== null ? { tagline: metadata.tagline } : {}),
-        } }
+        if (metadata) {
+          preview = {
+            ...preview,
+            program: {
+              ...preview.program,
+              ...(metadata.description !== null ? { description: metadata.description } : {}),
+              ...(metadata.tagline !== null ? { tagline: metadata.tagline } : {}),
+            },
+          }
+        }
       } catch {
-        // Playback and the last known public metadata remain available.
+        // Keep playback available when the central metadata query is unavailable.
       }
     }
     return { body: preview, status: !app ? 404 : preview ? 200 : 503 }

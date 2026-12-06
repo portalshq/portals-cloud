@@ -4,9 +4,9 @@ The frontend uses an Aval bundle configured in
 `frontend/src/components/interactive/heroMediaConfig.ts`, with hash-addressed
 codec files under `frontend/public/media/interactive/hero/`. The authoritative
 project and source footage live in the sibling `interactive-runtime-hero`
-workspace. The app presents the choice fieldset on the visible `world` body and
-does not enter a `choice` phase; Aval can still report `choice` as an
-intermediate visual state while following the existing graph.
+workspace. The controller requests `choice` after the visible `world` body
+completes. It presents the choice fieldset only after Aval reports the `choice`
+body, so selecting a path cannot interrupt the world-to-choice bridge.
 
 ## Required authored states
 
@@ -16,7 +16,7 @@ Use these legal lowercase state identifiers in the final Aval state graph:
 | --- | --- |
 | `idle` | An ordinary audience member reclines or floats in space while holding a glowing phone. The pose must compose vertically on mobile and retain transparent space for the DOM story UI. |
 | `world` | Fantasy-world atmosphere and restrained environmental motion begin to surround the same audience member. |
-| `choice` | Existing Aval routing state between the world transition and path-specific bridge; the application fieldset is shown on `world`. |
+| `choice` | Audience choice body after the world-to-choice bridge and before the path-specific bridge. |
 | `sword` | The audience member transforms into a sword-oriented knight. |
 | `shield` | The audience member transforms into a shield-oriented knight. |
 | `sword.aftermath` | The sword knight advances toward danger, such as a dragon or distant objective. |
@@ -68,7 +68,9 @@ At least one non-empty source is required before the Aval component mounts. An
 empty configuration renders the placeholder and intentionally issues no `.avl`
 request. `AvalHeroMotion` passes the controller target to Aval's declarative
 `state` option. The controller holds `world` through its full authored body
-duration, then requests `sword` or `shield`; body timers begin only after Aval
+duration, then requests `choice`. It requests `sword` or `shield` after Aval
+reports the `choice` body and the visitor selects a path, or after that body
+completes and the default path is selected. Body timers begin only after Aval
 reports the corresponding visual state, so bridge playback cannot consume body
 time. The lazy media slot and configuration validation sit inside an
 application-owned error boundary; malformed configuration, a failed media

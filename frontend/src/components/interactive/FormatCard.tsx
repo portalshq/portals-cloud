@@ -34,11 +34,7 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
             className={`size-8 ${isPilotReady ? 'bg-[var(--interactive-coral)]' : 'bg-white'}`}
           />
           <span className="t-m3 text-white">{format.index}</span>
-        </div>
-      </div>
-
-      <div className="z-[10] max-md:absolute bottom-0 flex flex-1 flex-col md:gap-8 p-24">
-        {format.statusLabel && <div className="flex items-center justify-between gap-8 cursor-default">
+          {format.statusLabel && <div className="flex items-center justify-between gap-8 cursor-default">
           <span
             className={`inline-block rounded px-10 py-4 t-m3 ${
               isPilotReady
@@ -49,7 +45,10 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
             {format.statusLabel}
           </span>
         </div>}
+        </div>
+      </div>
 
+      <div className="z-[10] max-md:absolute bottom-0 flex flex-1 flex-col md:gap-8 p-24">
         <h3 className="t-h3-sans mt-12 text-white">{format.title}</h3>
         {format.tagline && <p className="t-p-serif text-white">{format.tagline}</p>}
         {format.description && <p className="t-p-sans text-white">{format.description}</p>}

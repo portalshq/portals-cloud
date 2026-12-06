@@ -1,3 +1,13 @@
+.sidebarContainer {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  @media (max-width: 1023px) {
+    min-height: auto;
+    grid-template-columns: minmax(0, auto) minmax(0, auto);
+  }
+}
+
 .accountName {
   overflow-wrap: break-word;
 }
@@ -12,7 +22,7 @@
 .primaryNavigation {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-top: 32px;
 }
 
@@ -112,11 +122,11 @@
   min-width: 0;
   border-bottom: 1px solid rgb(255 255 255 / 0%);
   background-color: #07112c;
-  padding: 24px;
+  padding: clamp(16px, 3vw, 48px) 24px;
   color: #fff;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 768px) {
   .accountSwitcher {
     flex-direction: column;
   }
@@ -130,14 +140,5 @@
     min-height: 100dvh;
     border-right: 1px solid rgb(255 255 255 / 0%);
     border-bottom: 0;
-    padding: 32px 20px;
   }
-}
-
-:global([data-radix-sheet-content]) {
-  z-index: 200 !important;
-}
-
-:global([data-radix-sheet-overlay]) {
-  z-index: 200 !important;
 }

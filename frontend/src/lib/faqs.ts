@@ -21,21 +21,28 @@ export const faqs: FaqItem[] = [
     categories: ['assessment'],
   },
   {
-    question: 'Are the assessment and customized pilot plan free?',
+    question: 'Is the assessment free?',
     answer:
-      'Yes. The assessment, downloadable result, customized pilot plan, and security details are free.',
+      'Yes. The assessment and downloadable result are free.', 
     categories: ['assessment'],
   },
   {
-    question: 'When does the paid pilot fee apply?',
+    question: 'Is the customized pilot plan free?',
     answer:
-      'The fee applies when you approve the customized plan and commercial terms and choose to conduct the production pilot. Payment is completed in the Pilot Room.',
+      "Yes. There's no cost for the customized pilot plan or security details.",
     categories: ['assessment'],
   },
   {
-    question: 'When is a qualification call required?',
+    question: 'When do I pay for a production pilot?',
     answer:
-      'No call is required for a standard pilot. Use the Pilot Room to review the scope, invite teammates, accept terms, pay, and reserve kickoff. Human review is available when the request reveals a material exception.',
+      `The pilot fee applies after your team approves your plan and commercial terms and chooses to conduct the production pilot. 
+      Use the pilot room to invite team members, review and accept terms, pay, and reserve the launch date.`,
+    categories: ['assessment'],
+  },
+  {
+    question: 'When is a meeting required?',
+    answer:
+      'A review meeting is available when the pilot request demands a non-standard requirement. No call is required for a standard pilot.',
     categories: ['assessment'],
   },
   {
@@ -45,7 +52,7 @@ export const faqs: FaqItem[] = [
     categories: ['general'],
   },
   {
-    question: 'Who should read the Production Memory Brief?',
+    question: 'Should I read the Production Memory Brief?',
     answer:
       'It is for creative operations leaders and production leaders in organizations producing high volumes of AI-assisted work.',
     categories: ['general'],
@@ -53,13 +60,13 @@ export const faqs: FaqItem[] = [
   {
     question: 'What is portals?',
     answer:
-      'portals is the production repository for AI\u2011native creative organizations. It preserves the history and context behind important AI-generated assets so teams can find, understand, reproduce, and extend their work.',
+      'Portals is the production repository for AI\u2011native creative organizations. It preserves the history and context behind important AI-generated assets so teams can find, understand, reproduce, and extend their work.',
     categories: ['general'],
   },
   {
     question: 'Is production memory the same as a DAM?',
     answer:
-      'No. portals is a production repository and agent memory system that preserves the production context, lineage, decisions, and approvals that file storage and delivery systems often leave behind.',
+      'No. Portals is a production storage and agent memory system that preserves the production context, history, and approvals behind your projects.',
     categories: ['general', 'assessment'],
   },
   // {
@@ -71,7 +78,7 @@ export const faqs: FaqItem[] = [
   {
     question: 'Does portals replace creative tools?',
     answer:
-      'No. portals works beneath the production stack. Teams continue using their preferred generation, editing, review, storage, and delivery tools.',
+      'No. Portals unifies the production stack. Teams continue using their preferred generation, editing, review, storage, and delivery tools.',
     categories: ['general'],
   },
   {

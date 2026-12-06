@@ -222,7 +222,7 @@ export default async function WorkflowAssessmentPage() {
 
         <section className="relative" id="assessment-faq">
           <div className="ui-grid gap-y-36 py-fluid-[76,106] text-white">
-            <div className="col-span-full mx-auto"><h2 className="t-d2-sans">assessment FAQs</h2></div>
+            <div className="col-span-full mx-auto"><h2 className="t-d2-sans">Assessment FAQs</h2></div>
             <div className="col-span-full">
               <Faq faqs={faqs} />
             </div>
@@ -236,11 +236,10 @@ export default async function WorkflowAssessmentPage() {
             </div>
             <div className="col-span-full lg:mx-auto">
               <h2 className="max-w-[10em] t-d2-sans">
-                turn your assessment into a more efficient production workflow
+                Turn your assessment into a more efficient production workflow
               </h2>
-              <p className="mt-24 max-w-[34em] t-p-lg-serif text-white">
-                Your results point to the most valuable next step for your workflow.
-                See the recommended production approach or build a customized pilot plan when the fit is clear.
+              <p className="mt-24 max-w-[34em] t-p-lg-sans text-white">
+                See the recommended approach to unblock your production bottlenecks costing you time, and margin.
               </p>
               <div className="mt-32 flex flex-wrap items-center gap-16">
                 <CTAButton href="#the-assessment" analyticsLabel="See My Recommendation" analyticsIntent="workflow_assessment">

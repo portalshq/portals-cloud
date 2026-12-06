@@ -13,6 +13,7 @@ import {
 import {ACCOUNT_SECTIONS} from '@/lib/account/sections'
 import {accountPath, pilotRoomPath} from '@/lib/leads/account-paths'
 import {getPilotNavigationForCustomerAccount} from '@/lib/leads/store'
+import styles from '@/components/account/AccountSidebar.module.css'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -43,7 +44,7 @@ export default async function AccountLayout({
 
   return (
     <div className="min-h-full lg:min-h-[100dvh]">
-      <div className="min-h-full lg:min-h-[100dvh] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className={styles.sidebarContainer}>
         <AccountSidebar
           accountName={account.name}
           accountHref={accountHref}

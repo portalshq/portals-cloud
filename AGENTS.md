@@ -25,7 +25,14 @@ Read `frontend/src/lib/account/service.ts` before changing team, project, or rep
 - Always update applicable documentation after code changes
 - When documentation and code conflict, the code is correct
 
+## Frontend Branching & Deletability Rules
+
+- Always compose all code clauses, branches, and elements so they are easy to delete without side effects or refactoring.
+- When a component renders branching element hierarchies (e.g., `.hero` vs `.embedded`), assess the DOM hierarchy of each branch and separate all branching style possibilities into exclusive classes nested within that branch (e.g., `.hero { ... }` and `.embedded { ... }`).
+- Duplicate styles across exclusive hierarchy branches are acceptable when they keep each branch self-contained, predictable to debug, and safe to remove independently.
+
 ## Execution behavior
 
 A project or task milestone -- regardless of how substantial -- is never a valid reason to pause execution of the assigned task. 
 When instructions are clear and execution details are unambiguous, I must always thoroughly complete the task before stopping and reporting to the user.
+

@@ -62,19 +62,6 @@ export function CinematicHero({
   const serifClass = headingLevel === 'd1' ? 't-d1-serif' : 't-d2-serif'
 
   return (
-    //   <div className={cn("relative z-40 ui-grid w-full items-center gap-y-fluid-[30,52]",
-    //     previewScenario ? '' : 'px-0'
-    //   )}>
-    //     <div
-    //       className={
-    //         cn([
-    //           'h-[calc(100vh)] w-full max-w-full sm:max-w-[65%] p-sms sm:h-auto md:h-[calc(100svh-(var(--Header-h)))] flex flex-col justify-end',
-    //           previewScenario
-    //             ? 'col-span-full space-y-28 mx-auto md:max-w-[32em] lg:max-w-[56em] xl:col-end-14 sm:justify-center'
-    //             : 'col-span-full space-y-28',
-    //         ])
-    //       }
-    //     ></div>
     <section
       ref={sectionRef}
       data-header-theme="light"
@@ -86,9 +73,6 @@ export function CinematicHero({
         <div
           className={
             cn([
-//  'w-full md:max-w-[68em] p-sms h-full flex flex-col',
-//               previewScenario
-//                 ? 'max-lg:min-h-[100svh] lg:w-[90%] lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[32em] lg:max-w-[56em] 
               'w-full p-sms h-full flex flex-col',
               hasMediaSlot
                 ? 'max-lg:h-auto max-lg:min-h-0 lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[48em] lg:w-[90%] lg:max-w-[68em] justify-end lg:justify-center'
@@ -112,7 +96,7 @@ export function CinematicHero({
             <strong className={`${serifClass} font-normal`}>{headlineSerif}</strong>
           </h1>
 
-          { subheadline && <p className={cn("text-white text-balance",
+          {subheadline && <p className={cn("text-white text-balance",
             hasMediaSlot ? "t-h3-sans mx-auto" : "t-p-lg-sans"
           )}>
             {subheadline}
@@ -411,6 +395,7 @@ function HeroCopy({
           <CTAButton
             href={primaryCta.href}
             appearance="interactive"
+            size="large"
             analyticsLabel={primaryCta.label}
             analyticsIntent={primaryCta.analyticsIntent}
             className={styles.primaryCta}
@@ -435,7 +420,7 @@ function LiveAudienceLayer({ state }: { readonly state: HeroControllerState }) {
       data-reactions-peak={reactionsPeak}
     >
       <div className={styles.audiencePresence}>
-        <span>Watch live with {HERO_DEMO_AUDIENCE.present} fans</span>
+        <span>{HERO_DEMO_AUDIENCE.present} fans participated</span>
         <div className={styles.avatarStack} aria-hidden="true">
           {HERO_DEMO_AUDIENCE.participants.map((participant) => (
             <span
@@ -479,7 +464,7 @@ function HeroChoice({
     <fieldset className={styles.choice}>
       <legend>Choose his path</legend>
       <p className={styles.choiceHint}>
-        Chat's voting now.
+        Chat votes
       </p>
       <div className={styles.choiceOptions}>
         <button
@@ -515,7 +500,7 @@ function HeroChoice({
 }
 
 function HeroOutcome({ state }: { readonly state: HeroControllerState }) {
-  if (!state.path || state.phase === 'world') {
+  if (!state.path || state.phase === 'world' || state.phase === 'choice') {
     return null
   }
 
@@ -524,33 +509,34 @@ function HeroOutcome({ state }: { readonly state: HeroControllerState }) {
 
   return (
     <div className={styles.outcome} data-outcome-path={state.path}>
-      <div className={styles.outcomeResult}>
+      <div className={styles.outcomeContent}>
         <span className={styles.outcomeIcon} aria-hidden="true">
           {isSword ? <img src={cdnImageUrl('sword-choice.png')} alt="" /> : <img src={cdnImageUrl('shield-choice.png')} alt="" />}
         </span>
-        <div>
+        <div className={styles.outcomeResult}>
           <p className={styles.outcomeLabel}>
-            {transforming ? 'Audience response locked' : 'Story consequence'}
+            {transforming ? 'Audience locked in' : 'Story consequence'}
           </p>
           <p className={styles.outcomeTitle}>
             {transforming
               ? isSword
-                ? 'The sword path becomes a knight.'
-                : 'The shield path becomes a knight.'
+                ? 'The path of the sword.'
+                : 'The path of the shield.'
               : isSword
-                ? 'The knight advances toward the dragon.'
-                : 'The knight holds the village gate.'}
+                ? 'The knight gazes into the mouth of danger.'
+                : 'The knight joins the village guard.'}
           </p>
+          <div className={styles.resolvedVotes} aria-label="Resolved audience response">
+            <span data-selected={isSword}>
+              Sword {voteCount('sword', state.path)}
+            </span>
+            <span data-selected={!isSword}>
+              Shield {voteCount('shield', state.path)}
+            </span>
+            {state.resolution === 'audience' ? <strong>You joined</strong> : null}
+          </div>
         </div>
-      </div>
-      <div className={styles.resolvedVotes} aria-label="Resolved audience response">
-        <span data-selected={isSword}>
-          Sword {voteCount('sword', state.path)}
-        </span>
-        <span data-selected={!isSword}>
-          Shield {voteCount('shield', state.path)}
-        </span>
-        {state.resolution === 'audience' ? <strong>You joined</strong> : null}
+        <div></div>
       </div>
     </div>
   )
@@ -560,23 +546,23 @@ function statusText(state: HeroControllerState): string {
   switch (state.phase) {
     case 'boot':
     case 'idle':
-      return 'An audience member floats through the opening scene.'
+      return ''
     case 'world':
-      return state.visualState === 'world'
-        ? 'The live audience is choosing a sword or a shield.'
-        : 'The live story world and its audience are arriving.'
+      return 'The story takes shape around the audience.'
+    case 'choice':
+      return 'Live audiences decide.'
     case 'sword':
-      return 'The sword choice transforms the audience member into a knight.'
+      return 'The choice transforms the outcome.'
     case 'shield':
-      return 'The shield choice transforms the audience member into a knight.'
+      return 'The choice transforms the outcome.'
     case 'sword.aftermath':
-      return 'The sword knight advances toward danger.'
+      return 'Outcomes unfold. There is no going back.' // The sword knight advances toward danger.
     case 'shield.aftermath':
-      return 'The shield knight protects the village gate.'
+      return 'Outcomes unfold. There is no going back.' // The shield knight protects the village gate.
     case 'sword.end':
-      return 'The sword knight reaches the end of his path.'
+      return 'What will be the conclusion?'
     case 'shield.end':
-      return 'The shield knight keeps watch over the village.'
+      return 'What will be the conclusion?'
   }
 }
 
@@ -601,9 +587,9 @@ function HeroExperience({
 
   return (
     <div className={styles.experience}>
-      <div className={styles.stage} data-state={visualPhase} data-path={state.path ?? undefined}>
+      <div className={styles.stage} >
         {!idleOnly && <LiveAudienceLayer state={state} />}
-        <div className={styles.motionSlot}>
+        <div data-state={visualPhase} data-path={state.path ?? undefined} className={styles.motionSlot}>
           <div className={styles.atmosphere} aria-hidden="true">
             {Array.from({ length: 7 }, (_, index) => (
               <span key={index} />
@@ -636,6 +622,12 @@ function HeroExperience({
             </noscript>
           ) : null}
         </div>
+        {!idleOnly && <ol className={styles.causalLoop} aria-label="How the interactive story works">
+        <li data-active={visualPhase === 'idle' || visualPhase === 'world'}>Live experiences</li>
+        <li data-active={state.phase === 'choice' && (state.visualState === 'choice' || state.reducedMotion)}>Audience participation</li>
+        <li data-active={visualPhase.includes('aftermath') || visualPhase.endsWith('.end')}>Story consequences</li>
+        {/* <li data-active={visualPhase.startsWith('aftermath-')}>Persistent state</li> */}
+      </ol>}
         {!idleOnly && <HeroChoice state={state} onSelect={onSelect} />}
         {!idleOnly && <HeroOutcome state={state} />}
         {/* <p className={styles.storyStatus} aria-hidden="true">
@@ -645,12 +637,6 @@ function HeroExperience({
           {statusText(state)}
         </p>}
       </div>
-      {!idleOnly && <ol className={styles.causalLoop} aria-label="How the interactive story works">
-        <li data-active={visualPhase === 'idle' || visualPhase === 'world'}>Live experiences</li>
-        <li data-active={state.phase === 'world' && (state.visualState === 'world' || state.reducedMotion)}>Audience participation</li>
-        <li data-active={visualPhase.includes('aftermath') || visualPhase.endsWith('.end')}>Story consequences</li>
-        {/* <li data-active={visualPhase.startsWith('aftermath-')}>Persistent state</li> */}
-      </ol>}
     </div>
   )
 }
@@ -681,17 +667,17 @@ export function InteractiveHero({
       data-hero-visible={visible}
       aria-labelledby={embedded ? undefined : 'homepage-hero-title'}
     >
-        {embedded ? (
-          <>
+      {embedded ? (
+        <>
           <HeroCopy
             headline={headline}
             supportingCopy={supportingCopy}
             primaryCta={primaryCta}
             secondaryCta={secondaryCta}
           />
-        <HeroSceneExperience scene={scene} visible={visible} />
+          <HeroSceneExperience scene={scene} visible={visible} />
         </>
-        ) : (
+      ) : (
         <div className={styles.layout}>
           <HeroCopy
             headline={headline}
@@ -699,9 +685,9 @@ export function InteractiveHero({
             primaryCta={primaryCta}
             secondaryCta={secondaryCta}
           />
-        <HeroSceneExperience scene={scene} visible={visible} />
-      </div>
-        )}
+          <HeroSceneExperience scene={scene} visible={visible} />
+        </div>
+      )}
       {scene !== 'idle' && <noscript>
         <p className={styles.noScript}>
           A live audience chooses the sword or shield. Either path creates a knight,
@@ -723,7 +709,7 @@ function HeroSceneExperience({
     return (
       <HeroExperience
         state={{ ...INITIAL_HERO_CONTROLLER_STATE, phase: 'idle' }}
-        onSelect={() => {}}
+        onSelect={() => { }}
         idleOnly
         visible={visible}
       />

@@ -4,6 +4,8 @@ import {
   Component,
   lazy,
   Suspense,
+  useCallback,
+  useState,
   type ErrorInfo,
   type ReactNode,
 } from 'react'
@@ -77,35 +79,58 @@ class HeroMotionErrorBoundary extends Component<
   }
 }
 
-function HeroMotionContent({
-  phase,
-  path,
-  scene = 'story',
-  onVisualStateChange,
-  onFatalError,
-}: HeroMotionProps) {
-  const sources = scene === 'idle' ? idleSources : storySources
+export function HeroMotionSlot(props: HeroMotionProps) {
+  const sources = (props.scene ?? 'story') === 'idle' ? idleSources : storySources
+  const [loadPhase, setLoadPhase] = useState<'loading' | 'exiting' | 'ready'>(
+    'loading',
+  )
+  const beginLoadingExit = useCallback(() => {
+    setLoadPhase((current) => (current === 'loading' ? 'exiting' : current))
+  }, [])
+  const handleVisualStateChange = useCallback(
+    (detail: Readonly<AvalVisualStateChangeDetail>) => {
+      beginLoadingExit()
+      props.onVisualStateChange?.(detail)
+    },
+    [beginLoadingExit, props.onVisualStateChange],
+  )
+  const handleFatalError = useCallback(() => {
+    beginLoadingExit()
+    props.onFatalError?.()
+  }, [beginLoadingExit, props.onFatalError])
+
   if (!sources) {
     return <HeroIdleVideo />
   }
 
   return (
-    <Suspense fallback={<HeroMotionLoading />}>
-      <AvalHeroMotion
-        sources={sources}
-        phase={phase}
-        path={path}
-        onVisualStateChange={onVisualStateChange}
-        onFatalError={onFatalError}
-      />
-    </Suspense>
-  )
-}
-
-export function HeroMotionSlot(props: HeroMotionProps) {
-  return (
-    <HeroMotionErrorBoundary {...props}>
-      <HeroMotionContent {...props} />
-    </HeroMotionErrorBoundary>
+    <>
+      {loadPhase !== 'ready' && (
+        <HeroMotionLoading
+          exiting={loadPhase === 'exiting'}
+          onExitComplete={() => setLoadPhase('ready')}
+        />
+      )}
+      {/* {(
+        <HeroMotionLoading
+          exiting={false}
+          onExitComplete={() => {
+            // noop
+          }}
+        />
+      )} */}
+      <HeroMotionErrorBoundary {...props} onFatalError={handleFatalError}>
+        <Suspense fallback={null}>
+          <AvalHeroMotion
+            sources={sources}
+            phase={props.phase}
+            path={props.path}
+            onReady={beginLoadingExit}
+            onVisualStateChange={handleVisualStateChange}
+            onFatalError={handleFatalError}
+          />
+        </Suspense>
+      </HeroMotionErrorBoundary>
+    </>
   )
 }

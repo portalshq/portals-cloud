@@ -112,15 +112,13 @@ export function PortalsHeader({
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`t-p-sm-sans transition-colors duration-200 interactive-focus ${
-                    isActive
-                      ? `text-white underline decoration-2 underline-offset-8 ${
-                          isInteractiveLink
-                            ? 'decoration-[var(--interactive-coral)]'
-                            : 'decoration-white'
-                        }`
-                      : 'text-white hover:text-white'
-                  }`}
+                  className={`t-p-sm-sans transition-colors duration-200 interactive-focus ${isActive
+                    ? `text-white underline decoration-2 underline-offset-8 ${isInteractiveLink
+                      ? 'decoration-[var(--interactive-coral)]'
+                      : 'decoration-white'
+                    }`
+                    : 'text-white hover:text-white'
+                    }`}
                 >
                   {item.label}
                 </Link>
@@ -131,7 +129,7 @@ export function PortalsHeader({
 
         <div className="flex shrink-0 items-center gap-x-12">
           {actions?.length ? (
-            <div className="hidden items-center gap-x-8 sm:flex">
+            <div className="hidden items-center gap-x-8 md:flex">
               {actions.map(({ href, label, appearance, analyticsIntent, className: actionClass }) => (
                 <CTAButton
                   key={`${href}-${label}`}
@@ -166,11 +164,10 @@ export function PortalsHeader({
         <div
           id="portals-mobile-menu"
           aria-hidden={!mobileMenuOpen}
-          className={`fixed inset-x-0 top-0 max-h-svh overflow-y-auto bg-[#010528]/95 px-sms pb-24 backdrop-blur-[24px] transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden ${
-            mobileMenuOpen
-              ? 'pointer-events-auto visible translate-x-0 translate-y-0 opacity-100'
-              : 'pointer-events-none invisible translate-x-8 -translate-y-8 opacity-0'
-          }`}
+          className={`fixed inset-x-0 top-0 max-h-svh overflow-y-auto bg-[#010528]/95 px-sms pb-24 backdrop-blur-[24px] transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden ${mobileMenuOpen
+            ? 'pointer-events-auto visible translate-x-0 translate-y-0 opacity-100'
+            : 'pointer-events-none invisible translate-x-8 -translate-y-8 opacity-0'
+            }`}
         >
           <div className="flex min-h-Header-h items-center">
             <Link
@@ -191,9 +188,8 @@ export function PortalsHeader({
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`py-6 t-h3-sans ${
-                    isActive ? 'text-[var(--interactive-coral-hover)]' : 'text-white'
-                  }`}
+                  className={`py-6 t-h3-sans ${isActive ? 'text-[var(--interactive-coral-hover)]' : 'text-white'
+                    }`}
                 >
                   {item.label}
                 </Link>

@@ -69,7 +69,7 @@ export type JournalTheme = {
 export type CrossAwarenessPlacement = {
   readonly context: string
   readonly label: string
-  readonly message: string
+  readonly message: ReactNode
   readonly ctaLabel: string
   readonly href: string
 }
@@ -84,7 +84,7 @@ export const INTERACTIVE_FORMATS: readonly InteractiveFormat[] = [
     // description:
     //   'Give viewers a direct role in the narrative. Introduce meaningful choices, persistent character state, and shared outcomes across episodic releases.',
     // buyers: 'Animation studios, filmmakers, IP owners, and narrative creators.',
-    // statusLabel: 'Supported pilot template',
+    statusLabel: 'Launch now',
     availability: 'pilot-ready',
     ctaLabel: 'Launch your channel',
     // ctaHref: '/interactive/pilot?format=interactive-stories',
@@ -175,7 +175,7 @@ export const ECOSYSTEM_OFFERINGS: readonly EcosystemOffering[] = [
     ctaLabel: 'Explore Interactive',
     href: '/interactive',
     accent: `
-    overflow-hidden transition-all hover:text-shadow-[0_2px_2px_rgba(0,0,0,1)] border border-[var(--interactive-coral)]/50 hover:border-[var(--interactive-coral)]
+    overflow-hidden transition-all border border-[var(--interactive-coral)]/50 hover:border-[var(--interactive-coral)]
 
     before:content-[''] before:pointer-events-none before:absolute before:inset-0 before:z-[1]
   before:bg-[radial-gradient(circle_at_top_right,var(--interactive-navy-surface),transparent_100%)]
@@ -214,7 +214,7 @@ border-white hover:bg-white/25
     ctaLabel: 'Explore PX',
     href: '/px',
     accent: `
-    bg-[var(--color-px-primary)] text-black!
+    bg-[var(--color-px-primary)] text-black
 `
   },
 ] as const
@@ -439,9 +439,8 @@ export const CROSS_AWARENESS_PLACEMENTS: Record<
   productionPlatform: {
     context: 'Production platform',
     label: 'See what teams are building with portals',
-    message:
-      'Turn campaigns, characters, and worlds into interactive experiences for live audiences.',
-    ctaLabel: 'Explore Portals Interactive',
+    message: <>Turn campaigns, characters, and worlds into <span className="text-[var(--interactive-coral)]">interactive experiences</span> for live audiences.</>,
+    ctaLabel: 'Explore Live Interactive',
     href: '/interactive',
   },
 } as const
@@ -485,17 +484,17 @@ export const HOMEPAGE_CONTENT = {
     headline: "Watch, and participate.",
     description:
       // 'See what happens when a story responds to the people watching it. Try a simulated decision from Bears—an original Portals prototype—to see how audience input shifts the scene.',
-      'Shows and films that interact with audiences in subtle and dramatic ways.',
+      'Audiences interact with shows in subtle and dramatic ways.',
     primaryCta: {
       href: '/interactive/channels/bears',
-      label: 'Watch now',
+      label: "See what's on",
       analyticsIntent: 'bears_showcase',
     },
-    secondaryCta: {
-      href: '/interactive#how-it-works',
-      label: 'See how it works',
-      analyticsIntent: 'interactive_how_it_works',
-    },
+    // secondaryCta: {
+    //   href: '/interactive#how-it-works',
+    //   label: 'How it works',
+    //   analyticsIntent: 'interactive_how_it_works',
+    // },
     // footnote: 'Interactive functionality and live-session availability are identified within each experience.',
   },
   formats: {
@@ -622,7 +621,7 @@ export const INFRASTRUCTURE_LANDING_CONTENT = {
 
 export const INTERACTIVE_LANDING_CONTENT = {
   hero: {
-    headlineSansBefore: 'create entertainment your audience can change.',
+    headlineSansBefore: 'entertainment your audience can change.',
     subheadline:
       <>Deploy stories, shows, and branded experiences into live interactive media. <br className="hidden lg:inline"/>Produce, pilot, and launch audience-driven entertainment on purpose-built interactive platforms. Built for teams scaling the next generation of interactive content.</>,
     primaryCta: {

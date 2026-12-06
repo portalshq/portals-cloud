@@ -900,10 +900,10 @@ function SolutionSection() {
             AI{`\u2011`}native creative teams
           </h2>
           <p className="t-p-lg-sans text-justify max-w-[30em] mx-auto leading-[1.25] text-white">
-            Preserve every asset, its history, and the context that produced it. Extend approved work using identity instead of rebuilding from scratch: reduce rework, eliminate manual context reconstruction, accelerate delivery, and scale output without adding operational debt.
+            Preserve every asset's history and the context that produced it. Extend successful campaigns without sacrificing quality or starting some scratch: solve context issues in your workflows, reduce rework, and scale output without adding additional overhead.
           </p>
           <p className="t-p-lg-sans text-justify max-w-[30em] mx-auto leading-[1.25] text-white">
-            Built for high-volume teams without changing the tools they already use.
+            Built for creative production teams who need to scale without changing their existing tools.
           </p>
           <div className="flex justify-center">
             {/* <CTAButton href={"/ai-production-workflow-risks"}>Explore use cases</CTAButton> */}
@@ -1259,8 +1259,8 @@ export function VCS({
 
       <section className="saga-front-hero relative isolate min-h-screen flex items-center overflow-x-clip" data-header-theme="light" data-slice-type="hero" data-slice-variation="default">
         <div className="pointer-events-none z-[-10]" aria-hidden="true">
-          <img src="/images/vcs/components/creative-production-hero-woman-portrait-4k-alt-2.png" alt=""
-            className="hidden lg:block absolute h-full right-[calc(18%-12rem)] xl:right-[calc(18%-6rem)] top-[50%] scale-[200%] object-cover" />
+          <img src="/images/vcs/components/creative-production-model-relaxed-transparent-4k.png" alt=""
+            className="hidden lg:block absolute h-full left-[calc(18%-12rem)] xl:right-[calc(18%-6rem)] top-[57%] scale-[200%] object-cover" />
         </div>
         {/* <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,8,13,.96)_0%,rgba(3,8,13,.82)_32%,rgba(3,8,13,.22)_68%,rgba(3,8,13,.10)_100%)]" />
           <div className="absolute inset-x-sms bottom-[36svh] hidden items-center gap-12 border-t border-white/50 pt-10 t-m2 text-white md:flex">
@@ -1269,7 +1269,7 @@ export function VCS({
             <span className="ml-auto">REFERENCE → HISTORY → DELIVERY</span>
           </div> */}
         <div className="relative z-10 ui-grid w-full my-auto gap-y-[max(var(--spacing-sgs),12.5svh)] pt-[max(var(--spacing-Header-h))] pb-sms text-white">
-          <div className="col-span-full space-y-30">
+          <div className="col-span-full space-y-30 col-start-[-1]">
             <h1 ref={heroHeadingRef} className="max-w-[12.725em] text-balance t-d2-sans">
               scale{' '}
               <strong className="t-d2-serif">creative media production</strong>{' '}
@@ -1280,20 +1280,20 @@ export function VCS({
               Discover the bottlenecks costing you time, output, and margin in 4 minutes. Receive personalized recommendations.
             </p>
             <div className="saga-hero-assess grid grid-cols-[max-content_max-content] gap-30">
-              <CTAButton href="/use-cases" appearance="plain" analyticsLabel="Explore Use Cases" analyticsIntent="education">
-                Explore use cases
-              </CTAButton>
               <CTAButton
                 href="/assessment"
                 analyticsLabel="Assess Your Workflow"
                 analyticsIntent="assessment"
               >
-                Find my production bottlenecks
+                Audit my workflow
+              </CTAButton>
+              <CTAButton href="/use-cases" appearance="plain" analyticsLabel="Explore Use Cases" analyticsIntent="education">
+                Explore use cases
               </CTAButton>
             </div>
           </div>
         </div>
-        <div className="saga-hero-repository saga-hero-repository--desktop col-span-full grid grid-cols-subgrid">
+        {/* <div className="saga-hero-repository saga-hero-repository--desktop col-span-full grid grid-cols-subgrid">
           <div className="md:col-span-8 md:col-start-5 flex justify-center md:justify-end items-end col-span-full">
             <div className="saga-hero-repository-anchor">
               <div className="saga-hero-repository-copy t-p-sans">
@@ -1305,7 +1305,7 @@ export function VCS({
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
       </section>
 
       <div className="saga-mobile-repository-transition">

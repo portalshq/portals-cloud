@@ -28,7 +28,7 @@ export function MarketingPageShell({
   return (
     <>
       <main className="text-white">
-        <section className="max-w-6xl ui-grid min-h-[67vh] items-center py-80">
+        <section className="max-w-2xl ui-grid min-h-[67vh] items-center py-80">
           <div className="col-span-full ">
             {eyebrow ? <p className="t-p-sans mb-24">{eyebrow}</p> : null}
             <h1 className="t-d1-sans text-balance">{title}</h1>

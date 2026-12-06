@@ -52,9 +52,9 @@ export default async function Page() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <MarketingPageShell
         title="AI Creative Production Blog"
-        lede="Cited references on production memory in creative operations, not hot takes."
-        primaryCta={{ href: '/assessment', label: 'Assess my production workflow' }}
-        secondaryCta={{ href: '/production-memory', label: 'What is production memory' }}
+        lede="Covering production history, AI asset management, versioning, reproducibility, and creative operations."
+        // primaryCta={{ href: '/assessment', label: 'Assess my production workflow' }}
+        secondaryCta={{ href: '/production-memory', label: 'What is production memory?' }}
       >
         <div className="max-w-6xl mx-auto ui-grid py-fluid-[76,106] pt-0 text-white">
           <div className="col-span-full grid gap-[4px]">

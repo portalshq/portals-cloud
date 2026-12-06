@@ -10,6 +10,7 @@ import {
 } from '@/lib/leads/application-auth'
 import {accountPath} from '@/lib/leads/account-paths'
 import {queryString, type BuilderQuery} from '@/lib/builder/spec'
+import styles from '@/components/account/AccountSidebar.module.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata = {robots: {index: false, follow: false}}
@@ -37,7 +38,7 @@ export default async function AccountPage({searchParams}: {searchParams: Promise
   // through sign-in, which returns to /account once authenticated.
   return (
     <div className="min-h-full lg:min-h-[100dvh]">
-      <div className="min-h-full lg:min-h-[100dvh] lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className={styles.sidebarContainer}>
         <AccountSidebar
           accountName={user?.displayName || 'Portals'}
           accountHref="/account"
@@ -47,7 +48,6 @@ export default async function AccountPage({searchParams}: {searchParams: Promise
           }))}
           pilots={[]}
         />
-        <div className="min-w-0 lg:col-start-2">
           <ChannelStudio query={query} />
           {/* <h1 className="mt-8 t-h3-sans">
             {user ? <>You’re signed in <span className="t-p-sm-sans">{user.displayName}</span></> : 'Your account'}
@@ -79,7 +79,6 @@ export default async function AccountPage({searchParams}: {searchParams: Promise
               <MagicLinkForm next="/account" heading="sign in to portals" />
             </div>
           ) : null} */}
-        </div>
       </div>
     </div>
   )

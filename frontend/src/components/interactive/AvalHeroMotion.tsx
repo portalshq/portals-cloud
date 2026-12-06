@@ -18,7 +18,9 @@ import styles from './InteractiveHero.module.css'
 export function AvalHeroMotion({
   sources,
   phase,
+  path,
   onVisualStateChange,
+  onReady,
   onFatalError,
 }: {
   readonly sources: AvalRuntimeSources
@@ -27,10 +29,18 @@ export function AvalHeroMotion({
   readonly onVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
   ) => void
+  readonly onReady?: () => void
   readonly onFatalError?: () => void
 }) {
   const [fatalFailureCode, setFatalFailureCode] = useState<string | null>(null)
   const avalState = heroPhaseToAvalState(phase, path)
+  const handleVisualStateChange = useCallback(
+    (detail: Readonly<AvalVisualStateChangeDetail>) => {
+      onVisualStateChange?.(detail)
+    },
+    [onVisualStateChange],
+  )
+  const handleReady = useCallback(() => onReady?.(), [onReady])
   const handleError = useCallback(
     (detail: Readonly<AvalErrorDetail>) => {
       if (!detail.fatal) {
@@ -54,7 +64,8 @@ export function AvalHeroMotion({
     autoBind: false,
     motion: 'auto',
     fit: 'contain',
-    onVisualStateChange,
+    onReady: handleReady,
+    onVisualStateChange: handleVisualStateChange,
     onError: handleError,
   })
 

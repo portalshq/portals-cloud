@@ -39,14 +39,6 @@ export function MarketingFooter() {
       <div className="col-span-full relative z-10 flex flex-col gap-y-fluid-[32,40]">
         <div className="col-span-full m-0 p-0 h-full gap-y-32 lg:gap-y-10 ui-grid grid-rows-[auto_1fr] grid-cols-1 lg:grid-cols-5">
           <div className="col-span-full row-span-1 lg:col-span-2 lg:max-h-[var(--tw-fluid-clamp-min_43_8-clamp-max_114_12)] m-0">
-
-            {/* <div className="col-span-full mb-24 lg:col-span-2 lg:mb-0">
--            <Link href="/" className="t-d1-sans !font-medium interactive-focus">
--              portals
--            </Link>
--            <p className="mt-24 t-p-sm-sans text-white">
--              Entertainment that audiences can change.
--            </p> */}
             <Link href="/" className="t-d1-sans interactive-focus">
               portals
             </Link>

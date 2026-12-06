@@ -1,5 +1,5 @@
 import {notFound} from 'next/navigation'
-import {ProgramStage} from '@/components/builder/ProgramStage'
+import {ProgramStage} from '@/components/builder/programs/ProgramStage'
 import {idSchema} from '@/lib/builder/spec'
 import {publicProgram} from '@/lib/builder/store'
 import '@/components/builder/builder-studio.css'

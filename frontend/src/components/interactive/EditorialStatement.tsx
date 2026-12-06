@@ -26,7 +26,7 @@ export function EditorialStatement({
   return (
     <section
       data-header-theme="light"
-      className="relative z-10 h-[72vh] w-full flex items-center text-white"
+      className="relative z-10 h-[77vh] lg:h-[72vh] w-full flex items-center text-white"
     >
       <div className="ui-grid w-full gap-y-fluid-[36,52]">
         <div className="col-span-full w-fit mx-auto space-y-24">

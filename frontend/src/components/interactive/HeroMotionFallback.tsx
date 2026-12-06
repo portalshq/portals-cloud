@@ -3,9 +3,27 @@
 import { HERO_IDLE_VIDEO_SOURCES } from './heroMediaConfig'
 import styles from './InteractiveHero.module.css'
 
-export function HeroMotionLoading() {
+export function HeroMotionLoading({
+  exiting = false,
+  onExitComplete,
+}: {
+  readonly exiting?: boolean
+  readonly onExitComplete?: () => void
+} = {}) {
   return (
-    <div className={styles.motionLoading} aria-hidden="true">
+    <div
+      className={`${styles.motionLoading} ${exiting ? styles.motionLoadingHidden : ''}`}
+      onAnimationEnd={
+        exiting
+          ? (event) => {
+              if (event.target === event.currentTarget) {
+                onExitComplete?.()
+              }
+            }
+          : undefined
+      }
+      aria-hidden="true"
+    >
       <svg className={styles.motionSparkle} viewBox="0 0 24 24" role="presentation">
         <defs>
           <radialGradient id="hero-motion-sparkle" cx="50%" cy="50%" r="50%">
