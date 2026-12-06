@@ -29,6 +29,8 @@
 //   data-webgl-position="0.0" on scrollFrom/scrollTo markers to set animation position
 // =============================================================================
 
+import { getDarkVoidBoundaryCrossings } from "./saga-webgl-scroll.js";
+
 
 // =============================================================================
 // SECTION 1: DYNAMIC IMPORT MAP INJECTION
@@ -1708,6 +1710,10 @@ class ReactOwnedScrollSystem {
     this.rafId = 0;
     this.darkVoidStartMarker = null;
     this.darkVoidEndMarker = null;
+    this.lastObservedScrollY = window.scrollY;
+    this.desiredDarkVoidActive = null;
+    this.darkVoidTransitionStartedAt = 0;
+    this.darkVoidExitTimer = 0;
 
     this._parseMarkers();
     this._bind();
@@ -1742,10 +1748,18 @@ class ReactOwnedScrollSystem {
         this._update();
       });
     };
-    window.addEventListener("scroll", schedule, { passive: true });
+    const handleScroll = () => {
+      if (this.currentPath !== window.location.pathname) return;
+      const previousScrollY = this.lastObservedScrollY;
+      this.lastObservedScrollY = window.scrollY;
+      this._handleDarkVoidScroll(previousScrollY, this.lastObservedScrollY);
+      schedule();
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
     window.addEventListener("saga-webgl-route-change", () => {
       this.currentPath = window.location.pathname;
+      this.lastObservedScrollY = window.scrollY;
       this._parseMarkers();
       this._updateDarkVoidTheme();
       if (isPostOverviewFlowRoute(this.currentPath)) {
@@ -1787,9 +1801,70 @@ class ReactOwnedScrollSystem {
       && this.darkVoidEndMarker !== null
       && window.scrollY >= this._scrollTop(this.darkVoidStartMarker) - transitionThreshold
       && window.scrollY < this._scrollTop(this.darkVoidEndMarker) - transitionThreshold;
-    if (darkVoidActive === this.engine.darkVoidActive) return;
+    this._setDarkVoidThemeDesired(darkVoidActive);
+  }
+
+  _handleDarkVoidScroll(previousScrollY, currentScrollY) {
+    if (
+      previousScrollY === currentScrollY
+      || this.darkVoidStartMarker === null
+      || this.darkVoidEndMarker === null
+    ) return;
+
+    const transitionThreshold = window.innerHeight / 2;
+    const start = this._scrollTop(this.darkVoidStartMarker) - transitionThreshold;
+    const end = this._scrollTop(this.darkVoidEndMarker) - transitionThreshold;
+    // Process crossings before RAF coalescing so a fast scroll cannot skip the entire interval.
+    for (const boundary of getDarkVoidBoundaryCrossings(
+      previousScrollY,
+      currentScrollY,
+      start,
+      end,
+    )) {
+      this._setDarkVoidThemeDesired(boundary.active);
+    }
+  }
+
+  _setDarkVoidThemeDesired(darkVoidActive) {
+    if (darkVoidActive === this.desiredDarkVoidActive) return;
+    this.desiredDarkVoidActive = darkVoidActive;
+
+    if (this.darkVoidExitTimer) {
+      window.clearTimeout(this.darkVoidExitTimer);
+      this.darkVoidExitTimer = 0;
+    }
+
+    if (darkVoidActive) {
+      if (!this.engine.darkVoidActive) {
+        this.engine.setDarkVoidThemeActive(true, DARK_VOID_TRANSITION_DURATION);
+        this.darkVoidTransitionStartedAt = performance.now();
+        this.lastColorRampIdx = -2;
+      }
+      return;
+    }
+
+    if (!this.engine.darkVoidActive) return;
+
+    const elapsed = performance.now() - this.darkVoidTransitionStartedAt;
+    const transitionDurationMs =
+      DARK_VOID_TRANSITION_DURATION * 1000 / (BASE_TIMESCALE * SPEED_FACTOR);
+    const remaining = transitionDurationMs - elapsed;
+    if (remaining > 0) {
+      this.darkVoidExitTimer = window.setTimeout(() => {
+        this.darkVoidExitTimer = 0;
+        if (this.desiredDarkVoidActive || !this.engine.darkVoidActive) return;
+        this._applyDarkVoidTheme(false);
+      }, remaining);
+      return;
+    }
+
+    this._applyDarkVoidTheme(false);
+  }
+
+  _applyDarkVoidTheme(darkVoidActive) {
     this.engine.setDarkVoidThemeActive(darkVoidActive, DARK_VOID_TRANSITION_DURATION);
     this.lastColorRampIdx = -2;
+    this.darkVoidTransitionStartedAt = darkVoidActive ? performance.now() : 0;
   }
 
   _updateFlowMix() {
