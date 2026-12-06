@@ -4,6 +4,10 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeroPathRoot } from '@/components/interactive/HeroPathState'
 import { InteractiveHero } from '@/components/interactive/CinematicHero'
+import {
+  heroPhaseToAvalState,
+  type HeroPhase,
+} from './hero-state'
 
 vi.mock('@/components/CTAButton', () => ({
   CTAButton: ({ children }: { children: React.ReactNode }) => createElement('span', null, children),
@@ -13,11 +17,11 @@ vi.mock('@/components/interactive/HeroMotion', () => ({
     phase,
     onVisualStateChange,
   }: {
-    phase: string
+    phase: HeroPhase
     onVisualStateChange?: (detail: { readonly to: string }) => void
   }) => {
     useEffect(() => {
-      onVisualStateChange?.({ to: phase })
+      onVisualStateChange?.({ to: heroPhaseToAvalState(phase) })
     }, [onVisualStateChange, phase])
 
     return createElement('div', { 'data-player-phase': phase })

@@ -469,7 +469,7 @@ function HeroChoice({
 }) {
   if (
     state.phase !== 'choice' ||
-    (!state.reducedMotion && state.visualState !== 'choice')
+    state.visualState !== 'world'
   ) {
     return null
   }

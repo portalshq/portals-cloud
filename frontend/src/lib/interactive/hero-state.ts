@@ -11,7 +11,7 @@ export type AvalHeroState =
   | 'sword.end'
   | 'shield.end'
 
-/** Controller phases track every authored Aval body that the visitor can see. */
+/** Controller phases track the story's authored progression. */
 export type HeroPhase =
   | 'boot'
   | 'idle'
@@ -125,15 +125,16 @@ function endPhase(path: HeroPath): HeroEndPhase {
   return path === 'sword' ? 'sword.end' : 'shield.end'
 }
 
+function isPhasePresented(state: HeroControllerState): boolean {
+  return state.visualState === heroPhaseToAvalState(state.phase)
+}
+
 function resolvePath(
   state: HeroControllerState,
   path: HeroPath,
   resolution: Exclude<HeroResolution, null>,
 ): HeroControllerState {
-  if (
-    state.phase !== 'choice' ||
-    (!state.reducedMotion && state.visualState !== 'choice')
-  ) {
+  if (state.phase !== 'choice' || !isPhasePresented(state)) {
     return state
   }
 
@@ -148,10 +149,7 @@ function resolvePath(
 function advanceWorldAtCompletion(
   state: HeroControllerState,
 ): HeroControllerState {
-  if (
-    state.phase !== 'world' ||
-    (!state.reducedMotion && state.visualState !== 'world')
-  ) {
+  if (state.phase !== 'world' || !isPhasePresented(state)) {
     return state
   }
 
@@ -161,10 +159,7 @@ function advanceWorldAtCompletion(
 function resolveChoiceAtCompletion(
   state: HeroControllerState,
 ): HeroControllerState {
-  if (
-    state.phase !== 'choice' ||
-    (!state.reducedMotion && state.visualState !== 'choice')
-  ) {
+  if (state.phase !== 'choice' || !isPhasePresented(state)) {
     return state
   }
 
@@ -197,7 +192,7 @@ export function heroControllerReducer(
             phase: endPhase(state.path),
             visualState: endPhase(state.path),
           }
-        : { ...state, phase: 'choice', visualState: 'choice' }
+        : { ...state, phase: 'choice', visualState: 'world' }
     case 'automatic-resolution':
       return resolveChoiceAtCompletion(state)
     case 'motion-preference-changed': {
@@ -248,7 +243,7 @@ export function getScheduledHeroTransition(
   if (
     state.phase === 'boot' ||
     state.reducedMotion ||
-    state.visualState !== state.phase
+    !isPhasePresented(state)
   ) {
     return null
   }
@@ -268,7 +263,11 @@ export function getScheduledHeroTransition(
 }
 
 export function heroPhaseToAvalState(phase: HeroPhase): AvalHeroState {
-  return phase === 'boot' ? 'idle' : phase
+  if (phase === 'boot') {
+    return 'idle'
+  }
+  // Keep the completed world frame on screen while the audience selects a path.
+  return phase === 'choice' ? 'world' : phase
 }
 
 const AVAL_HERO_STATES: ReadonlySet<string> = new Set([
