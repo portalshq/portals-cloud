@@ -13,7 +13,8 @@ import {
   getScheduledHeroTransition,
   isAvalHeroState,
   heroControllerReducer,
-  heroPhaseToAvalState,
+  heroControllerToAvalState,
+  shouldDeferDebugStart,
   type AvalHeroState,
   type HeroControllerState,
   type HeroPath,
@@ -324,7 +325,9 @@ function useHeroController(
       console.debug('[homepage-hero] Scheduling story transition.', {
         delayMs: transition.delayMs,
         event: transition.event.type,
+        pendingDebugState: state.pendingDebugState,
         phase: state.phase,
+        requestedState: heroControllerToAvalState(state),
       })
     }
 
@@ -333,6 +336,7 @@ function useHeroController(
         console.debug('[homepage-hero] Advancing story transition.', {
           event: transition.event.type,
           phase: state.phase,
+          pendingDebugState: state.pendingDebugState,
         })
       }
       dispatch(transition.event)
@@ -342,20 +346,37 @@ function useHeroController(
 
   const selectPath = useCallback(
     (path: HeroPath) => {
+      if (state.pendingDebugState) {
+        console.debug(
+          '[homepage-hero:aval-debug] Canceling the queued debug state after an audience selection.',
+          {
+            pendingDebugState: state.pendingDebugState,
+            selectedPath: path,
+          },
+        )
+      }
       isDebugPlaybackActive.current = false
       dispatch({ type: 'select', path })
     },
-    [],
+    [state.pendingDebugState],
   )
   const startHeroPlaybackAtAvalState = useCallback(
     (debugState: AvalHeroState) => {
       if (state.phase === 'boot') {
         return
       }
+      const willQueueUntilBodyCompletes = shouldDeferDebugStart(state)
+      console.trace('[homepage-hero:aval-debug] Authored state selected.', {
+        currentPhase: state.phase,
+        currentVisualState: state.visualState,
+        debugState,
+        requestedState: heroControllerToAvalState(state),
+        willQueueUntilBodyCompletes,
+      })
       isDebugPlaybackActive.current = true
       dispatch({ type: 'debug-start', state: debugState })
     },
-    [state.phase],
+    [state],
   )
   const notifyVisualStateChange = useCallback(
     (detail: Readonly<AvalVisualStateChangeDetail>) => {
@@ -598,6 +619,7 @@ function HeroExperience({
   idleOnly = false,
   visible,
   onAvalVisualStateChange,
+  onDebugAvalStateSelect,
   onAvalFatalError,
 }: {
   readonly state: HeroControllerState
@@ -607,9 +629,10 @@ function HeroExperience({
   readonly onAvalVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
   ) => void
+  readonly onDebugAvalStateSelect?: (state: AvalHeroState) => void
   readonly onAvalFatalError?: () => void
 }) {
-  const visualPhase = heroPhaseToAvalState(state.phase)
+  const visualPhase = heroControllerToAvalState(state)
 
   return (
     <div className={styles.experience}>
@@ -626,6 +649,8 @@ function HeroExperience({
             <HeroMotionSlot
               phase={state.phase}
               path={state.path}
+              avalState={visualPhase}
+              pendingDebugState={state.pendingDebugState}
               scene={idleOnly ? 'idle' : 'story'}
               onVisualStateChange={onAvalVisualStateChange}
               onDebugStateSelect={onDebugAvalStateSelect}

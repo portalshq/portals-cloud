@@ -8,7 +8,6 @@ import {
   type AvalVisualStateChangeDetail,
 } from '@pixel-point/aval-react'
 import {
-  heroPhaseToAvalState,
   type AvalHeroState,
   type HeroPath,
   type HeroPhase,
@@ -20,16 +19,20 @@ import styles from './InteractiveHero.module.css'
 
 export function AvalHeroMotion({
   sources,
+  avalState,
   phase,
   path,
+  pendingDebugState,
   onVisualStateChange,
   onDebugStateSelect,
   onReady,
   onFatalError,
 }: {
   readonly sources: AvalRuntimeSources
+  readonly avalState: AvalHeroState
   readonly phase: HeroPhase
   readonly path: HeroPath | null
+  readonly pendingDebugState: AvalHeroState | null
   readonly onVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
   ) => void
@@ -38,7 +41,6 @@ export function AvalHeroMotion({
   readonly onFatalError?: () => void
 }) {
   const [fatalFailureCode, setFatalFailureCode] = useState<string | null>(null)
-  const avalState = heroPhaseToAvalState(phase, path)
   const showDebugPanel =
     isAvalPlaybackDebugEnabled() && onDebugStateSelect !== undefined
   const handleVisualStateChange = useCallback(
@@ -110,6 +112,7 @@ export function AvalHeroMotion({
           controllerReady={phase !== 'boot'}
           phase={phase}
           path={path}
+          queuedDebugState={pendingDebugState}
           onStartAtState={onDebugStateSelect}
         />
       ) : null}

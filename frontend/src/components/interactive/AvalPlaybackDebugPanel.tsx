@@ -27,6 +27,7 @@ type AvalPlaybackDebugPanelProps = {
   readonly controllerReady: boolean
   readonly phase: HeroPhase
   readonly path: HeroPath | null
+  readonly queuedDebugState: AvalHeroState | null
   readonly onStartAtState: (state: AvalHeroState) => void
 }
 
@@ -35,6 +36,7 @@ export function AvalPlaybackDebugPanel({
   controllerReady,
   phase,
   path,
+  queuedDebugState,
   onStartAtState,
 }: AvalPlaybackDebugPanelProps) {
   const stateSelectId = useId()
@@ -76,7 +78,7 @@ export function AvalPlaybackDebugPanel({
     }
 
     setSelectionError(null)
-    console.trace('[homepage-hero:aval-debug] Starting at authored state.', {
+    console.trace('[homepage-hero:aval-debug] Requested authored state.', {
       selectedState,
       requestedState: aval.requestedState,
       visualState: aval.visualState,
@@ -118,6 +120,10 @@ export function AvalPlaybackDebugPanel({
           <div>
             <dt>Readiness</dt>
             <dd>{aval.readiness}</dd>
+          </div>
+          <div>
+            <dt>Queued</dt>
+            <dd>{queuedDebugState ?? 'none'}</dd>
           </div>
         </dl>
 

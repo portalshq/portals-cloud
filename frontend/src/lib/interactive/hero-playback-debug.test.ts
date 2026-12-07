@@ -39,12 +39,14 @@ function renderDebugPanel({
   controllerReady = true,
   phase = 'world',
   path = null,
+  queuedDebugState = null,
   onStartAtState = vi.fn(),
 }: {
   readonly aval?: ReturnType<typeof createAvalStatus>
   readonly controllerReady?: boolean
   readonly phase?: 'boot' | AvalHeroState
   readonly path?: 'sword' | 'shield' | null
+  readonly queuedDebugState?: AvalHeroState | null
   readonly onStartAtState?: (state: AvalHeroState) => void
 } = {}) {
   act(() => {
@@ -54,6 +56,7 @@ function renderDebugPanel({
         controllerReady,
         phase,
         path,
+        queuedDebugState,
         onStartAtState,
       }),
     )
@@ -138,6 +141,13 @@ describe('Aval playback debug panel', () => {
     expect(container.querySelector('option[value="shield"]')?.disabled).toBe(
       true,
     )
+  })
+
+  it('shows the debug state queued behind the current body', () => {
+    renderDebugPanel({ queuedDebugState: 'sword' })
+
+    expect(container.textContent).toContain('Queued')
+    expect(container.textContent).toContain('sword')
   })
 
   it('starts a supported, reachable state through the supplied controller callback', () => {

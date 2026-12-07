@@ -26,6 +26,10 @@ export type HeroControllerState = {
   readonly reducedMotion: boolean
   /** Aval state whose body clip is currently presented, not merely requested. */
   readonly visualState: AvalHeroState | null
+  /** Keeps a selected path on the current world loop until its cycle boundary. */
+  readonly holdWorldUntilCycleCompletes: boolean
+  /** Debug requests wait for the current controller body to finish. */
+  readonly pendingDebugState: AvalHeroState | null
 }
 
 export type HeroControllerEvent =
@@ -59,6 +63,8 @@ export const INITIAL_HERO_CONTROLLER_STATE: HeroControllerState = {
   resolution: null,
   reducedMotion: false,
   visualState: null,
+  holdWorldUntilCycleCompletes: false,
+  pendingDebugState: null,
 }
 
 const HERO_FRAME_RATE = 24
@@ -67,17 +73,43 @@ function bodyDurationMs(frameCount: number): number {
   return Math.ceil((frameCount * 1_000) / HERO_FRAME_RATE)
 }
 
+// Body ranges in interactive-runtime-hero/aval.json at 24 fps.
+const AUTHORED_BODY_FRAME_COUNTS = {
+  idle: 191,
+  world: 192,
+  choice: 185,
+  sword: 91,
+  shield: 91,
+  'sword.aftermath': 144,
+  'shield.aftermath': 144,
+  'sword.end': 96,
+  'shield.end': 135,
+} as const
+
+const HERO_PHASE_FRAME_COUNTS = {
+  idle: AUTHORED_BODY_FRAME_COUNTS.idle,
+  world: AUTHORED_BODY_FRAME_COUNTS.world,
+  // The vote window continues showing the looping world body.
+  choice: AUTHORED_BODY_FRAME_COUNTS.world,
+  sword: AUTHORED_BODY_FRAME_COUNTS.sword,
+  shield: AUTHORED_BODY_FRAME_COUNTS.shield,
+  // Queue the authored finish route six frames before the finite body ends.
+  'sword.aftermath': AUTHORED_BODY_FRAME_COUNTS['sword.aftermath'] - 6,
+  'shield.aftermath': AUTHORED_BODY_FRAME_COUNTS['shield.aftermath'],
+} as const
+
 export const HERO_PHASE_DURATIONS_MS: Readonly<
   Partial<Record<HeroPhase, number>>
 > = {
-  // These frame counts match the authored body ranges in interactive-runtime-hero/aval.json.
-  idle: bodyDurationMs(191),
-  world: bodyDurationMs(192),
-  choice: bodyDurationMs(185),
-  sword: bodyDurationMs(91),
-  shield: bodyDurationMs(91),
-  'sword.aftermath': bodyDurationMs(144),
-  'shield.aftermath': bodyDurationMs(144),
+  idle: bodyDurationMs(HERO_PHASE_FRAME_COUNTS.idle),
+  world: bodyDurationMs(HERO_PHASE_FRAME_COUNTS.world),
+  choice: bodyDurationMs(HERO_PHASE_FRAME_COUNTS.choice),
+  sword: bodyDurationMs(HERO_PHASE_FRAME_COUNTS.sword),
+  shield: bodyDurationMs(HERO_PHASE_FRAME_COUNTS.shield),
+  'sword.aftermath': bodyDurationMs(HERO_PHASE_FRAME_COUNTS['sword.aftermath']),
+  'shield.aftermath': bodyDurationMs(
+    HERO_PHASE_FRAME_COUNTS['shield.aftermath'],
+  ),
 }
 
 export function parseHeroPath(value: unknown): HeroPath | null {
@@ -102,6 +134,8 @@ export function createHydratedHeroState(
       resolution: null,
       reducedMotion,
       visualState: 'idle',
+      holdWorldUntilCycleCompletes: false,
+      pendingDebugState: null,
     }
   }
 
@@ -113,6 +147,8 @@ export function createHydratedHeroState(
     reducedMotion,
     // Reduced motion skips the opening clip and exposes the choice immediately.
     visualState: reducedMotion ? 'world' : null,
+    holdWorldUntilCycleCompletes: false,
+    pendingDebugState: null,
   }
 }
 
@@ -172,7 +208,7 @@ function phaseAfterAvalStateChange(
 }
 
 function isPhasePresented(state: HeroControllerState): boolean {
-  return state.visualState === heroPhaseToAvalState(state.phase, state.path)
+  return state.visualState === heroControllerToAvalState(state)
 }
 
 function resolvePath(
@@ -180,17 +216,20 @@ function resolvePath(
   path: HeroPath,
   resolution: Exclude<HeroResolution, null>,
 ): HeroControllerState {
-  if (state.phase !== 'choice' || !isPhasePresented(state)) {
+  if (
+    state.phase !== 'choice' ||
+    state.path !== null ||
+    !isPhasePresented(state)
+  ) {
     return state
   }
 
   return {
     ...state,
-    // Aval only authors result transitions from choice, so enter that bridge
-    // after the audience selects without presenting the choice body beforehand.
-    phase: 'choice',
     path,
     resolution,
+    holdWorldUntilCycleCompletes: !state.reducedMotion,
+    pendingDebugState: null,
   }
 }
 
@@ -214,10 +253,40 @@ function resolveChoiceAtCompletion(
   const path = state.path ?? DEFAULT_HERO_PATH
   return {
     ...state,
-    phase: 'choice',
     path,
     resolution: state.resolution ?? 'automatic',
+    holdWorldUntilCycleCompletes: false,
   }
+}
+
+function startDebugPlaybackAtState(
+  state: HeroControllerState,
+  debugState: AvalHeroState,
+): HeroControllerState {
+  const path = pathForAvalHeroState(debugState)
+  const visualState = state.visualState === debugState ? debugState : null
+  const nextState: HeroControllerState = {
+    ...state,
+    phase: debugState,
+    path,
+    resolution: path ? 'automatic' : null,
+    visualState,
+    holdWorldUntilCycleCompletes: false,
+    pendingDebugState: null,
+  }
+  const phase = visualState
+    ? phaseAfterAvalStateChange(nextState, visualState)
+    : null
+
+  return phase ? { ...nextState, phase } : nextState
+}
+
+export function shouldDeferDebugStart(state: HeroControllerState): boolean {
+  return (
+    state.phase !== 'boot' &&
+    !state.reducedMotion &&
+    (!isPhasePresented(state) || getScheduledHeroTransition(state) !== null)
+  )
 }
 
 export function heroControllerReducer(
@@ -229,17 +298,10 @@ export function heroControllerReducer(
       return createHydratedHeroState(event.path, event.reducedMotion)
     case 'select':
       return resolvePath(state, event.path, 'audience')
-    case 'debug-start': {
-      const path = pathForAvalHeroState(event.state)
-      return {
-        ...state,
-        phase: event.state,
-        path,
-        resolution: path ? 'automatic' : null,
-        // Wait for Aval to confirm the new state's pixels before scheduling its body.
-        visualState: null,
-      }
-    }
+    case 'debug-start':
+      return shouldDeferDebugStart(state)
+        ? { ...state, pendingDebugState: event.state }
+        : startDebugPlaybackAtState(state, event.state)
     case 'visual-state-changed': {
       if (state.visualState === event.state) {
         return state
@@ -257,19 +319,38 @@ export function heroControllerReducer(
             ...state,
             phase: endPhase(state.path),
             visualState: endPhase(state.path),
+            holdWorldUntilCycleCompletes: false,
+            pendingDebugState: null,
           }
-        : { ...state, phase: 'choice', visualState: 'world' }
+        : {
+            ...state,
+            phase: 'choice',
+            visualState: 'world',
+            holdWorldUntilCycleCompletes: false,
+            pendingDebugState: null,
+          }
     case 'automatic-resolution':
-      return resolveChoiceAtCompletion(state)
+      return state.pendingDebugState
+        ? startDebugPlaybackAtState(state, state.pendingDebugState)
+        : resolveChoiceAtCompletion(state)
     case 'motion-preference-changed': {
       if (event.reducedMotion === state.reducedMotion) {
         return state
       }
+      const stateWithMotionPreference = {
+        ...state,
+        reducedMotion: event.reducedMotion,
+        holdWorldUntilCycleCompletes: event.reducedMotion
+          ? false
+          : state.holdWorldUntilCycleCompletes,
+      }
+      if (event.reducedMotion && state.pendingDebugState) {
+        return startDebugPlaybackAtState(
+          stateWithMotionPreference,
+          state.pendingDebugState,
+        )
+      }
       if (state.path) {
-        const stateWithMotionPreference = {
-          ...state,
-          reducedMotion: event.reducedMotion,
-        }
         const phase = event.reducedMotion
           ? phaseAfterAvalStateChange(
               stateWithMotionPreference,
@@ -281,13 +362,15 @@ export function heroControllerReducer(
           : stateWithMotionPreference
       }
       return {
-        ...state,
+        ...stateWithMotionPreference,
         phase: event.reducedMotion ? 'choice' : state.phase,
         visualState: event.reducedMotion ? 'world' : state.visualState,
-        reducedMotion: event.reducedMotion,
       }
     }
     case 'advance':
+      if (state.pendingDebugState) {
+        return startDebugPlaybackAtState(state, state.pendingDebugState)
+      }
       switch (state.phase) {
         case 'idle':
           return { ...state, phase: 'world' }
@@ -344,6 +427,14 @@ export function heroPhaseToAvalState(
   // Aval requires its authored choice bridge before it can reach either result.
   // Until a path is selected, keep the completed world body visible instead.
   return phase === 'choice' ? (selectedPath ? 'choice' : 'world') : phase
+}
+
+export function heroControllerToAvalState(
+  state: HeroControllerState,
+): AvalHeroState {
+  return state.holdWorldUntilCycleCompletes
+    ? 'world'
+    : heroPhaseToAvalState(state.phase, state.path)
 }
 
 const AVAL_HERO_STATES: ReadonlySet<string> = new Set(AVAL_HERO_STATE_NAMES)

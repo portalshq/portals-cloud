@@ -8,6 +8,7 @@ import {
   INITIAL_HERO_CONTROLLER_STATE,
   createHydratedHeroState,
   getScheduledHeroTransition,
+  heroControllerToAvalState,
   heroControllerReducer,
   heroPhaseToAvalState,
   isAvalHeroState,
@@ -53,7 +54,7 @@ describe('homepage hero state controller', () => {
         path,
         resolution,
         reducedMotion: true,
-        visualState: null,
+        visualState: avalState === 'world' ? 'world' : null,
       })
       expect(getScheduledHeroTransition(debugState)).toBeNull()
     },
@@ -77,6 +78,70 @@ describe('homepage hero state controller', () => {
       heroControllerReducer(visibleShield, { type: 'advance' }).phase,
     ).toBe('shield.aftermath')
     expect(AVAL_HERO_STATE_NAMES).toHaveLength(9)
+  })
+
+  it('queues debug state changes until the current loop reaches its phase boundary', () => {
+    const choicePhase = heroControllerReducer(enteredWorldState(), {
+      type: 'advance',
+    })
+    const queuedDebug = heroControllerReducer(choicePhase, {
+      type: 'debug-start',
+      state: 'shield',
+    })
+
+    expect(queuedDebug).toMatchObject({
+      phase: 'choice',
+      path: null,
+      visualState: 'world',
+      pendingDebugState: 'shield',
+    })
+    expect(heroControllerToAvalState(queuedDebug)).toBe('world')
+    expect(getScheduledHeroTransition(queuedDebug)).toEqual({
+      delayMs: HERO_PHASE_DURATIONS_MS.choice,
+      event: { type: 'automatic-resolution' },
+    })
+
+    const startedDebug = heroControllerReducer(queuedDebug, {
+      type: 'automatic-resolution',
+    })
+    expect(startedDebug).toMatchObject({
+      phase: 'shield',
+      path: 'shield',
+      visualState: null,
+      pendingDebugState: null,
+    })
+    expect(heroControllerToAvalState(startedDebug)).toBe('shield')
+  })
+
+  it('applies queued debug state at the body timer and immediately when motion is reduced', () => {
+    const activeSword = {
+      ...createHydratedHeroState('sword', false),
+      phase: 'sword' as const,
+      visualState: 'sword' as const,
+    }
+    const queuedDebug = heroControllerReducer(activeSword, {
+      type: 'debug-start',
+      state: 'shield',
+    })
+    expect(queuedDebug.pendingDebugState).toBe('shield')
+    expect(
+      heroControllerReducer(queuedDebug, { type: 'advance' }),
+    ).toMatchObject({ phase: 'shield', pendingDebugState: null })
+
+    const queuedChoice = heroControllerReducer(
+      heroControllerReducer(enteredWorldState(), { type: 'advance' }),
+      { type: 'debug-start', state: 'shield' },
+    )
+    expect(
+      heroControllerReducer(queuedChoice, {
+        type: 'motion-preference-changed',
+        reducedMotion: true,
+      }),
+    ).toMatchObject({
+      phase: 'shield',
+      reducedMotion: true,
+      pendingDebugState: null,
+    })
   })
 
   it('validates persisted paths and Aval visual states at their boundaries', () => {
@@ -182,12 +247,12 @@ describe('homepage hero state controller', () => {
     expect(choicePhase.phase).toBe('choice')
     expect(choicePhase.visualState).toBe('world')
     expect(getScheduledHeroTransition(choicePhase)).toEqual({
-      delayMs: HERO_PHASE_DURATIONS_MS.choice,
+      delayMs: HERO_PHASE_DURATIONS_MS.world,
       event: { type: 'automatic-resolution' },
     })
   })
 
-  it('holds the completed world body, then completes the selected sword path', () => {
+  it('keeps a selected path on the current world cycle before entering its bridge', () => {
     const visibleWorld = enteredWorldState()
     const choicePhase = heroControllerReducer(visibleWorld, {
       type: 'advance',
@@ -202,9 +267,27 @@ describe('homepage hero state controller', () => {
       path: 'sword',
       resolution: 'audience',
       visualState: 'world',
+      holdWorldUntilCycleCompletes: true,
     })
-    expect(getScheduledHeroTransition(branchTarget)).toBeNull()
-    const selectedChoiceBridge = heroControllerReducer(branchTarget, {
+    expect(heroControllerToAvalState(branchTarget)).toBe('world')
+    expect(getScheduledHeroTransition(branchTarget)).toEqual({
+      delayMs: HERO_PHASE_DURATIONS_MS.world,
+      event: { type: 'automatic-resolution' },
+    })
+
+    const readyChoiceBridge = heroControllerReducer(branchTarget, {
+      type: 'automatic-resolution',
+    })
+    expect(readyChoiceBridge).toMatchObject({
+      phase: 'choice',
+      path: 'sword',
+      visualState: 'world',
+      holdWorldUntilCycleCompletes: false,
+    })
+    expect(heroControllerToAvalState(readyChoiceBridge)).toBe('choice')
+    expect(getScheduledHeroTransition(readyChoiceBridge)).toBeNull()
+
+    const selectedChoiceBridge = heroControllerReducer(readyChoiceBridge, {
       type: 'visual-state-changed',
       state: 'choice',
     })
@@ -300,10 +383,10 @@ describe('homepage hero state controller', () => {
     expect(HERO_PHASE_DURATIONS_MS).toEqual({
       idle: 7_959,
       world: 8_000,
-      choice: 7_709,
+      choice: 8_000,
       sword: 3_792,
       shield: 3_792,
-      'sword.aftermath': 6_000,
+      'sword.aftermath': 5_750,
       'shield.aftermath': 6_000,
     })
 

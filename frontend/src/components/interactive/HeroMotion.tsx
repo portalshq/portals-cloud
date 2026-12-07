@@ -10,10 +10,11 @@ import {
   type ReactNode,
 } from 'react'
 import type { AvalVisualStateChangeDetail } from '@pixel-point/aval-react'
-import type {
-  AvalHeroState,
-  HeroPath,
-  HeroPhase,
+import {
+  heroPhaseToAvalState,
+  type AvalHeroState,
+  type HeroPath,
+  type HeroPhase,
 } from '@/lib/interactive/hero-state'
 import {
   HERO_AVAL_SOURCES,
@@ -35,6 +36,8 @@ type HeroMotionScene = 'idle' | 'story'
 type HeroMotionProps = {
   readonly phase: HeroPhase
   readonly path: HeroPath | null
+  readonly avalState?: AvalHeroState
+  readonly pendingDebugState?: AvalHeroState | null
   readonly scene?: HeroMotionScene
   readonly onVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
@@ -129,8 +132,12 @@ export function HeroMotionSlot(props: HeroMotionProps) {
         <Suspense fallback={null}>
           <AvalHeroMotion
             sources={sources}
+            avalState={
+              props.avalState ?? heroPhaseToAvalState(props.phase, props.path)
+            }
             phase={props.phase}
             path={props.path}
+            pendingDebugState={props.pendingDebugState ?? null}
             onReady={beginLoadingExit}
             onVisualStateChange={handleVisualStateChange}
             onDebugStateSelect={props.onDebugStateSelect}
