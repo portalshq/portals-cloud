@@ -14,6 +14,7 @@ import {
   isAvalHeroState,
   heroControllerReducer,
   heroPhaseToAvalState,
+  type AvalHeroState,
   type HeroControllerState,
   type HeroPath,
 } from '@/lib/interactive/hero-state'
@@ -269,6 +270,7 @@ function useHeroController(
   (path: HeroPath) => void,
   (detail: Readonly<AvalVisualStateChangeDetail>) => void,
   () => void,
+  (state: AvalHeroState) => void,
 ] {
   const { path: persistedPath, hydrated, commitPath } = useHeroPath()
   const reducedMotion = useReducedMotionPreference()
@@ -277,6 +279,7 @@ function useHeroController(
     INITIAL_HERO_CONTROLLER_STATE,
   )
   const hydratedController = useRef(false)
+  const isDebugPlaybackActive = useRef(false)
 
   useEffect(() => {
     if (!hydrated || hydratedController.current) {
@@ -298,7 +301,11 @@ function useHeroController(
   }, [reducedMotion])
 
   useEffect(() => {
-    if (!state.path || state.path === persistedPath) {
+    if (
+      isDebugPlaybackActive.current ||
+      !state.path ||
+      state.path === persistedPath
+    ) {
       return
     }
     commitPath(state.path)
@@ -334,8 +341,21 @@ function useHeroController(
   }, [state.phase, state.visualState, state.reducedMotion, visible])
 
   const selectPath = useCallback(
-    (path: HeroPath) => dispatch({ type: 'select', path }),
+    (path: HeroPath) => {
+      isDebugPlaybackActive.current = false
+      dispatch({ type: 'select', path })
+    },
     [],
+  )
+  const startHeroPlaybackAtAvalState = useCallback(
+    (debugState: AvalHeroState) => {
+      if (state.phase === 'boot') {
+        return
+      }
+      isDebugPlaybackActive.current = true
+      dispatch({ type: 'debug-start', state: debugState })
+    },
+    [state.phase],
   )
   const notifyVisualStateChange = useCallback(
     (detail: Readonly<AvalVisualStateChangeDetail>) => {
@@ -355,7 +375,13 @@ function useHeroController(
     [],
   )
 
-  return [state, selectPath, notifyVisualStateChange, notifyMotionFatal]
+  return [
+    state,
+    selectPath,
+    notifyVisualStateChange,
+    notifyMotionFatal,
+    startHeroPlaybackAtAvalState,
+  ]
 }
 
 function HeroCopy({
@@ -602,6 +628,7 @@ function HeroExperience({
               path={state.path}
               scene={idleOnly ? 'idle' : 'story'}
               onVisualStateChange={onAvalVisualStateChange}
+              onDebugStateSelect={onDebugAvalStateSelect}
               onFatalError={onAvalFatalError}
             />
           ) : null}
@@ -719,8 +746,13 @@ function HeroSceneExperience({
 }
 
 function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
-  const [state, selectPath, handleAvalVisualStateChange, notifyMotionFatal] =
-    useHeroController(visible)
+  const [
+    state,
+    selectPath,
+    handleAvalVisualStateChange,
+    notifyMotionFatal,
+    startHeroPlaybackAtAvalState,
+  ] = useHeroController(visible)
 
   return (
     <HeroExperience
@@ -728,6 +760,7 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
       onSelect={selectPath}
       visible={visible}
       onAvalVisualStateChange={handleAvalVisualStateChange}
+      onDebugAvalStateSelect={startHeroPlaybackAtAvalState}
       onAvalFatalError={notifyMotionFatal}
     />
   )

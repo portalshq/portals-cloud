@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { configuredHeroAvalSources } from '@/components/interactive/heroMediaConfig'
 import {
+  AVAL_HERO_STATE_NAMES,
   DEFAULT_HERO_PATH,
   type HeroPhase,
   HERO_PHASE_DURATIONS_MS,
@@ -25,6 +26,59 @@ function enteredWorldState() {
 }
 
 describe('homepage hero state controller', () => {
+  it.each([
+    ['idle', null, null],
+    ['world', null, null],
+    ['choice', 'sword', 'automatic'],
+    ['sword', 'sword', 'automatic'],
+    ['shield', 'shield', 'automatic'],
+    ['sword.aftermath', 'sword', 'automatic'],
+    ['shield.aftermath', 'shield', 'automatic'],
+    ['sword.end', 'sword', 'automatic'],
+    ['shield.end', 'shield', 'automatic'],
+  ] as const)(
+    'starts debug playback at the authored %s state with its branch context',
+    (avalState, path, resolution) => {
+      const debugState = heroControllerReducer(
+        {
+          ...INITIAL_HERO_CONTROLLER_STATE,
+          reducedMotion: true,
+          visualState: 'world',
+        },
+        { type: 'debug-start', state: avalState },
+      )
+
+      expect(debugState).toMatchObject({
+        phase: avalState,
+        path,
+        resolution,
+        reducedMotion: true,
+        visualState: null,
+      })
+      expect(getScheduledHeroTransition(debugState)).toBeNull()
+    },
+  )
+
+  it('continues from a debug-selected body through the normal branch order', () => {
+    const debugShield = heroControllerReducer(INITIAL_HERO_CONTROLLER_STATE, {
+      type: 'debug-start',
+      state: 'shield',
+    })
+    const visibleShield = heroControllerReducer(debugShield, {
+      type: 'visual-state-changed',
+      state: 'shield',
+    })
+
+    expect(getScheduledHeroTransition(visibleShield)).toEqual({
+      delayMs: HERO_PHASE_DURATIONS_MS.shield,
+      event: { type: 'advance' },
+    })
+    expect(
+      heroControllerReducer(visibleShield, { type: 'advance' }).phase,
+    ).toBe('shield.aftermath')
+    expect(AVAL_HERO_STATE_NAMES).toHaveLength(9)
+  })
+
   it('validates persisted paths and Aval visual states at their boundaries', () => {
     expect(parseHeroPath(null)).toBeNull()
     expect(parseHeroPath(undefined)).toBeNull()
@@ -122,7 +176,9 @@ describe('homepage hero state controller', () => {
       }),
     ).toBe(visibleWorld)
 
-    const choicePhase = heroControllerReducer(visibleWorld, { type: 'advance' })
+    const choicePhase = heroControllerReducer(visibleWorld, {
+      type: 'advance',
+    })
     expect(choicePhase.phase).toBe('choice')
     expect(choicePhase.visualState).toBe('world')
     expect(getScheduledHeroTransition(choicePhase)).toEqual({
@@ -133,7 +189,9 @@ describe('homepage hero state controller', () => {
 
   it('holds the completed world body, then completes the selected sword path', () => {
     const visibleWorld = enteredWorldState()
-    const choicePhase = heroControllerReducer(visibleWorld, { type: 'advance' })
+    const choicePhase = heroControllerReducer(visibleWorld, {
+      type: 'advance',
+    })
     const branchTarget = heroControllerReducer(choicePhase, {
       type: 'select',
       path: 'sword',
@@ -194,11 +252,13 @@ describe('homepage hero state controller', () => {
 
   it('automatically selects the default path when choice finishes without a vote', () => {
     const visibleWorld = enteredWorldState()
-    const choicePhase = heroControllerReducer(visibleWorld, { type: 'advance' })
+    const choicePhase = heroControllerReducer(visibleWorld, {
+      type: 'advance',
+    })
     expect(choicePhase.phase).toBe('choice')
-    expect(
-      heroControllerReducer(choicePhase, { type: 'advance' }).phase,
-    ).toBe('choice')
+    expect(heroControllerReducer(choicePhase, { type: 'advance' }).phase).toBe(
+      'choice',
+    )
     expect(
       heroControllerReducer(choicePhase, { type: 'automatic-resolution' }),
     ).toMatchObject({

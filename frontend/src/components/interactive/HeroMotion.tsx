@@ -10,7 +10,11 @@ import {
   type ReactNode,
 } from 'react'
 import type { AvalVisualStateChangeDetail } from '@pixel-point/aval-react'
-import type { HeroPath, HeroPhase } from '@/lib/interactive/hero-state'
+import type {
+  AvalHeroState,
+  HeroPath,
+  HeroPhase,
+} from '@/lib/interactive/hero-state'
 import {
   HERO_AVAL_SOURCES,
   HERO_IDLE_AVAL_SOURCES,
@@ -35,6 +39,7 @@ type HeroMotionProps = {
   readonly onVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
   ) => void
+  readonly onDebugStateSelect?: (state: AvalHeroState) => void
   readonly onFatalError?: () => void
 }
 
@@ -80,7 +85,8 @@ class HeroMotionErrorBoundary extends Component<
 }
 
 export function HeroMotionSlot(props: HeroMotionProps) {
-  const sources = (props.scene ?? 'story') === 'idle' ? idleSources : storySources
+  const sources =
+    (props.scene ?? 'story') === 'idle' ? idleSources : storySources
   const [loadPhase, setLoadPhase] = useState<'loading' | 'exiting' | 'ready'>(
     'loading',
   )
@@ -127,6 +133,7 @@ export function HeroMotionSlot(props: HeroMotionProps) {
             path={props.path}
             onReady={beginLoadingExit}
             onVisualStateChange={handleVisualStateChange}
+            onDebugStateSelect={props.onDebugStateSelect}
             onFatalError={handleFatalError}
           />
         </Suspense>

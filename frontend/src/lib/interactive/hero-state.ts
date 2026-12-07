@@ -1,28 +1,21 @@
 export type HeroPath = 'sword' | 'shield'
 
-export type AvalHeroState =
-  | 'idle'
-  | 'world'
-  | 'choice'
-  | 'sword'
-  | 'shield'
-  | 'sword.aftermath'
-  | 'shield.aftermath'
-  | 'sword.end'
-  | 'shield.end'
+export const AVAL_HERO_STATE_NAMES = [
+  'idle',
+  'world',
+  'choice',
+  'sword',
+  'shield',
+  'sword.aftermath',
+  'shield.aftermath',
+  'sword.end',
+  'shield.end',
+] as const
+
+export type AvalHeroState = (typeof AVAL_HERO_STATE_NAMES)[number]
 
 /** Controller phases track the story's authored progression. */
-export type HeroPhase =
-  | 'boot'
-  | 'idle'
-  | 'world'
-  | 'choice'
-  | 'sword'
-  | 'shield'
-  | 'sword.aftermath'
-  | 'shield.aftermath'
-  | 'sword.end'
-  | 'shield.end'
+export type HeroPhase = 'boot' | AvalHeroState
 
 export type HeroResolution = 'audience' | 'automatic' | null
 
@@ -43,10 +36,14 @@ export type HeroControllerEvent =
     }
   | { readonly type: 'advance' }
   | { readonly type: 'select'; readonly path: HeroPath }
+  | { readonly type: 'debug-start'; readonly state: AvalHeroState }
   | { readonly type: 'visual-state-changed'; readonly state: AvalHeroState }
   | { readonly type: 'motion-fatal' }
   | { readonly type: 'automatic-resolution' }
-  | { readonly type: 'motion-preference-changed'; readonly reducedMotion: boolean }
+  | {
+      readonly type: 'motion-preference-changed'
+      readonly reducedMotion: boolean
+    }
 
 export type ScheduledHeroTransition = {
   readonly delayMs: number
@@ -123,6 +120,23 @@ type HeroEndPhase = 'sword.end' | 'shield.end'
 
 function endPhase(path: HeroPath): HeroEndPhase {
   return path === 'sword' ? 'sword.end' : 'shield.end'
+}
+
+function pathForAvalHeroState(state: AvalHeroState): HeroPath | null {
+  switch (state) {
+    case 'choice':
+      return DEFAULT_HERO_PATH
+    case 'sword':
+    case 'sword.aftermath':
+    case 'sword.end':
+      return 'sword'
+    case 'shield':
+    case 'shield.aftermath':
+    case 'shield.end':
+      return 'shield'
+    default:
+      return null
+  }
 }
 
 function phaseAfterAvalStateChange(
@@ -215,6 +229,17 @@ export function heroControllerReducer(
       return createHydratedHeroState(event.path, event.reducedMotion)
     case 'select':
       return resolvePath(state, event.path, 'audience')
+    case 'debug-start': {
+      const path = pathForAvalHeroState(event.state)
+      return {
+        ...state,
+        phase: event.state,
+        path,
+        resolution: path ? 'automatic' : null,
+        // Wait for Aval to confirm the new state's pixels before scheduling its body.
+        visualState: null,
+      }
+    }
     case 'visual-state-changed': {
       if (state.visualState === event.state) {
         return state
@@ -321,17 +346,7 @@ export function heroPhaseToAvalState(
   return phase === 'choice' ? (selectedPath ? 'choice' : 'world') : phase
 }
 
-const AVAL_HERO_STATES: ReadonlySet<string> = new Set([
-  'idle',
-  'world',
-  'choice',
-  'sword',
-  'shield',
-  'sword.aftermath',
-  'shield.aftermath',
-  'sword.end',
-  'shield.end',
-])
+const AVAL_HERO_STATES: ReadonlySet<string> = new Set(AVAL_HERO_STATE_NAMES)
 
 /** Validate the state name received across Aval's runtime event boundary. */
 export function isAvalHeroState(value: string): value is AvalHeroState {

@@ -98,6 +98,9 @@ audience avatars and reactions, vote accumulation, the visitor's joined vote,
 and outcome UI are DOM layers rather than authored media. See
 [docs/hero-motion-assets.md](docs/hero-motion-assets.md) for the required
 authored states, source configuration location, and compiler workflow.
+For local clip playback debugging, set `NEXT_PUBLIC_AVAL_DEBUG=true` in
+`frontend/.env.local`; see
+[docs/hero-motion-debugging.md](docs/hero-motion-debugging.md).
 
 ## Infra target
 

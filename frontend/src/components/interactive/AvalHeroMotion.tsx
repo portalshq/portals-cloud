@@ -9,9 +9,12 @@ import {
 } from '@pixel-point/aval-react'
 import {
   heroPhaseToAvalState,
+  type AvalHeroState,
   type HeroPath,
   type HeroPhase,
 } from '@/lib/interactive/hero-state'
+import { isAvalPlaybackDebugEnabled } from '@/lib/interactive/hero-playback-debug'
+import { AvalPlaybackDebugPanel } from './AvalPlaybackDebugPanel'
 import { HeroIdleVideo } from './HeroMotionFallback'
 import styles from './InteractiveHero.module.css'
 
@@ -20,6 +23,7 @@ export function AvalHeroMotion({
   phase,
   path,
   onVisualStateChange,
+  onDebugStateSelect,
   onReady,
   onFatalError,
 }: {
@@ -29,21 +33,38 @@ export function AvalHeroMotion({
   readonly onVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
   ) => void
+  readonly onDebugStateSelect?: (state: AvalHeroState) => void
   readonly onReady?: () => void
   readonly onFatalError?: () => void
 }) {
   const [fatalFailureCode, setFatalFailureCode] = useState<string | null>(null)
   const avalState = heroPhaseToAvalState(phase, path)
+  const showDebugPanel =
+    isAvalPlaybackDebugEnabled() && onDebugStateSelect !== undefined
   const handleVisualStateChange = useCallback(
     (detail: Readonly<AvalVisualStateChangeDetail>) => {
+      if (showDebugPanel) {
+        console.debug('[homepage-hero:aval-debug] Visual state changed.', {
+          detail,
+          phase,
+          path,
+          requestedState: avalState,
+        })
+      }
       onVisualStateChange?.(detail)
     },
-    [onVisualStateChange],
+    [avalState, onVisualStateChange, path, phase, showDebugPanel],
   )
   const handleReady = useCallback(() => onReady?.(), [onReady])
   const handleError = useCallback(
     (detail: Readonly<AvalErrorDetail>) => {
       if (!detail.fatal) {
+        if (showDebugPanel) {
+          console.debug('[homepage-hero:aval-debug] Non-fatal runtime error.', {
+            failureCode: detail.failure.code,
+            operation: detail.failure.operation,
+          })
+        }
         return
       }
 
@@ -54,10 +75,10 @@ export function AvalHeroMotion({
       })
       onFatalError?.()
     },
-    [onFatalError],
+    [onFatalError, showDebugPanel],
   )
 
-  const { AvalComponent } = useAval({
+  const { aval, AvalComponent } = useAval({
     sources,
     state: avalState,
     autoplay: true,
@@ -81,6 +102,17 @@ export function AvalHeroMotion({
   }
 
   return (
-    <AvalComponent className={styles.avalPlayer} aria-hidden />
+    <>
+      <AvalComponent className={styles.avalPlayer} aria-hidden />
+      {showDebugPanel ? (
+        <AvalPlaybackDebugPanel
+          aval={aval}
+          controllerReady={phase !== 'boot'}
+          phase={phase}
+          path={path}
+          onStartAtState={onDebugStateSelect}
+        />
+      ) : null}
+    </>
   )
 }

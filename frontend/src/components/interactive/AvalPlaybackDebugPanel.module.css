@@ -1,0 +1,95 @@
+.panel {
+  position: fixed;
+  z-index: 1000;
+  inset-inline-end: 16px;
+  inset-block-end: 16px;
+  width: min(360px, calc(100vw - 32px));
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 4px;
+  background: rgb(1 5 40 / 94%);
+  backdrop-filter: blur(20px);
+  font-family: var(--font-aeonik-fono);
+  font-size: 12px;
+}
+
+.summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.summary:focus-visible,
+.select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.summaryState {
+  overflow: hidden;
+  color: #fff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content {
+  display: grid;
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+
+.status {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.status div {
+  min-width: 0;
+}
+
+.status dt {
+  color: #fff;
+}
+
+.status dd {
+  overflow-wrap: anywhere;
+  margin: 2px 0 0;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 4px;
+  background: #010528;
+}
+
+.select:disabled {
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  color: #fff;
+}
+
+@media (max-width: 39.99rem) {
+  .panel {
+    inset-inline: 12px;
+    inset-block-end: 12px;
+    width: auto;
+  }
+}
