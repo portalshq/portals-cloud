@@ -4,9 +4,10 @@ The frontend uses an Aval bundle configured in
 `frontend/src/components/interactive/heroMediaConfig.ts`, with hash-addressed
 codec files under `frontend/public/media/interactive/hero/`. The authoritative
 project and source footage live in the sibling `interactive-runtime-hero`
-workspace. The controller requests `choice` after the visible `world` body
-completes. It presents the choice fieldset only after Aval reports the `choice`
-body, so selecting a path cannot interrupt the world-to-choice bridge.
+workspace. The audience selects a path while the completed `world` body remains
+visible. After selection, the controller traverses Aval's authored
+`world` -> `choice` -> selected-path bridge; the `choice` body is a transition
+state, not the selection screen.
 
 ## Required authored states
 
@@ -67,15 +68,18 @@ export const HERO_AVAL_SOURCES: AvalSources = {
 At least one non-empty source is required before the Aval component mounts. An
 empty configuration renders the placeholder and intentionally issues no `.avl`
 request. `AvalHeroMotion` passes the controller target to Aval's declarative
-`state` option. The controller holds `world` through its full authored body
-duration, then requests `choice`. It requests `sword` or `shield` after Aval
-reports the `choice` body and the visitor selects a path, or after that body
-completes and the default path is selected. Body timers begin only after Aval
-reports the corresponding visual state, so bridge playback cannot consume body
-time. The lazy media slot and configuration validation sit inside an
-application-owned error boundary; malformed configuration, a failed media
-chunk, or a fatal Aval error renders the static placeholder while preserving
-the story UI.
+`state` option. The controller holds `world` through its authored body while
+the audience chooses, then requests the `choice` bridge and the selected
+`sword` or `shield` result. If a path is already stored when the page loads, the
+controller resumes from Aval's authored `idle` state, traverses
+`idle` -> `world` -> `choice` -> the saved path without reopening the selector,
+then continues through that result's aftermath and end states. Completion is
+determined by Aval's reported visual state; no separate completion flag is
+persisted. Body timers begin only after Aval reports the corresponding visual
+state, so bridge playback cannot consume body time. The lazy media slot and
+configuration validation sit inside an application-owned error boundary;
+malformed configuration, a failed media chunk, or a fatal Aval error renders
+the static placeholder while preserving the story UI.
 
 After adding real sources, test every branch in supported desktop and mobile
 browsers, test reduced motion, and deliberately exercise Aval's fatal
