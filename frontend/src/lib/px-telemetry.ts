@@ -1,4 +1,5 @@
 import {leadPool} from '@/lib/leads/store'
+import {createSegmentHttpTransport} from '@portalshq/analytics/adapters/segment'
 
 export type PxTelemetryEvent = 'download' | 'install'
 
@@ -45,37 +46,25 @@ export async function recordUniquePxEvent(
   return result.rowCount === 1
 }
 
-export async function sendPxTelemetryToMixpanel(
+export async function sendPxTelemetry(
   eventType: PxTelemetryEvent,
   properties: PxTelemetryProperties,
 ): Promise<void> {
-  const token = process.env.MIXPANEL_PROJECT_TOKEN || process.env.NEXT_PUBLIC_MIXPANEL_TOKEN
-  if (!token) return
+  const writeKey = process.env.SEGMENT_SERVER_WRITE_KEY?.trim()
+  if (!writeKey) return
 
   const event = eventType === 'download' ? 'px_unique_download' : 'px_unique_install'
-  const mixpanelProperties: Record<string, string | number> = {
-    token,
-    distinct_id: properties.anonymousId,
-    $insert_id: `${event}:${properties.anonymousId}`,
-    time: Math.floor(Date.now() / 1000),
-  }
-  if (properties.downloadId) mixpanelProperties.download_id = properties.downloadId
-  if (properties.version) mixpanelProperties.version = properties.version
-  if (properties.platform) mixpanelProperties.platform = properties.platform
-  if (properties.utmSource) mixpanelProperties.utm_source = properties.utmSource
-  if (properties.utmMedium) mixpanelProperties.utm_medium = properties.utmMedium
-  if (properties.utmCampaign) mixpanelProperties.utm_campaign = properties.utmCampaign
-  if (properties.utmContent) mixpanelProperties.utm_content = properties.utmContent
-
   try {
-    await fetch('https://api.mixpanel.com/track', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify([{event, properties: mixpanelProperties}]),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(2_000),
+    await createSegmentHttpTransport({writeKey, timeoutMs: 2_000}).track({
+      event, anonymousId: properties.anonymousId, timestamp: new Date().toISOString(),
+      messageId: `portals:px:${eventType}:${properties.anonymousId}`,
+      properties: {
+        download_id: properties.downloadId, version: properties.version, platform: properties.platform,
+        utm_source: properties.utmSource, utm_medium: properties.utmMedium,
+        utm_campaign: properties.utmCampaign, utm_content: properties.utmContent,
+      },
     })
-  } catch {
-    // The durable aggregate is stored locally; Mixpanel must not block installs or redirects.
+  } catch (error) {
+    console.warn('[analytics] PX delivery failed', {eventType, type: error instanceof Error ? error.name : typeof error})
   }
 }

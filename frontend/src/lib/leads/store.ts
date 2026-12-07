@@ -74,6 +74,7 @@ export type StoredProfile = {
 
 export type StoredSubmission = {
   id: string
+  createdAt: Date
   request: LeadRequest
   identity: LeadIdentity
   profile: StoredProfile
@@ -83,7 +84,7 @@ export type StoredSubmission = {
   verified: boolean
 }
 
-type PersistInput = Omit<StoredSubmission, 'id' | 'profile'> & {
+type PersistInput = Omit<StoredSubmission, 'id' | 'profile' | 'createdAt'> & {
   currentProfileToken?: string
   qualificationAnswers?: Record<string, unknown>
   suppressProfileToken?: boolean
@@ -1434,6 +1435,7 @@ export async function persistSubmission(input: PersistInput): Promise<PersistRes
     await persistQualification(profile, input, undefined, id)
     const submission: StoredSubmission = {
       id,
+      createdAt: new Date(),
       request: input.request,
       identity: profile.identity,
       profile,
@@ -1451,6 +1453,7 @@ export async function persistSubmission(input: PersistInput): Promise<PersistRes
     await client.query('BEGIN')
     const existing = await client.query<{
       id: string
+      created_at: Date
       verified: boolean
       result: LeadResponse
       payload_ciphertext: string
@@ -1472,6 +1475,7 @@ export async function persistSubmission(input: PersistInput): Promise<PersistRes
       return {
         submission: {
           id: row.id,
+          createdAt: row.created_at,
           request: stored.request,
           identity: stored.identity,
           profile,
@@ -1487,7 +1491,7 @@ export async function persistSubmission(input: PersistInput): Promise<PersistRes
     const { profile, token } = await upsertProfile(input, client)
     const id = randomUUID()
     await persistQualification(profile, input, client, id)
-    await client.query(
+    const {rows: [inserted]} = await client.query<{created_at: Date}>(
       `INSERT INTO lead_submissions(
         id, idempotency_key, submission_type, provider, form_version,
         profile_id, company_domain, payload_ciphertext, scores,
@@ -1496,7 +1500,7 @@ export async function persistSubmission(input: PersistInput): Promise<PersistRes
         what_brought_you_here, what_brought_you_here_other, how_did_you_hear_about_portals
       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,
                 CASE WHEN $13 THEN now() ELSE NULL END,
-                now() + interval '30 days', $16, $17, $18)`,
+                now() + interval '30 days', $16, $17, $18) RETURNING created_at`,
       [
         id,
         input.request.idempotencyKey,
@@ -1547,6 +1551,7 @@ export async function persistSubmission(input: PersistInput): Promise<PersistRes
     return {
       submission: {
         id,
+        createdAt: inserted.created_at,
         request: input.request,
         identity: profile.identity,
         profile,
@@ -1712,6 +1717,7 @@ export async function getSubmission(id: string): Promise<StoredSubmission> {
     return submission
   }
   const result = await pool().query<{
+    created_at: Date
     payload_ciphertext: string
     profile_id: string
     scores: QualificationScores | null
@@ -1726,6 +1732,7 @@ export async function getSubmission(id: string): Promise<StoredSubmission> {
   )
   return {
     id,
+    createdAt: row.created_at,
     request: payload.request,
     identity: payload.identity,
     profile: await getProfileById(row.profile_id),

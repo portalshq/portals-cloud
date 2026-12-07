@@ -238,14 +238,15 @@ export const HOMEPAGE_PROCESS_STEPS: readonly ProcessStepItem[] = [
     // title: 'Go Live',
     title: 'distribution',
     description:
-      'Users discover live interactive experiences where participation influences the outcome.',
+      // 'Users discover interactive experiences where participation influences the outcome.',
+      'Users discover interactive experiences.',
   },
   {
     index: '04',
     // title: 'Evolve',
     title: 'monetization',
     description:
-      'Review each session, develop the next episode, and explore what the format can become.',
+      'Reward fans, review session analytics, and explore new revenue streams.',
   },
 ] as const
 
@@ -253,7 +254,7 @@ export const INTERACTIVE_USE_CASES: readonly InteractiveUseCase[] = [
   {
     index: '01',
     segment: 'AI-native studios and creative agencies',
-    headline: 'Offer clients a new interactive format without engineering a runtime.',
+    headline: 'Next-generation entertainment formats without developer costs.',
     proposition:
       'Package a fixed-scope interactive episode for client campaigns or original pitches using an existing supported template.',
     exampleApplication: 'Interactive product reveal or episodic client showcase.',
@@ -675,10 +676,10 @@ export const INTERACTIVE_LANDING_CONTENT = {
       'Lead with one working, repeatable interactive story format today—and expand as your audience responds. We separate supported pilot templates from custom format concepts.',
   },
   howItWorks: {
-    contextLabel: 'From idea to audience',
-    headline: 'Four stages from creative concept to live session.',
+    contextLabel: 'Our full-stack approach',
+    headline: 'Go from creative concept to live broadcast.',
     description:
-      'You do not need to architect a real-time runtime. Bring your concept and assets; we configure the interactive format, rehearse together, and run the live session.',
+      'Bring your concept; preview a session, and launch your experience. No developers required.',
   },
   useCases: {
     // contextLabel: 'Built for your kind of production',
@@ -692,8 +693,8 @@ export const INTERACTIVE_LANDING_CONTENT = {
     description:
       'One fixed-price pilot. Clear deliverables. Real audience participation—without an annual commitment.',
     primaryCta: {
-      href: '/interactive/pilot',
-      label: 'Launch a program',
+      href: '/account',
+      label: 'Launch your channel',
       analyticsIntent: 'launch_channel',
     },
     secondaryCta: {

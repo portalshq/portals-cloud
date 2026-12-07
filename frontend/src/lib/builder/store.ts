@@ -9,7 +9,7 @@ export class BuilderError extends Error {
   }
 }
 
-export type Owner = {key: string; anonymous: boolean}
+export type Owner = {key: string; anonymous: boolean; actorUserId?: string}
 export type Asset = {id: string; mime: string}
 
 async function transaction<T>(run: (client: PoolClient) => Promise<T>): Promise<T> {
@@ -102,7 +102,15 @@ export function failBuild(owner: Owner, id: string) {
 }
 
 async function record(client: PoolClient, owner: Owner, event: string) {
-  await client.query('INSERT INTO builder_events(id,event,owner_key) VALUES ($1,$2,$3)', [randomUUID(), event, owner.key])
+  const id = randomUUID()
+  await client.query('INSERT INTO builder_events(id,event,owner_key) VALUES ($1,$2,$3)', [id, event, owner.key])
+  if (owner.actorUserId) {
+    await client.query(
+      `INSERT INTO builder_analytics_outbox(event_id,actor_user_id)
+       SELECT $1,user_id FROM user_preferences WHERE user_id=$2 AND analytics_consent`,
+      [id, owner.actorUserId],
+    )
+  }
 }
 export function builderEvent(owner: Owner, event: string) {
   return transaction(client => record(client, owner, event))
@@ -223,7 +231,66 @@ export async function claimWorkspace(anonymous: Owner, account: Owner, preferred
   })
 }
 
-export async function changeProgram(owner: Owner, id: string, action: 'publish' | 'archive' | 'restore', expectedVersion?: number) {
+export async function publicationHistory(owner: Owner, programId: string) {
+  if (owner.anonymous) throw new BuilderError(401, 'auth_required', 'Sign in to view publication history.')
+  const {rows} = await leadPool().query<{version: number; publishedAt: Date}>(
+    `SELECT h.version,h.published_at AS "publishedAt"
+     FROM builder_publication_history h JOIN builder_programs p ON p.id=h.program_id
+     WHERE h.program_id=$1 AND p.owner_key=$2 AND h.owner_key=$2
+     ORDER BY h.version DESC LIMIT 100`, [programId, owner.key],
+  )
+  return rows
+}
+
+export async function requestChannelsRelease(owner: Owner, id: string, version: number) {
+  const {actorUserId} = owner
+  if (owner.anonymous || !actorUserId) throw new BuilderError(401, 'auth_required', 'Sign in to publish this program.')
+  if (process.env.BUILDER_CHANNELS_RELEASES_ENABLED !== 'true' || !channelsOrigin()) {
+    throw new BuilderError(503, 'releases_unavailable', 'Channels publishing is not available in this environment.')
+  }
+  return transaction(async client => {
+    const {rows: [program]} = await client.query<{version: number}>(
+      `SELECT version FROM builder_programs WHERE id=$1 AND owner_key=$2 AND archived_at IS NULL FOR UPDATE`,
+      [id, owner.key],
+    )
+    if (!program) throw new BuilderError(404, 'not_found', 'Program not found.')
+    if (program.version !== version) throw new BuilderError(409, 'version_conflict', 'Review the latest draft before requesting a release.')
+    await client.query(
+      `INSERT INTO builder_release_requests(program_id,version,owner_key,actor_user_id)
+       VALUES ($1,$2,$3,$4) ON CONFLICT (program_id,version) DO NOTHING`,
+      [id, version, owner.key, actorUserId],
+    )
+    return channelsReleaseStatus(owner, id, client)
+  })
+}
+
+function channelsOrigin() {
+  const configured = process.env.BUILDER_CHANNELS_ORIGIN
+  if (!configured) return
+  const base = new URL(configured)
+  if (base.protocol !== 'https:' || base.href !== `${base.origin}/`) throw new Error('Invalid Channels origin')
+  return base
+}
+
+export async function channelsReleaseStatus(owner: Owner, id: string, db = leadPool() as Pick<PoolClient, 'query'>) {
+  if (owner.anonymous) throw new BuilderError(401, 'auth_required', 'Sign in to view this release.')
+  const {rows} = await db.query<{version: number; state: string; published_slug: string | null}>(
+    `SELECT r.version,r.state,(SELECT published.channels_slug FROM builder_release_requests published
+       WHERE published.program_id=r.program_id AND published.owner_key=r.owner_key AND published.state='published'
+       ORDER BY published.version DESC LIMIT 1) AS published_slug
+     FROM builder_release_requests r JOIN builder_programs p ON p.id=r.program_id AND p.owner_key=r.owner_key
+     WHERE r.program_id=$1 AND r.owner_key=$2 AND p.archived_at IS NULL
+     ORDER BY r.version DESC LIMIT 1`, [id, owner.key],
+  )
+  const release = rows[0]
+  if (!release) return null
+  const origin = channelsOrigin()
+  const slug = release.published_slug
+  const url = origin && slug ? new URL(slug, origin).href : undefined
+  return {version: release.version, state: release.state, url}
+}
+
+export async function changeProgram(owner: Owner, id: string, action: 'publish' | 'archive' | 'restore', expectedVersion?: number, actorUserId?: string) {
   if (owner.anonymous) throw new BuilderError(401, 'auth_required', 'Sign in to claim your program.')
   return transaction(async client => {
     await lock(client, owner)
@@ -235,7 +302,11 @@ export async function changeProgram(owner: Owner, id: string, action: 'publish' 
     if (action === 'publish') {
       if (expectedVersion !== program.version) throw new BuilderError(409, 'version_conflict', 'Review the latest draft before publishing.')
       if (program.published_version === program.version) return
-      await adjust(client, owner, -costs.live, 'publish', `publish:${id}:${program.version}`)
+      if (!actorUserId) throw new BuilderError(401, 'auth_required', 'Sign in to publish this program.')
+      await client.query(
+        `INSERT INTO builder_publication_history(program_id,version,owner_key,actor_user_id)
+         VALUES ($1,$2,$3,$4)`, [id, program.version, owner.key, actorUserId],
+      )
       await client.query('UPDATE builder_programs SET published_document=document,published_version=version WHERE id=$1', [id])
       await record(client, owner, 'channel_program_published')
     } else {

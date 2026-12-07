@@ -15,6 +15,15 @@ import { CTAButton } from '../CTAButton'
 import { AssetsPanel } from './AssetsPanel'
 
 type State = { credits: number; programs: Draft[]; assets: { id: string; mime: string }[] }
+type Publication = {version: number; publishedAt: string}
+type Release = {version: number; state: 'queued' | 'building' | 'review_required' | 'failed' | 'published'; url?: string}
+const releaseStatus: Record<Release['state'], string> = {
+  queued: 'Release request queued.',
+  building: 'Preparing the application bundle.',
+  review_required: 'Review the application bundle before publishing.',
+  failed: 'The release could not be prepared.',
+  published: 'Published in Channels.',
+}
 type Message = UIMessage<unknown, BuildData>
 type Tab = 'stage' | 'programs' | 'assets'
 const examples = [
@@ -44,11 +53,14 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
   const [config, setConfig] = useState(seed.config)
   const [program, setProgram] = useState<Draft>()
   const [tab, setTab] = useState<Tab>('stage')
-  const [dialog, setDialog] = useState<'claim' | 'credits' | 'publish'>()
+  const [dialog, setDialog] = useState<'claim' | 'credits' | 'publish' | 'history'>()
+  const [history, setHistory] = useState<Publication[]>()
   const [error, setError] = useState('')
   const [working, setWorking] = useState(false)
   const [undo, setUndo] = useState<string>()
-  const [shareUrl, setShareUrl] = useState('')
+  const [release, setRelease] = useState<{id: string; result: Release | null}>()
+  const currentRelease = release && release.id === program?.id ? release.result : null
+  const programId = program?.id
   const [claimPending, setClaimPending] = useState(query.claim === '1')
   const refreshing = useRef<Promise<State> | undefined>(undefined)
   const suffix = accountId ? `?accountId=${encodeURIComponent(accountId)}` : ''
@@ -81,18 +93,41 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
       if (part.type === 'data-credits') setState(previous => previous && { ...previous, credits: part.data })
       if (part.type === 'data-program') {
         setProgram(part.data)
-        setShareUrl('')
         const url = new URL(window.location.href)
         url.searchParams.set('program', part.data.id)
         url.searchParams.delete('new')
         window.history.replaceState(null, '', url)
-        void trackEvent('channel_program_build_completed', { format: part.data.config.format })
+        void trackEvent('channel_builder_result_viewed', { format: part.data.config.format })
       }
     },
     onError: report,
     onFinish() { void refresh().catch(report) },
   })
   const building = status === 'streaming' || status === 'submitted'
+  useEffect(() => {
+    if (!accountId || !programId) return
+    const id = programId
+    const controller = new AbortController()
+    let timer: number | undefined
+    const params = new URLSearchParams({accountId, releaseFor: programId})
+    async function poll() {
+      try {
+        const {release: result} = await payload<{release: Release | null}>(await fetch(`/api/builder?${params}`, {
+          cache: 'no-store', signal: controller.signal,
+        }))
+        if (!controller.signal.aborted) setRelease(previous => {
+          if (!result && previous?.id === id && previous.result) return previous
+          return {id, result}
+        })
+      } catch (cause) {
+        if (!controller.signal.aborted) report(cause)
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(poll, 10_000)
+      }
+    }
+    void poll()
+    return () => { controller.abort(); window.clearTimeout(timer) }
+  }, [accountId, programId, report])
   const currentAssetMime = Object.fromEntries(state?.assets.map(asset => [asset.id, asset.mime]) || [])
   useEffect(() => {
     let active = true
@@ -122,11 +157,11 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
     window.history.replaceState(null, '', url)
     setTab('stage'); setProgram(undefined); setMessages([]); setPrompt(seed.prompt); setConfig(seed.config)
     // setSelected([]); 
-    setShareUrl(''); setError('')
+    setRelease(undefined); setError('')
   }
   function openProgram(item: Draft, remix = false) {
     setProgram(remix ? undefined : item); setConfig(item.config); setPrompt(item.prompt)
-    setTab('stage'); setMessages([]); setError(''); setShareUrl('')
+    setTab('stage'); setMessages([]); setError('')
     // setSelected([...new Set(item.spec.beats.flatMap(beat => beat.assetId ? [beat.assetId] : []))].slice(0, 4))
     const url = new URL(window.location.href)
     if (remix) { url.searchParams.set('new', '1'); url.searchParams.delete('program') }
@@ -140,7 +175,7 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
       setDialog('credits'); void trackEvent('channel_credits_paywall_shown', { action: 'build' }); return
     }
     setError(''); setMessages([])
-    void trackEvent('channel_program_build_started', { format: config.format, depth: config.depth })
+    void trackEvent('channel_builder_build_requested', { format: config.format, depth: config.depth })
     try {
       await sendMessage({ text: prompt.trim() }, { body: { accountId, programId: program?.id, config, prompt: prompt.trim() } })
     } catch (cause) { report(cause) }
@@ -149,15 +184,27 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
     if (!accountId) return claim(action)
     setWorking(true); setError('')
     try {
-      await payload(await fetch('/api/builder', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action, accountId, version }) }))
-      const next = await refresh()
+      const response = await payload<{release?: Release}>(await fetch('/api/builder', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action, accountId, version }) }))
+      if (action === 'publish' && response.release) {
+        setRelease({id, result: response.release})
+        return
+      }
+      await refresh()
       if (action === 'archive') { setUndo(id); if (program?.id === id) setProgram(undefined) }
       if (action === 'restore') setUndo(undefined)
-      if (action === 'publish') {
-        setProgram(next.programs.find(item => item.id === id))
-        setShareUrl(`${location.origin}/account/watch/${id}`)
-        void trackEvent('channel_program_published')
-      }
+    } catch (cause) { report(cause) }
+    finally { setWorking(false) }
+  }
+  async function showHistory(programId: string) {
+    if (!accountId) return
+    setError('')
+    setHistory(undefined)
+    setWorking(true)
+    try {
+      const params = new URLSearchParams({accountId, historyFor: programId})
+      const result = await payload<{history: Publication[]}>(await fetch(`/api/builder?${params}`))
+      setHistory(result.history)
+      setDialog('history')
     } catch (cause) { report(cause) }
     finally { setWorking(false) }
   }
@@ -195,7 +242,7 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
       const result = await payload<{ url: string }>(await fetch('/api/stripe/checkout/credits', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId, pack }),
       }))
-      void trackEvent('channel_credits_checkout_started', { pack })
+      void trackEvent('channel_credits_checkout_opened', { pack })
       location.assign(result.url)
     } catch (cause) { report(cause) }
     finally { setWorking(false) }
@@ -249,20 +296,18 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
         </div>
         {program && <div className="builder-actions builder-row">
           {!accountId && <button disabled={building} onClick={() => claim('save')}>Save to account</button>}
-          <button disabled={working || building || program.publishedVersion === program.version} data-agent-confirm="Publish this version for credits" onClick={() => accountId ? setDialog('publish') : claim('publish')}>Publish program</button>
-          <button disabled={building} onClick={() => {
-            if (!accountId) return claim('share')
-            if (!program.publishedVersion) return setDialog('publish')
-            setShareUrl(`${location.origin}/account/watch/${program.id}`)
-          }}>Share link</button>
+          <button disabled={working || building || currentRelease?.version === program.version} data-agent-confirm="Request a release" onClick={() => accountId ? setDialog('publish') : claim('publish')}>Publish to Channels</button>
+          {currentRelease && <span role="status">{releaseStatus[currentRelease.state]}</span>}
+          {currentRelease?.url && <a href={currentRelease.url} target="_blank" rel="noreferrer">Open in Channels</a>}
           <button onClick={exportSpec}>Export spec</button>
-          {shareUrl && <a href={shareUrl} target="_blank" rel="noreferrer">Open public program</a>}
+          {accountId && program.publishedVersion && <button disabled={working} onClick={() => void showHistory(program.id)}>Version history</button>}
         </div>}
       </TabsPanel>
       <TabsPanel value="programs" data-panel="programs">
         {state?.programs.length && state.programs.length > 0 ? <div className="builder-gallery">{state?.programs.map(item => <article key={item.id}>
           <p className="t-m2">{item.publishedVersion === item.version ? 'Published' : item.publishedVersion ? `Draft · v${item.publishedVersion} published` : 'Draft'} · v{item.version}</p><h2>{item.spec.title}</h2><p>{item.spec.tagline}</p>
           <div className="builder-row"><button disabled={building || working} onClick={() => openProgram(item)}>Open stage</button><button disabled={building || working} onClick={() => openProgram(item, true)}>Remix</button>
+            {accountId && item.publishedVersion && <button disabled={working} onClick={() => void showHistory(item.id)}>Version history</button>}
             {accountId && <button disabled={building || working} onClick={() => void change(item.id, 'archive')}>Archive</button>}</div>
         </article>)}</div> : <ProgramsEmpty />}
         {undo && <p role="status">Program archived. <button disabled={working} onClick={() => void change(undo, 'restore')}>Undo</button></p>}
@@ -303,10 +348,13 @@ export function ChannelStudio({ accountId, query }: { accountId?: string; query:
     <Dialog open={!!dialog} onOpenChange={open => !open && setDialog(undefined)}>
       <DialogBackdrop className="builder-dialog-backdrop" />
       <DialogContent className="builder-dialog">
-        <DialogTitle>{dialog === 'claim' ? 'Claim your program' : dialog === 'publish' ? 'Publish your program?' : 'Credits and billing'}</DialogTitle>
-        <DialogDescription>{dialog === 'claim' ? 'Open your secure link in this browser to move this sandbox into your account.' : dialog === 'publish' ? `${costs.live} credits to publish this version. Anyone with the link can play it and view its scene assets.` : 'You only spend paid credits when you build, generate media, or publish.'}</DialogDescription>
+        <DialogTitle>{dialog === 'claim' ? 'Claim your program' : dialog === 'publish' ? 'Publish your program?' : dialog === 'history' ? 'Version history' : 'Credits and billing'}</DialogTitle>
+        <DialogDescription>{dialog === 'claim' ? 'Open your secure link in this browser to move this sandbox into your account.' : dialog === 'publish' ? 'Request a Channels release for this draft. Publishing is free. A public link becomes available after the release is reviewed and deployed.' : dialog === 'history' ? 'Published versions of this program, newest first.' : 'You only spend paid credits when you build or generate media.'}</DialogDescription>
+        {dialog === 'history' && history && (history.length > 0 ? <ol>
+          {history.map(entry => <li key={entry.version}>Version {entry.version} · <time dateTime={entry.publishedAt}>{new Date(entry.publishedAt).toLocaleString()}</time></li>)}
+        </ol> : <p>No publication history has been recorded for this program.</p>)}
         {dialog === 'claim' && <div onSubmitCapture={() => void trackEvent('channel_signup_started')}><MagicLinkForm next={`/account?${next}`} /></div>}
-        {dialog === 'publish' && program && <button className="builder-primary" disabled={working} onClick={() => { setDialog(undefined); void change(program.id, 'publish', program.version) }}>Publish for {costs.live} credits</button>}
+        {dialog === 'publish' && program && <button className="builder-primary" disabled={working} onClick={() => { setDialog(undefined); void change(program.id, 'publish', program.version) }}>Request release</button>}
         {dialog === 'credits' && <div className="builder-row">{accountId ? <>
           <button disabled={working} onClick={() => void checkout('starter')}>Buy 1,000 credits</button>
           <button disabled={working} onClick={() => void checkout('pro')}>Buy 5,000 credits</button>

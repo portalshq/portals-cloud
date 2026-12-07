@@ -2,7 +2,7 @@ import {type NextRequest, NextResponse} from 'next/server'
 import {z} from 'zod'
 import {actor, failure, json, limit, mutation, sandboxCookie, sandboxOwner, setSandbox} from '@/lib/builder/access'
 import {idSchema} from '@/lib/builder/spec'
-import {BuilderError, changeProgram, claimWorkspace, workspace} from '@/lib/builder/store'
+import {BuilderError, changeProgram, channelsReleaseStatus, claimWorkspace, publicationHistory, requestChannelsRelease, workspace} from '@/lib/builder/store'
 
 export const runtime = 'nodejs'
 const noStore = {'Cache-Control': 'private, no-store'}
@@ -12,6 +12,14 @@ export async function GET(request: NextRequest) {
     const accountId = request.nextUrl.searchParams.get('accountId') || undefined
     try {
       const {owner} = await actor(request, accountId)
+      const releaseFor = request.nextUrl.searchParams.get('releaseFor')
+      if (releaseFor !== null) {
+        return NextResponse.json({release: await channelsReleaseStatus(owner, idSchema.parse(releaseFor))}, {headers: noStore})
+      }
+      const historyFor = request.nextUrl.searchParams.get('historyFor')
+      if (historyFor !== null) {
+        return NextResponse.json({history: await publicationHistory(owner, idSchema.parse(historyFor))}, {headers: noStore})
+      }
       return NextResponse.json(await workspace(owner), {headers: noStore})
     } catch (error) {
       if (error instanceof BuilderError && error.code === 'sandbox_required') {
@@ -49,7 +57,11 @@ export async function PATCH(request: NextRequest) {
     const input = change.parse(await json(request))
     const {owner} = await actor(request, input.accountId, input.action === 'publish' ? 'billing' : 'write')
     if (owner.anonymous) throw new BuilderError(401, 'auth_required', 'Sign in to save your program.')
-    await changeProgram(owner, input.id, input.action, input.action === 'publish' ? input.version : undefined)
+    if (input.action === 'publish') {
+      const release = await requestChannelsRelease(owner, input.id, input.version)
+      return NextResponse.json({release}, {status: release?.state === 'published' ? 200 : 202, headers: noStore})
+    }
+    await changeProgram(owner, input.id, input.action)
     return NextResponse.json({ok: true})
   } catch (error) { return failure(error) }
 }

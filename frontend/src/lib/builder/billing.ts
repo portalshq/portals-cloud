@@ -11,5 +11,5 @@ export async function fulfillBuilderCheckout(session: Stripe.Checkout.Session) {
   if (session.payment_status !== 'paid' || session.mode !== 'payment') return
   const {customer_account_id: accountId, pack_id: pack} = session.metadata ?? {}
   if (!accountId || (pack !== 'starter' && pack !== 'pro')) throw new Error('Invalid builder checkout metadata')
-  await creditPurchase(accountOwner(accountId), packs[pack], session.id)
+  await creditPurchase(accountOwner(accountId, session.metadata?.user_id), packs[pack], session.id)
 }

@@ -5,10 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeroPathRoot } from '@/components/interactive/HeroPathState'
 import { InteractiveHero } from '@/components/interactive/CinematicHero'
 import {
+  HERO_PHASE_DURATIONS_MS,
   heroPhaseToAvalState,
   type HeroPath,
   type HeroPhase,
 } from './hero-state'
+
+let deferAvalVisualStateChange = false
+let emitDeferredAvalVisualStateChange: (() => void) | null = null
 
 vi.mock('@/components/CTAButton', () => ({
   CTAButton: ({ children }: { children: React.ReactNode }) => createElement('span', null, children),
@@ -17,17 +21,28 @@ vi.mock('@/components/interactive/HeroMotion', () => ({
   HeroMotionSlot: ({
     phase,
     path,
+    avalState = heroPhaseToAvalState(phase, path),
     onVisualStateChange,
   }: {
     phase: HeroPhase
     path: HeroPath | null
+    avalState?: string
     onVisualStateChange?: (detail: { readonly to: string }) => void
   }) => {
     useEffect(() => {
-      onVisualStateChange?.({ to: heroPhaseToAvalState(phase, path) })
-    }, [onVisualStateChange, path, phase])
+      const publishVisualState = () =>
+        onVisualStateChange?.({ to: avalState })
+      if (deferAvalVisualStateChange) {
+        emitDeferredAvalVisualStateChange = publishVisualState
+        return
+      }
+      publishVisualState()
+    }, [avalState, onVisualStateChange, path, phase])
 
-    return createElement('div', { 'data-player-phase': phase })
+    return createElement('div', {
+      'data-player-phase': phase,
+      'data-player-aval-state': avalState,
+    })
   },
 }))
 
@@ -37,6 +52,8 @@ let root: ReturnType<typeof createRoot>
 
 beforeEach(() => {
   vi.useFakeTimers()
+  deferAvalVisualStateChange = false
+  emitDeferredAvalVisualStateChange = null
   sessionStorage.clear()
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({
@@ -68,20 +85,80 @@ describe('Aval hero visibility', () => {
     act(() => root.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero, { embedded: true }) })))
     act(() => vi.advanceTimersByTime(20_000))
     expect(container.querySelector('[data-player-phase]')).toBeNull()
+    const decisionPanel = container.querySelector('[data-decision-visible]')
+    expect(decisionPanel?.getAttribute('aria-hidden')).toBe('true')
+    expect(decisionPanel?.querySelector('fieldset')?.disabled).toBe(true)
+    expect(container.querySelector('[data-outcome-path]')).toBeNull()
     act(() => notify(true))
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('idle')
     act(() => vi.advanceTimersByTime(8_000))
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('world')
     act(() => vi.advanceTimersByTime(8_000))
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('choice')
-    expect(container.querySelector('fieldset')).not.toBeNull()
-    act(() => container.querySelector<HTMLButtonElement>('fieldset button')?.click())
+    expect(container.querySelector('[data-decision-visible]')).toBe(decisionPanel)
+    expect(decisionPanel?.getAttribute('aria-hidden')).toBe('false')
+    const choiceFieldset = container.querySelector('fieldset')
+    const choiceOptionsBeforeSelection = container.querySelector<HTMLElement>(
+      '[data-choice-options="true"]',
+    )
+    expect(choiceFieldset).not.toBeNull()
+    const chatVotesHint = choiceFieldset?.querySelector('p')
+    expect(chatVotesHint?.textContent).toBe('Chat votes')
+    expect(choiceOptionsBeforeSelection?.dataset.choiceClosed).toBe('false')
+    expect(container.querySelector('[data-outcome-path]')).toBeNull()
+
+    deferAvalVisualStateChange = true
+    act(() => choiceFieldset?.querySelector<HTMLButtonElement>('button')?.click())
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('choice')
+    expect(container.querySelector('fieldset')).toBe(choiceFieldset)
+    expect((choiceFieldset as HTMLFieldSetElement).disabled).toBe(true)
+    expect(choiceFieldset?.querySelector('p')).toBe(chatVotesHint)
+    expect(container.querySelector('[data-option="sword"][aria-pressed="true"]')).not.toBeNull()
+    expect(container.querySelector('[data-player-aval-state]')?.getAttribute('data-player-aval-state')).toBe('world')
+    expect(choiceOptionsBeforeSelection?.dataset.choiceClosed).toBe('false')
+    const preparedOutcome = container.querySelector<HTMLElement>('[data-outcome-path="sword"]')
+    expect(preparedOutcome?.dataset.outcomeVisible).toBe('false')
+    expect(preparedOutcome?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('[data-choice-options="true"]')).toBe(
+      choiceOptionsBeforeSelection,
+    )
+
+    expect(emitDeferredAvalVisualStateChange).toBeTypeOf('function')
+    act(() => vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.choice ?? 0))
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('choice')
+    expect(container.querySelector('[data-player-aval-state]')?.getAttribute('data-player-aval-state')).toBe('choice')
+    const publishDeferredVisualState = emitDeferredAvalVisualStateChange
+    expect(publishDeferredVisualState).toBeTypeOf('function')
+    deferAvalVisualStateChange = false
+    emitDeferredAvalVisualStateChange = null
+    act(() => publishDeferredVisualState?.())
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword')
+    expect(container.querySelector('fieldset')).toBe(choiceFieldset)
+    expect((choiceFieldset as HTMLFieldSetElement).disabled).toBe(true)
+    expect(choiceFieldset?.querySelector('p')).toBe(chatVotesHint)
+    const choiceOptions = container.querySelector<HTMLElement>(
+      '[data-choice-options="true"]',
+    )
+    expect(choiceOptions?.dataset.choiceClosed).toBe('true')
+    expect(choiceOptions?.dataset.selectedPath).toBe('sword')
+    expect(choiceFieldset?.dataset.choiceVisible).toBe('false')
+    const outcome = container.querySelector<HTMLElement>('[data-outcome-path="sword"]')
+    expect(outcome).toBe(preparedOutcome)
+    expect(outcome?.dataset.outcomeVisible).toBe('true')
+    expect(outcome?.getAttribute('aria-hidden')).toBe('false')
+    expect(decisionPanel?.contains(outcome)).toBe(true)
+
+    act(() => vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.sword ?? 0))
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword.aftermath')
+    expect(container.querySelector('[data-choice-options="true"]')).toBe(
+      choiceOptionsBeforeSelection,
+    )
+    expect(container.querySelector('[data-outcome-path="sword"]')).not.toBeNull()
     act(() => notify(false))
     act(() => vi.advanceTimersByTime(20_000))
     expect(container.querySelector('[data-player-phase]')).toBeNull()
     act(() => notify(true))
-    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword')
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword.aftermath')
   })
 
   it('keeps the hero idle without interactive controls or story transitions', () => {

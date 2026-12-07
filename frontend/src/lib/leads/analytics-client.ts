@@ -2,13 +2,13 @@
 
 import type {LeadAttribution} from './contracts'
 import UAParser from 'ua-parser-js'
+import {postBrowserEvent} from '@portalshq/analytics/browser'
 
 const CONSENT_KEY = 'portals_analytics_consent'
 const TOUCH_KEY = 'portals_first_touch'
 const PERSON_KEY = 'portals_analytics_person_id'
 const DOMAIN_KEY = 'portals_company_domain'
 const ANON_KEY = 'portals_analytics_anon_id'
-const ALIAS_KEY = 'portals_analytics_alias_sent'
 const QUALIFICATION_BEHAVIOR_KEY = 'portals_qualification_behavior'
 const OS_CACHE_KEY = 'portals_analytics_os'
 const FORM_PARAMS_KEY = 'portals_form_params'
@@ -140,10 +140,8 @@ export function buildAttribution(
 }
 
 export function identifyAnalyticsPerson(personId: string, companyDomain = '') {
-  const previous = window.localStorage.getItem(PERSON_KEY)
   window.localStorage.setItem(PERSON_KEY, personId)
   if (companyDomain) window.localStorage.setItem(DOMAIN_KEY, companyDomain)
-  if (previous !== personId) ensureAnalyticsAlias(personId)
 }
 
 export function anonymousAnalyticsId(): string {
@@ -160,52 +158,16 @@ export function anonymousAnalyticsId(): string {
   return value
 }
 
-function ensureAnalyticsAlias(personId: string): void {
-  if (window.localStorage.getItem(ALIAS_KEY) === personId) return
-  window.localStorage.setItem(ALIAS_KEY, personId)
-  if (analyticsConsent() !== 'accepted') return
-  const anonId = anonymousAnalyticsId()
-  void postToMixpanel('$create_alias', {
-    distinct_id: anonId,
-    $device_id: anonId,
-    alias: personId,
-  })
-}
-
-async function postToMixpanel(
-  event: string,
-  properties: Record<string, unknown>,
-): Promise<void> {
-  if (!process.env.NEXT_PUBLIC_MIXPANEL_TOKEN) return
-  try {
-    await fetch('/api/analytics/track', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({event, properties}),
-      keepalive: true,
-    })
-  } catch {
-    // Analytics must never block navigation or form delivery.
-  }
-}
-
 export async function trackEvent(
   event: string,
   properties: Record<string, unknown> = {},
 ): Promise<void> {
   if (typeof window === 'undefined' || analyticsConsent() !== 'accepted') return
-  const personId = window.localStorage.getItem(PERSON_KEY)
-  const domain = window.localStorage.getItem(DOMAIN_KEY)
-  const anonId = anonymousAnalyticsId()
-  if (personId) ensureAnalyticsAlias(personId)
-  await postToMixpanel(event, {
-    distinct_id: personId || anonId,
-    person_id: personId || undefined,
-    company_domain: domain || undefined,
-    source_page: window.location.pathname,
-    $device_id: anonId,
-    $os: detectOS(),
-    ...properties,
+  await postBrowserEvent({
+    endpoint: '/api/analytics/track',
+    event,
+    collectionAllowed: () => analyticsConsent() === 'accepted',
+    properties: {...properties, anonymous_id: anonymousAnalyticsId(), source_page: window.location.pathname},
   })
 }
 

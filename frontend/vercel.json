@@ -6,6 +6,9 @@
     "app/api/builder/agent/route.ts": {
       "maxDuration": 300
     },
+    "app/api/internal/leads/retry/route.ts": {
+      "maxDuration": 60
+    },
     "app/api/**/route.ts": {
       "maxDuration": 10
     }

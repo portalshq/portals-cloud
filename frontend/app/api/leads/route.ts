@@ -96,9 +96,6 @@ function productionConfigurationError(request: LeadRequest): string | null {
   ) {
     required.push('LEADS_NOTIFICATION_EMAIL')
   }
-  if (request.consent.analytics) {
-    required.push('MIXPANEL_PROJECT_TOKEN')
-  }
   const missing = required.filter((name) => !process.env[name])
   return missing.length ? `Lead operations are missing: ${missing.join(', ')}` : null
 }

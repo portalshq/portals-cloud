@@ -7,6 +7,7 @@ import { InteractiveSimulation } from './InteractiveSimulation'
 import { HeroMotionSlot } from './HeroMotion'
 import { InteractiveHero } from './CinematicHero'
 import styles from './InteractiveHero.module.css'
+import { cn } from '@/lib/utils'
 
 type ExperienceShowcaseProps = {
   id?: string
@@ -48,11 +49,17 @@ export function ExperienceShowcase({
     <section
       id={id}
       data-header-theme="light"
-      className="relative z-10 h-[100svh] py-fluid-[76,106] pb-0 text-white"
+      className={cn(
+        'relative z-10 py-fluid-[76,106] pb-0 text-white',
+        interactiveHero ? styles.showcaseSection : 'h-[100svh]',
+      )}
     >
-      <div className="ui-grid h-auto min-h-full">
-        <div className="relative ui-grid grid-rows-[auto_1fr] p-0 col-span-full h-auto">
-          <div className="xl:flex z-[100] max-h-min top-0 col-span-full max-w-[42em] flex flex-col gap-y-fluid-[20,32] md:col-span-10">
+      <div className={cn('ui-grid', interactiveHero ? styles.showcaseGrid : 'h-auto min-h-full')}>
+        <div className={interactiveHero ? styles.showcaseFullBleed : "relative ui-grid grid-rows-[auto_1fr] p-0 col-span-full h-auto"}>
+          <div className={cn(
+            "xl:flex z-[100] max-h-min top-0 col-span-full max-w-[42em] flex flex-col gap-y-fluid-[20,32] md:col-span-10",
+            interactiveHero ? styles.showcaseCopy : undefined
+          )}>
             <p className="flex col-span-full items-center gap-x-10 t-m2">
               <span className="leading-[1.3rem]">{contextLabel}</span>
             </p>
@@ -61,7 +68,7 @@ export function ExperienceShowcase({
             {(primaryCta || secondaryCta || footnote) ? (
               <div className="col-span-full flex flex-col gap-20 lg:col-span-10 lg:justify-between xl:-col-end-13">
                 {footnote ? <p className="t-p-sm-sans text-white">{footnote}</p> : null}
-                <div className="absolute flex flex-wrap items-center gap-20">
+                <div className={cn('flex flex-wrap items-center gap-20', interactiveHero ? 'absolute' : 'absolute')}>
                   {secondaryCta ? (
                     <CTAButton
                       href={secondaryCta.href}
@@ -87,7 +94,7 @@ export function ExperienceShowcase({
             ) : null}
           </div>
 
-          <div ref={ref} className={interactiveHero ? styles.showcaseFullBleed : 'col-span-full h-auto min-h-0 lg:col-start-13'}>
+          <div ref={ref} className={interactiveHero ? styles.showcaseMedia : 'col-span-full h-auto min-h-0 lg:col-start-13'}>
             {interactiveHero ? <InteractiveHero embedded /> : inView
               ? scenario
                 ? <InteractiveSimulation scenario={scenario} sequenceSteps={sequenceSteps} />

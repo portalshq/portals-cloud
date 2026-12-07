@@ -39,7 +39,7 @@ Preserve `crm_external_records` as the local Apollo-ID ledger and `crm_outbox` f
 
 Do not enable Apollo `run_dedupe` when creating contacts. It can match on non-email data and overwrite a different person. Application email identity plus the local ID ledger provide the safe deduplication boundary.
 
-Mixpanel analytics is consent-gated and separate from CRM. Client identifiers/attribution support analytics only; do not use them as CRM identity.
+Segment analytics through `@portalshq/analytics` is consent-gated and separate from CRM. Client identifiers/attribution support analytics only; do not use them as CRM identity.
 
 ### Progressive qualification fields
 
@@ -240,7 +240,7 @@ Reserve 25% of eligible, never-contacted accounts as a stratified account-level 
 
 Vercel invokes `/api/internal/leads/retry` daily at 00:00 UTC on the free-plan schedule. New room events also request an in-process outbox run; the daily cron remains the durable retry path. Lead and CRM outboxes are leased and retried; inspect their `last_error`, correct the configuration, and move the affected row to `retry` to replay it. Raw encrypted submissions are redacted after 30 days once the intake outbox completes. The opaque profile cookie expires after 90 days.
 
-Mixpanel starts only after analytics consent. Do not send identity, messages, application answers, or workflow descriptions to browser analytics.
+Segment browser analytics starts only after analytics consent. Do not send identity, messages, application answers, or workflow descriptions to browser analytics.
 
 ## Paid-pilot continuation constraints
 

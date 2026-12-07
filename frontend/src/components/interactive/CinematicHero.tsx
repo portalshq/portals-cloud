@@ -133,13 +133,9 @@ export function CinematicHero({
 
         {hasMediaSlot && (
           <div className={cn(styles.mediaFrame, 'lg:pt-[var(--Header-h)]')}>
-            {mediaVisible ? (
-              interactive ? (
-                <HeroSceneExperience scene={interactive} visible={mediaVisible} />
-              ) : (
-                preview
-              )
-            ) : null}
+            {interactive ? (
+              <HeroSceneExperience scene={interactive} visible={mediaVisible} />
+            ) : mediaVisible ? preview : null}
             {/* <div className="interactive-stage overflow-hidden">
               <div className="flex items-center justify-between gap-12 border-b border-white/15 px-20 py-14">
                 <span className="t-p-sm-sans text-white">{simulation.scenario.statusLabel}</span>
@@ -492,98 +488,130 @@ function voteCount(path: HeroPath, selectedPath: HeroPath | null): number {
   return HERO_DEMO_AUDIENCE.baseVotes[path] + (selectedPath === path ? 1 : 0)
 }
 
-function HeroChoice({
+function HeroDecisionPanel({
   state,
   onSelect,
 }: {
   readonly state: HeroControllerState
   readonly onSelect: (path: HeroPath) => void
 }) {
-  if (
-    state.phase !== 'choice' ||
-    state.path !== null ||
-    state.visualState !== 'world'
-  ) {
-    return null
-  }
+  const selectedPath = state.path
+  const isChoicePhase = state.phase === 'choice'
+  const showChoiceOptions =
+    isChoicePhase && (selectedPath !== null || state.visualState === 'world')
+  const showOutcome =
+    selectedPath !== null && state.phase !== 'choice' && state.phase !== 'world'
+  const prepareOutcome =
+    selectedPath !== null && state.phase !== 'world'
+
+  const showPanel = showChoiceOptions || showOutcome
 
   return (
-    <fieldset className={styles.choice}>
-      <legend>Choose his path</legend>
-      <p className={styles.choiceHint}>
-        Chat votes
-      </p>
-      <div className={styles.choiceOptions}>
-        <button
-          type="button"
-          className={styles.choiceButton}
-          aria-pressed={state.path === 'sword'}
-          onClick={() => onSelect('sword')}
+    <div
+      className={styles.choice}
+      data-decision-visible={showPanel}
+      aria-hidden={!showPanel}
+      data-path={selectedPath}
+      data-phase={state.phase}
+      data-selection-phase={selectedPath ? 'resolved' : 'open'}
+    >
+      <fieldset
+        className={styles.choiceControls}
+        disabled={!showChoiceOptions || selectedPath !== null}
+        data-choice-visible={showChoiceOptions}
+      >
+        <legend>Choose his path</legend>
+        <p className={styles.choiceHint}>Chat votes</p>
+        <div
+          className={styles.choiceOptions}
+          data-choice-options="true"
+          data-selected-path={selectedPath ?? undefined}
+          data-choice-closed={showOutcome}
         >
-          <span className={styles.choiceIcon} aria-hidden="true"><img src={cdnImageUrl('sword-choice.png')} alt="" /></span>
-          <span className={styles.choiceLabel}>The sword</span>
-          <span className={styles.voteCount}>
-            {voteCount('sword', state.path)} choosing
-          </span>
-          <span className={styles.voteBar} style={{ '--vote-share': '56%' } as CSSProperties} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className={styles.choiceButton}
-          aria-pressed={state.path === 'shield'}
-          onClick={() => onSelect('shield')}
-        >
-          <span className={styles.choiceIcon} aria-hidden="true"><img src={cdnImageUrl('shield-choice.png')} alt="" /></span>
-          <span className={styles.choiceLabel}>The shield</span>
-          <span className={styles.voteCount}>
-            {voteCount('shield', state.path)} choosing
-          </span>
-          <span className={styles.voteBar} style={{ '--vote-share': '44%' } as CSSProperties} aria-hidden="true" />
-        </button>
+          {([
+            ['sword', 'The sword', '56%'],
+            ['shield', 'The shield', '44%'],
+          ] as const).map(([path, label, share]) => (
+            <button
+              key={path}
+              type="button"
+              className={styles.choiceButton}
+              aria-pressed={selectedPath === path}
+              data-option={path}
+              data-selected={selectedPath === path}
+              onClick={() => onSelect(path)}
+            >
+              <span className={styles.choiceIcon} aria-hidden="true"><img src={cdnImageUrl(`${path}-choice.png`)} alt="" /></span>
+              <span className={styles.choiceLabel}>{label}</span>
+              <span className={styles.voteCount}>{voteCount(path, selectedPath)} choosing</span>
+              <span className={styles.voteBar} style={{ '--vote-share': share } as CSSProperties} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className={styles.outcomeSizer} aria-hidden="true" inert>
+        {(['sword', 'shield'] as const).flatMap((path) =>
+          [true, false].map((transforming) => (
+            <HeroOutcomeContent key={`${path}-${transforming}`} path={path} transforming={transforming} joined />
+          )),
+        )}
       </div>
-
-    </fieldset>
+      {prepareOutcome && selectedPath ? (
+        <div
+          className={styles.outcome}
+          data-outcome-path={selectedPath}
+          data-outcome-visible={showOutcome}
+          aria-hidden={!showOutcome}
+        >
+          <HeroOutcomeContent
+            path={selectedPath}
+            transforming={state.phase === selectedPath}
+            joined={state.resolution === 'audience'}
+          />
+        </div>
+      ) : null}
+    </div>
   )
 }
 
-function HeroOutcome({ state }: { readonly state: HeroControllerState }) {
-  if (!state.path || state.phase === 'world' || state.phase === 'choice') {
-    return null
-  }
-
-  const transforming = state.phase === 'sword' || state.phase === 'shield'
-  const isSword = state.path === 'sword'
+function HeroOutcomeContent({
+  path,
+  transforming,
+  joined,
+}: {
+  readonly path: HeroPath
+  readonly transforming: boolean
+  readonly joined: boolean
+}) {
+  const isSword = path === 'sword'
 
   return (
-    <div className={styles.outcome} data-outcome-path={state.path}>
-      <div className={styles.outcomeContent}>
-        <span className={styles.outcomeIcon} aria-hidden="true">
-          {isSword ? <img src={cdnImageUrl('sword-choice.png')} alt="" /> : <img src={cdnImageUrl('shield-choice.png')} alt="" />}
-        </span>
-        <div className={styles.outcomeResult}>
-          <p className={styles.outcomeLabel}>
-            {transforming ? 'Audience locked in' : 'Story consequence'}
-          </p>
-          <p className={styles.outcomeTitle}>
-            {transforming
-              ? isSword
-                ? 'The path of the sword.'
-                : 'The path of the shield.'
-              : isSword
-                ? 'The knight gazes into the mouth of danger.'
-                : 'The knight joins the village guard.'}
-          </p>
-          <div className={styles.resolvedVotes} aria-label="Resolved audience response">
-            <span data-selected={isSword}>
-              Sword {voteCount('sword', state.path)}
-            </span>
-            <span data-selected={!isSword}>
-              Shield {voteCount('shield', state.path)}
-            </span>
-            {state.resolution === 'audience' ? <strong>You joined</strong> : null}
-          </div>
+    <div className={styles.outcomeContent}>
+      <span className={styles.outcomeIcon} aria-hidden="true">
+        <img src={cdnImageUrl(`${path}-choice.png`)} alt="" />
+      </span>
+      <div className={styles.outcomeResult}>
+        <p className={styles.outcomeLabel}>
+          {transforming ? 'Audience locked in' : 'Story consequence'}
+        </p>
+        <p className={styles.outcomeTitle}>
+          {transforming
+            ? isSword
+              ? 'The path of the sword.'
+              : 'The path of the shield.'
+            : isSword
+              ? 'Our hero gazes into the mouth of danger.'
+              : 'Artie joins the village guard.'}
+        </p>
+        <div className={styles.resolvedVotes} aria-label="Resolved audience response">
+          <span data-selected={isSword}>
+            Sword {voteCount('sword', path)}
+          </span>
+          <span data-selected={!isSword}>
+            Shield {voteCount('shield', path)}
+          </span>
+          {joined ? <strong>You joined</strong> : null}
         </div>
-        <div></div>
       </div>
     </div>
   )
@@ -680,8 +708,9 @@ function HeroExperience({
         <li data-active={visualPhase.includes('aftermath') || visualPhase.endsWith('.end')}>Story consequences</li>
         {/* <li data-active={visualPhase.startsWith('aftermath-')}>Persistent state</li> */}
       </ol>}
-        {!idleOnly && <HeroChoice state={state} onSelect={onSelect} />}
-        {!idleOnly && <HeroOutcome state={state} />}
+        {!idleOnly ? (
+          <HeroDecisionPanel state={state} onSelect={onSelect} />
+        ) : null}
         {/* <p className={styles.storyStatus} aria-hidden="true">
           {statusText(state)}
         </p> */}

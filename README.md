@@ -102,6 +102,10 @@ For local clip playback debugging, set `NEXT_PUBLIC_AVAL_DEBUG=true` in
 `frontend/.env.local`; see
 [docs/hero-motion-debugging.md](docs/hero-motion-debugging.md).
 
+The `/interactive` landing page uses a separate muted, inline hero video
+(`group_hands.mp4`) from the public CDN. Its existing `group_hands.png` artwork
+is the video poster and remains visible when reduced motion disables playback.
+
 ## Infra target
 
 Kubernetes-first on **Linode (LKE)**, CDN/edge on **Akamai**. Rationale in
@@ -134,9 +138,11 @@ Open `/account` to build and play a private interactive program without signing 
 
 - Apply `frontend/migrations/018_channel_app_builder.sql` to the application database before enabling traffic. Set `LEADS_DATABASE_URL` and `LEADS_HASH_KEY`. The database owns the credit ledger, one-active-build rule, and daily build cap (`BUILDER_DAILY_BUILD_LIMIT`).
 - The server uses AI SDK tools to produce validated branching scene documents, not executable code. Google is the default for text, image, and video tools. Configure server-only providers and keys using `frontend/.env.example`. `BUILDER_DRY_RUN=true` uses deterministic fixtures in development; it still needs a migrated test database.
-- Accounts start with 500 credits. Prototypes use 5 credits, optional production media uses 20 for an image or 80 for a video, and publishing a reviewed version uses 100. Set the two builder Stripe Price IDs to enable top-ups; the existing signed webhook grants credits once per paid Checkout session.
-- Publishing produces a public, unlisted playback URL. It does not register a Channels deployment or start a synchronized broadcast. Studio funnel interactions use the existing consent-gated browser analytics client, while the database records authoritative build, claim, publish, and purchase events.
-- Run `npm run test:builder --workspace=frontend`. Set `BUILDER_TEST_DATABASE_URL` to a **disposable** database with migration 018 applied to run the PostgreSQL and magic-link integration tests.
+- Accounts start with 500 credits. Prototypes use 5 credits, optional production media uses 20 for an image or 80 for a video, and publishing is free. Set the two builder Stripe Price IDs to enable top-ups; the existing signed webhook grants credits once per paid Checkout session.
+- Studio no longer creates legacy watch URLs on publish; existing links still work. Migration `021` adds version-scoped Channels release requests. Leave the feature disabled until a trusted release worker and Channels promotion are deployed. Migration `019` retains new publication audit metadata; it does not backfill previous releases.
+- Frontend browser, lead and PX analytics use `@portalshq/analytics` and Segment. Set server-only `SEGMENT_SERVER_WRITE_KEY` and a UTC `ANALYTICS_START_AT` for the lead outbox cutover. Browser events are best effort and opt-in. Migration `020` adds durable delivery of new authenticated builder events for opted-in users; the existing authenticated retry job drains up to ten due events per invocation. Configure its cadence for the expected event volume. Anonymous server events remain local. No historical replay or dual delivery is enabled.
+- Run `npm run test:builder --workspace=frontend`. Set `BUILDER_TEST_DATABASE_URL` to a **disposable** database with the account and builder migrations through `021` applied.
+- The [program release design](docs/channel-program-releases.md) describes GitHub-backed bundles, metered full-app previews and Channels promotion. The bundle validator is available; these workflows are not connected to Studio yet.
 
 ## Marketing lead qualification
 

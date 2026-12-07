@@ -1,5 +1,25 @@
 import { Registry, type Identity, type Observation, type Properties, type Sink } from "./index.js";
 import { randomId } from "./random-id.js";
+
+/** First-party transport for hosts migrating an existing event catalog. */
+export async function postBrowserEvent(options: {
+  endpoint: string;
+  event: string;
+  properties: Readonly<Record<string, unknown>>;
+  collectionAllowed: () => boolean;
+}): Promise<void> {
+  if (!options.collectionAllowed()) return;
+  try {
+    await fetch(options.endpoint, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({event: options.event, properties: options.properties}),
+      keepalive: true,
+    });
+  } catch {
+    // Browser observations are best effort and must not block host actions.
+  }
+}
 export interface IdentityStorage { get(): string | null; set(id: string): void; clear(): void }
 export interface ClientOptions { registry: Registry; sink: Sink; collectionAllowed?: () => boolean; storage?: IdentityStorage; maxQueue?: number; batchSize?: number; onDrop?: (count: number) => void }
 /** The application owns policy, identity verification, and adapter lifecycle. */

@@ -20,13 +20,6 @@ const identityContext: KnownLeadContext = {
 }
 
 test('progressive form validates, preserves navigation/drafts, and submits accessible explainable results', async (t) => {
-  const previousToken = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN
-  process.env.NEXT_PUBLIC_MIXPANEL_TOKEN = 'test-token'
-  t.after(() => {
-    if (previousToken === undefined)
-      delete process.env.NEXT_PUBLIC_MIXPANEL_TOKEN
-    else process.env.NEXT_PUBLIC_MIXPANEL_TOKEN = previousToken
-  })
   const dom = new JSDOM('<div id="root"></div>', {
     url: 'https://portals.test/assessment?utm_source=email',
     pretendToBeVisual: true,

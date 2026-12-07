@@ -1260,7 +1260,7 @@ export function VCS({
       <section className="saga-front-hero relative isolate min-h-screen flex items-center overflow-x-clip" data-header-theme="light" data-slice-type="hero" data-slice-variation="default">
         <div className="pointer-events-none z-[-10]" aria-hidden="true">
           <img src="/images/vcs/components/creative-production-model-relaxed-transparent-4k.png" alt=""
-            className="hidden lg:block absolute h-full left-[calc(18%-12rem)] xl:right-[calc(18%-6rem)] top-[57%] scale-[200%] object-cover" />
+            className="hidden md:block absolute h-full left-[calc(18%-12rem)] xl:right-[calc(18%-6rem)] top-[57%] scale-[200%] object-cover" />
         </div>
         {/* <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,8,13,.96)_0%,rgba(3,8,13,.82)_32%,rgba(3,8,13,.22)_68%,rgba(3,8,13,.10)_100%)]" />
           <div className="absolute inset-x-sms bottom-[36svh] hidden items-center gap-12 border-t border-white/50 pt-10 t-m2 text-white md:flex">
@@ -1269,26 +1269,27 @@ export function VCS({
             <span className="ml-auto">REFERENCE → HISTORY → DELIVERY</span>
           </div> */}
         <div className="relative z-10 ui-grid w-full my-auto gap-y-[max(var(--spacing-sgs),12.5svh)] pt-[max(var(--spacing-Header-h))] pb-sms text-white">
-          <div className="col-span-full space-y-30 col-start-[-1]">
-            <h1 ref={heroHeadingRef} className="max-w-[12.725em] text-balance t-d2-sans">
+          <div className="col-span-full space-y-30 md:justify-self-end md:col-[-1]">
+            <h1 ref={heroHeadingRef} className="lg:max-w-[12.725em] text-balance t-d2-sans">
               scale{' '}
               <strong className="t-d2-serif">creative media production</strong>{' '}
               <br />without the overhead
             </h1>
-            <p className="t-h3-sans max-w-[24.5ch]">Ship campaigns faster, cut production costs, and keep every asset traceable from concept to delivery.</p>
-            <p className="t-p-sm-sans max-w-[52ch]">
+            <p className="t-h3-sans max-w-[24.5ch] text-balance">Ship campaigns faster, cut production costs, and keep every asset traceable from concept to delivery.</p>
+            <p className="t-p-sm-sans max-w-[52ch] text-balance">
               Discover the bottlenecks costing you time, output, and margin in 4 minutes. Receive personalized recommendations.
             </p>
-            <div className="saga-hero-assess grid grid-cols-[max-content_max-content] gap-30">
+            <div className="saga-hero-assess grid sm:grid-cols-[max-content_max-content] gap-30">
+              <CTAButton className="max-sm:order-2"
+              href="/use-cases" appearance="plain" analyticsLabel="Explore Use Cases" analyticsIntent="education">
+                Explore use cases
+              </CTAButton>
               <CTAButton
                 href="/assessment"
                 analyticsLabel="Assess Your Workflow"
                 analyticsIntent="assessment"
               >
-                Audit my workflow
-              </CTAButton>
-              <CTAButton href="/use-cases" appearance="plain" analyticsLabel="Explore Use Cases" analyticsIntent="education">
-                Explore use cases
+                Evaluate my production workflow
               </CTAButton>
             </div>
           </div>

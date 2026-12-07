@@ -1,6 +1,6 @@
 import {after, NextResponse} from 'next/server'
 import {installerForPlatform, type InstallerPlatform} from '../telemetry-config'
-import {recordUniquePxEvent, sendPxTelemetryToMixpanel, type PxTelemetryProperties} from '@/lib/px-telemetry'
+import {recordUniquePxEvent, sendPxTelemetry, type PxTelemetryProperties} from '@/lib/px-telemetry'
 
 export const runtime = 'nodejs'
 
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   if (anonymousId) {
     try {
       const inserted = await recordUniquePxEvent('download', properties)
-      if (inserted) after(() => sendPxTelemetryToMixpanel('download', properties))
+      if (inserted) after(() => sendPxTelemetry('download', properties))
     } catch (error) {
       console.error('PX download telemetry could not be recorded:', error)
     }

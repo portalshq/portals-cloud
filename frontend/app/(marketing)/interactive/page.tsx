@@ -27,6 +27,7 @@ import { cdnImageUrl } from '@/lib/cdn'
 import { SocialDynamicsGrid } from '@/components/interactive/SocialDynamicsGrid'
 import { cn } from '@/lib/utils'
 import { Capabilities } from '@/components/interactive/Capabilities'
+import { HeroPathRoot } from '@/components/interactive/HeroPathState'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Portals Interactive — Create Live Entertainment Your Audience Can Change | portals',
@@ -66,6 +67,7 @@ export default function InteractiveLandingPage() {
         }
       `}</style>
       <main className="relative z-(--z-main) text-white">
+        <HeroPathRoot className="relative z-(--z-main) text-white">
         <div className="pointer-events-none h-0 w-full" aria-hidden="true" data-webgl-marker="scrollFrom" data-webgl-position="0" data-webgl-easing="easeInOut" />
         <div className="pointer-events-none h-0 w-full" aria-hidden="true" data-webgl-marker="scrollTo" data-webgl-position="0.96" />
         
@@ -81,12 +83,21 @@ export default function InteractiveLandingPage() {
           </div>
 
           <div className="absolute z-[21] inset-0 bg-gradient-to-t from-black/70 from-10% to-transparent to-100% pointer-events-none" />
-          <img
-            src={cdnImageUrl('group_hands.png')}
-            alt=""
+          <video
+            poster={cdnImageUrl('group_hands.png')}
+            autoPlay
+            muted
+            playsInline
+            preload="none"
             aria-hidden="true"
-            className="absolute z-20 h-full w-full object-[45%_0] object-cover"
-          />
+            className="pointer-events-none absolute z-20 h-full w-full object-[45%_0] object-cover"
+          >
+            <source
+              src={cdnImageUrl('group_hands.mp4')}
+              type="video/mp4"
+              media="(prefers-reduced-motion: no-preference)"
+            />
+          </video>
           <CinematicHero
             {...INTERACTIVE_LANDING_CONTENT.hero}
             className="md:self-end"
@@ -115,9 +126,7 @@ export default function InteractiveLandingPage() {
 
         <SocialDynamicsGrid />
 
-        <Capabilities />
-
-        <ExperienceShowcase
+        {/* <ExperienceShowcase
           id="experience-proof"
           contextLabel={INTERACTIVE_LANDING_CONTENT.proof.contextLabel}
           headline={INTERACTIVE_LANDING_CONTENT.proof.headline}
@@ -134,7 +143,28 @@ export default function InteractiveLandingPage() {
             label: 'Launch an interactive pilot — $1,500',
             analyticsIntent: 'interactive_pilot',
           }}
-        />
+        /> */}
+
+          {/* <ExperienceShowcase
+            id="experience-showcase"
+            interactiveHero
+            {...HOMEPAGE_CONTENT.showcase}
+          /> */}
+
+          <ProcessSteps
+            id="how-it-works"
+            contextLabel={INTERACTIVE_LANDING_CONTENT.howItWorks.contextLabel}
+            headline={INTERACTIVE_LANDING_CONTENT.howItWorks.headline}
+            description={INTERACTIVE_LANDING_CONTENT.howItWorks.description}
+            steps={HOMEPAGE_PROCESS_STEPS}
+            cta={{
+              href: '/account',
+              label: 'Launch your channel',
+              analyticsIntent: 'launch_channel',
+            }}
+          />
+
+          <Capabilities className="pb-fluid-[76,106]" />
 
           <section
             data-header-theme="light"
@@ -161,25 +191,33 @@ export default function InteractiveLandingPage() {
               </div>
             </div>
           </section>
-
-          <ProcessSteps
-            id="how-it-works"
-            contextLabel={INTERACTIVE_LANDING_CONTENT.howItWorks.contextLabel}
-            headline={INTERACTIVE_LANDING_CONTENT.howItWorks.headline}
-            description={INTERACTIVE_LANDING_CONTENT.howItWorks.description}
-            steps={HOMEPAGE_PROCESS_STEPS}
-            cta={{
-              href: '/account',
-              label: 'Launch your channel',
-              analyticsIntent: 'launch_channel',
-            }}
-          />
         
+        <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[64,96]">
+            <div className="col-span-full space-y-16 lg:col-span-14">
+              <p className="t-m2 text-white">Why formats scale</p>
+              <h2 className="t-d2-sans max-w-[14em] text-balance">
+                Three systems combined behind every repeatable format.
+              </h2>
+            </div>
+            <div className="col-span-full grid grid-cols-1 gap-20 lg:grid-cols-3">
+              {PLATFORM_PILLARS.map((pillar: any) => (
+                <article key={pillar.index} className="border-t border-white/25 pt-20 space-y-12">
+                  <p className="flex items-center gap-x-8 t-m2 text-white">
+                    <span aria-hidden="true" className="size-8 bg-[var(--interactive-coral)]" />
+                    <span>{pillar.index}</span>
+                  </p>
+                  <h3 className="t-h3-sans text-white">{pillar.title}</h3>
+                  <p className="t-p-sans text-white">{pillar.description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
           <section
             data-header-theme="light"
-            className="relative z-10 py-fluid-[76,106] text-white"
+            className="relative z-10 mx-sms mt-fluid-[76,106] bg-white/12 rounded-[2em] text-white"
           >
-            <div className="ui-grid gap-y-30">
+            <div className="ui-grid pt-sms pb-fluid-[32,64] gap-y-30">
               <div className="col-span-full space-y-20">
 
                 <h2 className="t-d2-sans max-w-[15em] text-balance">
@@ -208,7 +246,7 @@ export default function InteractiveLandingPage() {
                   {INTERACTIVE_LANDING_CONTENT.finalCta?.primaryCta.label}
                 </CTAButton>
               </div>
-              <div className="col-span-full grid grid-cols-1 gap-20 lg:grid-cols-2">
+              <div className="col-span-full grid grid-cols-1 gap-[4rem] lg:grid-cols-2">
                 {INTERACTIVE_USE_CASES.map((item) => (
                   <article
                     key={item.index}
@@ -216,41 +254,22 @@ export default function InteractiveLandingPage() {
                   >
                     <div className="flex items-center gap-x-8">
                       <span aria-hidden="true" className="size-8 bg-[var(--interactive-coral)]" />
-                      <span className="t-m2 text-white">{item.index} · {item.segment}</span>
+                      <span className="t-m3">{item.segment}</span>
                     </div>
-                    <h3 className="t-h3-sans text-white">{item.headline}</h3>
-                    <p className="t-p-sans text-white">{item.proposition}</p>
-                    <p className="t-p-sm-sans text-white">Example: {item.exampleApplication}</p>
+                    <h3 className="t-h3-sans">{item.headline}</h3>
+                    {/* <p className="t-p-sans">{item.proposition}</p> */}
+                    <p className="t-p-sm-sans">( {item.exampleApplication} )</p>
                   </article>
                 ))}
               </div>
             </div>
           </section>
 
-          <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[64,96]">
-            <div className="col-span-full space-y-16 lg:col-span-14">
-              <p className="t-m2 text-white">Why formats scale</p>
-              <h2 className="t-d2-sans max-w-[14em] text-balance">
-                Three systems combined behind every repeatable format.
-              </h2>
-            </div>
-            <div className="col-span-full grid grid-cols-1 gap-20 lg:grid-cols-3">
-              {PLATFORM_PILLARS.map((pillar: any) => (
-                <article key={pillar.index} className="border-t border-white/25 pt-20 space-y-12">
-                  <p className="flex items-center gap-x-8 t-m2 text-white">
-                    <span aria-hidden="true" className="size-8 bg-[var(--interactive-coral)]" />
-                    <span>{pillar.index}</span>
-                  </p>
-                  <h3 className="t-h3-sans text-white">{pillar.title}</h3>
-                  <p className="t-p-sans text-white">{pillar.description}</p>
-                </article>
-              ))}
-            </div>
-          </section>
+          
 
-          <ProductFeature {...HOMEPAGE_CONTENT.productionFeature} />
+          {/* <ProductFeature {...HOMEPAGE_CONTENT.productionFeature} /> */}
 
-          <section
+          {/* <section
             id="offer"
             data-header-theme="light"
             className="relative z-10 py-fluid-[76,106] text-white"
@@ -326,7 +345,7 @@ export default function InteractiveLandingPage() {
                 </div>
               </div>
             </div>
-          </section>
+          </section> */}
 
           <section
             id="faq"
@@ -335,7 +354,6 @@ export default function InteractiveLandingPage() {
           >
             <div className="ui-grid gap-y-fluid-[30,52]">
               <div className="col-span-full mx-auto max-w-3xl space-y-16 lg:text-center">
-                <p className="t-m2 text-white">Confidence before purchase</p>
                 <h2 className="t-d2-sans text-balance">Frequently asked questions</h2>
               </div>
               <Faq faqs={[...INTERACTIVE_FAQS]} />
@@ -343,25 +361,25 @@ export default function InteractiveLandingPage() {
           </section>
 
 
-        <div className="flex max-lg:flex-col items-stretch gap-sms max-w-[80%] mx-auto">
+        <div className="flex max-lg:flex-col items-stretch gap-sms max-w-[80%] mx-auto pb-fluid-[76,106]">
           <CrossAwarenessStrip placement={CROSS_AWARENESS_PLACEMENTS.interactiveLanding} />
           <CrossAwarenessStrip placement={CROSS_AWARENESS_PLACEMENTS.productionPlatform} />
         </div>
 
-        <ConversionCTA
+        {/* <ConversionCTA
           contextLabel={INTERACTIVE_LANDING_CONTENT.finalCta.contextLabel}
           headline={INTERACTIVE_LANDING_CONTENT.finalCta.headline}
           description={INTERACTIVE_LANDING_CONTENT.finalCta.description}
           primaryCta={INTERACTIVE_LANDING_CONTENT.finalCta.primaryCta}
           secondaryCta={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta}
-        />
+        /> */}
 
         <section 
             id="interactive-final-cta"
             data-header-theme="light"
             className="relative flex flex-col items-center gap-20 z-10 max-w-[85%] py-fluid-[76,106] text-white mx-auto">
-          <h2 className="t-global-cta_heading text-center">ready to build the future of entertainment?</h2>
-          <p className="t-p-lg-sans">deploy interactive channels for global audiences.</p>
+          <h2 className="t-global-cta_heading text-center">Ready to build the future of entertainment?</h2>
+          <p className="t-p-lg-sans">Launch interactive channels for global audiences.</p>
           <CTAButton
             href="/interactive/pilot"
             appearance="interactive"
@@ -371,6 +389,7 @@ export default function InteractiveLandingPage() {
               Launch your channel
           </CTAButton>
         </section>
+      </HeroPathRoot>
       </main>
     </>
   )

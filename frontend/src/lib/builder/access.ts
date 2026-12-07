@@ -29,7 +29,9 @@ export function setSandbox(response: NextResponse) {
   })
   return response
 }
-export const accountOwner = (id: string): Owner => ({key: `account:${id}`, anonymous: false})
+export const accountOwner = (id: string, actorUserId?: string): Owner => ({
+  key: `account:${id}`, anonymous: false, ...(actorUserId ? {actorUserId} : {}),
+})
 export async function actor(request: NextRequest, accountId?: string, permission: 'read' | 'write' | 'billing' = 'read') {
   const user = await currentApplicationUser(request.cookies.get(APP_SESSION_COOKIE)?.value)
   if (user) {
@@ -40,7 +42,7 @@ export async function actor(request: NextRequest, accountId?: string, permission
       if (permission === 'billing' && account.role !== 'owner' && account.role !== 'admin') {
         throw new BuilderError(403, 'forbidden', 'Only account owners and admins can manage billing or publish.')
       }
-      return {owner: accountOwner(account.id), account, user}
+      return {owner: accountOwner(account.id, user.id), account, user}
     }
     if (accountId || permission === 'billing') {
       throw new BuilderError(403, 'forbidden', 'You do not have access to this account.')

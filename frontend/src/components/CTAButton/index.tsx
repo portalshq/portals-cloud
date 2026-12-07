@@ -48,8 +48,8 @@ const sizeClasses = {
 }
 
 const appearanceClasses = {
-  default: `w-fit border border-white/60 bg-white/8 backdrop-blur-[1.2px] text-white hover:bg-white/20 hover:border-white/90 duration-119`,
-  plain: `gap-x-9 w-fit px-0 md:px-12 underline decoration-2 text-white underline-offset-4`,
+  default: `w-fit border border-white/60 bg-white/8 backdrop-blur-[1.2px] hover:bg-white/20 hover:border-white/90 duration-119`,
+  plain: `gap-x-9 w-fit px-0 md:px-12 underline decoration-2 underline-offset-4`,
   interactive: cn(
     "relative w-fit px-24 normal-case tracking-tight rounded-button!",
   "transition-[box-shadow,background-color] duration-210",

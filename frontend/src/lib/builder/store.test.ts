@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {afterAll, describe, expect, it, vi} from 'vitest'
 import {leadPool} from '@/lib/leads/store'
 import {configSchema, type Program} from './spec'
-import {changeProgram, claimWorkspace, creditPurchase, failBuild, meter, publicProgram, readAsset, reserveBuild, saveAsset, saveProgram, workspace} from './store'
+import {changeProgram, claimWorkspace, creditPurchase, failBuild, meter, publicationHistory, publicProgram, readAsset, reserveBuild, saveAsset, saveProgram, workspace} from './store'
 
 // Use a disposable, migrated database; never fall back to a developer's lead DB.
 const database = process.env.BUILDER_TEST_DATABASE_URL
@@ -57,9 +57,9 @@ describe.skipIf(!database)('builder PostgreSQL invariants', () => {
     await expect(workspace(sandbox)).rejects.toMatchObject({status: 401})
     expect(await readAsset(asset.id, sandbox)).toBeUndefined()
     expect((await workspace(account)).programs[0].version).toBe(1)
-    await changeProgram(account, draft.id, 'publish', 1)
-    await changeProgram(account, draft.id, 'publish', 1)
-    expect((await workspace(account)).credits).toBe(400)
+    await changeProgram(account, draft.id, 'publish', 1, 'test-creator')
+    await changeProgram(account, draft.id, 'publish', 1, 'test-creator')
+    expect((await workspace(account)).credits).toBe(500)
     expect(await readAsset(asset.id)).toMatchObject({mime: 'image/png'})
     expect(await readAsset(privateAsset.id)).toBeUndefined()
     expect((await publicProgram(draft.id))?.assetMime).toEqual({[asset.id]: 'image/png'})
@@ -68,6 +68,9 @@ describe.skipIf(!database)('builder PostgreSQL invariants', () => {
     await expect(changeProgram(account, draft.id, 'publish', 1)).rejects.toMatchObject({code: 'version_conflict'})
     await expect(saveProgram(account, iteration, 1)).rejects.toMatchObject({code: 'version_conflict'})
     expect((await publicProgram(draft.id))?.program.spec.title).toBe('Mystery')
+    await changeProgram(account, draft.id, 'publish', 2, 'test-creator')
+    expect((await publicationHistory(account, draft.id)).map(entry => entry.version)).toEqual([2, 1])
+    expect(await publicationHistory(otherAccount, draft.id)).toEqual([])
     await changeProgram(account, draft.id, 'archive')
     expect(await publicProgram(draft.id)).toBeUndefined()
     expect(await readAsset(asset.id)).toBeUndefined()

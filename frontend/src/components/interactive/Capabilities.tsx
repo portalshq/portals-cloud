@@ -6,50 +6,50 @@ import { motion } from "motion/react";
 const CAPABILITIES = [
   {
     title: "audience polls",
-    description: "real-time voting infrastructure that scales to millions simultaneously.",
+    description: "real-time voting that scales to millions of viewers.",
   },
   {
     title: "live chat",
-    description: "direct creator interaction embedded within the story flow.",
+    description: "direct audience interaction stays close to creators and to the story flow.",
   },
   {
     title: "persistent state",
-    description: "the weight of choices carries forward, altering the world state permanently.",
+    description: "creator and audiences choices that carry forward temporarily or permanently.",
   },
   {
-    title: "paced delivery",
-    description: "multimodal delivery timed perfectly to maximize narrative tension.",
+    title: "paced content",
+    description: "episodic content and sessions that maximize narrative impact.",
   },
   {
     title: "video delivery",
-    description: "low-latency high-definition video streaming optimized for mobile and desktop.",
+    description: "high-definition video streaming optimized for mobile devices.",
     mobileOnly: true,
   },
   {
     title: "world import",
-    description: "bring your existing world data into the platform seamlessly.",
+    description: "bring existing worlds to life with intuitive creator tools.",
     mobileOnly: true,
   },
   {
     title: "acknowledgements",
-    description: "audience members receive public acknowledgements throughout sessions and seasons.",
+    description: "grow fanship with audience acknowledgements through sessions and seasons.",
     mobileOnly: true,
   },
   {
     title: "private groups",
-    description: "exclusive communities for your most dedicated fans and friends.",
+    description: "public and private communities for dedicated fans.",
     mobileOnly: true,
   },
 ];
 
-export function Capabilities() {
+export function Capabilities({ className }: { className?: string }) {
   const [lastTouched, setLastTouched] = useState<number | null>(null);
 
   return (
     <section
       id="capabilities"
       data-header-theme="light"
-      className="relative z-10 text-white"
+      className={cn("relative z-10 text-white", className)}
     >
       <div className="ui-grid grid-flow-dense grid-rows-[auto_1fr_1fr] gap-10 lg:gap-20 grid-cols-2 md:grid-cols-4">
         <h2 className="t-d2-sans col-span-full mb-10 text-balance">

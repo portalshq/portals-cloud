@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server'
 import {hashValue} from '@/lib/leads/crypto'
 import {processLeadOutbox} from '@/lib/leads/processor'
+import {deliverBuilderAnalytics} from '@/lib/builder/analytics'
 
 export const runtime = 'nodejs'
 
@@ -11,6 +12,6 @@ export async function GET(request: Request) {
   if (!expected || hashValue(received) !== hashValue(expected)) {
     return NextResponse.json({ok: false}, {status: 401})
   }
-  await processLeadOutbox(50)
+  await Promise.all([processLeadOutbox(50), deliverBuilderAnalytics()])
   return NextResponse.json({ok: true})
 }

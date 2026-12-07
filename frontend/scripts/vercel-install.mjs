@@ -73,3 +73,4 @@ run([
   policyManifest.name,
 ]);
 run(["ci"]);
+run(["run", "build", "--workspace=@portalshq/analytics"]);

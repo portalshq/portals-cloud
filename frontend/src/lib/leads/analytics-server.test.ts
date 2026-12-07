@@ -42,15 +42,20 @@ async function storedSubmission(analytics: boolean) {
 }
 test('consented submission events include version, structured scores/signals and campaign attribution', async (t) => {
   const submission = await storedSubmission(true)
-  const previous = process.env.MIXPANEL_PROJECT_TOKEN
-  process.env.MIXPANEL_PROJECT_TOKEN = 'test-token'
+  const previous = process.env.SEGMENT_SERVER_WRITE_KEY
+  const previousStart = process.env.ANALYTICS_START_AT
+  process.env.SEGMENT_SERVER_WRITE_KEY = 'test-token'
+  process.env.ANALYTICS_START_AT = submission.createdAt.toISOString()
   t.after(() => {
-    if (previous === undefined) delete process.env.MIXPANEL_PROJECT_TOKEN
-    else process.env.MIXPANEL_PROJECT_TOKEN = previous
+    if (previous === undefined) delete process.env.SEGMENT_SERVER_WRITE_KEY
+    else process.env.SEGMENT_SERVER_WRITE_KEY = previous
+    if (previousStart === undefined) delete process.env.ANALYTICS_START_AT
+    else process.env.ANALYTICS_START_AT = previousStart
   })
   let events: Array<{event: string; properties: Record<string, unknown>}> = []
-  t.mock.method(globalThis, 'fetch', async (_: unknown, init: RequestInit) => {
-    events = JSON.parse(String(init.body))
+  t.mock.method(globalThis, 'fetch', async (url: URL, init: RequestInit) => {
+    assert.equal(url.href, 'https://api.segment.io/v1/track')
+    events.push(JSON.parse(String(init.body)))
     return new Response('{}', {status: 200})
   })
   await trackSubmissionEvents(submission)
@@ -73,7 +78,7 @@ test('consented submission events include version, structured scores/signals and
     ),
   )
 })
-test('analytics rejected submissions never contact Mixpanel', async (t) => {
+test('analytics rejected submissions never contact Segment', async (t) => {
   const submission = await storedSubmission(false)
   let calls = 0
   t.mock.method(globalThis, 'fetch', async () => {

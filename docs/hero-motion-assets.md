@@ -7,7 +7,21 @@ project and source footage live in the sibling `interactive-runtime-hero`
 workspace. The audience selects a path while the completed `world` body remains
 visible. After selection, the controller traverses Aval's authored
 `world` -> `choice` -> selected-path bridge; the `choice` body is a transition
-state, not the selection screen.
+state, not the selection screen. The DOM decision panel appears with the first
+choice and keeps the selected option highlighted while Aval traverses the
+bridge. The two choices stay in two columns until the selected result phase;
+then the decision row shows the single centered outcome. The outcome is
+prepared invisibly after selection, then fades in with a widening reveal.
+The choices and hidden outcome variants share a grid cell that reserves the
+height of the tallest layout at the current width, even before the panel is
+visible. The choice title and vote hint appear only during the choice phase.
+
+The full-bleed showcase is one viewport tall on desktop (64rem and up).
+Its motion row fills the space left by the story indicators and reserved
+decision panel. Below that breakpoint, the copy, media, and decision panel
+stack in normal flow. The media slot uses the authored 16:9 canvas ratio where
+the desktop full-bleed grid does not set its height, so mounting Aval does not
+resize the slot.
 
 ## Required authored states
 

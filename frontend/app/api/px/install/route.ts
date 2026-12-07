@@ -1,5 +1,5 @@
 import {after, NextResponse} from 'next/server'
-import {isAnonymousId, recordUniquePxEvent, sendPxTelemetryToMixpanel, type PxTelemetryProperties} from '@/lib/px-telemetry'
+import {isAnonymousId, recordUniquePxEvent, sendPxTelemetry, type PxTelemetryProperties} from '@/lib/px-telemetry'
 
 export const runtime = 'nodejs'
 
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
   try {
     const inserted = await recordUniquePxEvent('install', properties)
-    if (inserted) after(() => sendPxTelemetryToMixpanel('install', properties))
+    if (inserted) after(() => sendPxTelemetry('install', properties))
     return NextResponse.json({ok: true, unique: inserted}, {headers: {'Cache-Control': 'no-store'}})
   } catch (error) {
     console.error('PX successful-install telemetry could not be recorded:', error)

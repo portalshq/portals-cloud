@@ -45,7 +45,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       const sandbox = sandboxOwner(request.cookies?.get(sandboxCookie)?.value)
       const account = sandbox && (await getCustomerAccountsForUser(result.user.id)).find(account => account.role === 'owner')
       if (sandbox && account) {
-        const program = await claimWorkspace(sandbox, accountOwner(account.id), idSchema.safeParse(destination.searchParams.get('program')).data)
+        const program = await claimWorkspace(sandbox, accountOwner(account.id, result.user.id), idSchema.safeParse(destination.searchParams.get('program')).data)
         destination.pathname = accountPath(account.id)
         if (program) destination.searchParams.set('program', program)
         destination.searchParams.delete('claim')

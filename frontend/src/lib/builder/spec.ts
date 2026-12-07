@@ -54,7 +54,7 @@ export type BuildData = {
   step: {tool: string; state: 'running' | 'complete' | 'skipped' | 'failed'}
 }
 export type BuilderQuery = Record<string, string | string[] | undefined>
-export const costs = {build: 5, image: 20, video: 80, live: 100, starter: 500, sandbox: 5} as const
+export const costs = {build: 5, image: 20, video: 80, starter: 500, sandbox: 5} as const
 export function queryConfig(query: BuilderQuery) {
   const first = (key: string) => [query[key]].flat()[0]
   const defaults = configSchema.parse({})
