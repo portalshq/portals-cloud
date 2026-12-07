@@ -98,13 +98,13 @@ export function createHydratedHeroState(
   reducedMotion: boolean,
 ): HeroControllerState {
   if (path) {
-    const phase = endPhase(path)
     return {
-      phase,
+      // Restart at the first reachable bridge; Aval starts from its authored idle state.
+      phase: 'world',
       path,
       resolution: null,
       reducedMotion,
-      visualState: phase,
+      visualState: 'idle',
     }
   }
 
@@ -125,6 +125,38 @@ function endPhase(path: HeroPath): HeroEndPhase {
   return path === 'sword' ? 'sword.end' : 'shield.end'
 }
 
+function phaseAfterAvalStateChange(
+  state: HeroControllerState,
+  visualState: AvalHeroState | null,
+): HeroPhase | null {
+  if (!state.path) {
+    return null
+  }
+
+  if (state.phase === 'world' && visualState === 'world') {
+    return 'choice'
+  }
+  if (state.phase === 'choice' && visualState === 'choice') {
+    return state.path
+  }
+  if (!state.reducedMotion || visualState !== state.phase) {
+    return null
+  }
+
+  switch (state.phase) {
+    case 'sword':
+      return state.path === 'sword' ? 'sword.aftermath' : null
+    case 'shield':
+      return state.path === 'shield' ? 'shield.aftermath' : null
+    case 'sword.aftermath':
+      return state.path === 'sword' ? 'sword.end' : null
+    case 'shield.aftermath':
+      return state.path === 'shield' ? 'shield.end' : null
+    default:
+      return null
+  }
+}
+
 function isPhasePresented(state: HeroControllerState): boolean {
   return state.visualState === heroPhaseToAvalState(state.phase, state.path)
 }
@@ -142,7 +174,7 @@ function resolvePath(
     ...state,
     // Aval only authors result transitions from choice, so enter that bridge
     // after the audience selects without presenting the choice body beforehand.
-    phase: state.reducedMotion ? endPhase(path) : 'choice',
+    phase: 'choice',
     path,
     resolution,
   }
@@ -168,7 +200,7 @@ function resolveChoiceAtCompletion(
   const path = state.path ?? DEFAULT_HERO_PATH
   return {
     ...state,
-    phase: state.reducedMotion ? endPhase(path) : 'choice',
+    phase: 'choice',
     path,
     resolution: state.resolution ?? 'automatic',
   }
@@ -183,18 +215,17 @@ export function heroControllerReducer(
       return createHydratedHeroState(event.path, event.reducedMotion)
     case 'select':
       return resolvePath(state, event.path, 'audience')
-    case 'visual-state-changed':
-      if (
-        state.phase === 'choice' &&
-        state.path &&
-        !state.reducedMotion &&
-        event.state === 'choice'
-      ) {
-        return { ...state, phase: state.path, visualState: event.state }
+    case 'visual-state-changed': {
+      if (state.visualState === event.state) {
+        return state
       }
-      return state.visualState === event.state
-        ? state
-        : { ...state, visualState: event.state }
+      const phase = phaseAfterAvalStateChange(state, event.state)
+      return {
+        ...state,
+        phase: phase ?? state.phase,
+        visualState: event.state,
+      }
+    }
     case 'motion-fatal':
       return state.path
         ? {
@@ -210,13 +241,19 @@ export function heroControllerReducer(
         return state
       }
       if (state.path) {
-        const phase = endPhase(state.path)
-        return {
+        const stateWithMotionPreference = {
           ...state,
-          phase,
-          visualState: event.reducedMotion ? phase : state.visualState,
           reducedMotion: event.reducedMotion,
         }
+        const phase = event.reducedMotion
+          ? phaseAfterAvalStateChange(
+              stateWithMotionPreference,
+              state.visualState,
+            )
+          : null
+        return phase
+          ? { ...stateWithMotionPreference, phase }
+          : stateWithMotionPreference
       }
       return {
         ...state,

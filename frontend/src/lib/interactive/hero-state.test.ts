@@ -36,7 +36,7 @@ describe('homepage hero state controller', () => {
     expectTypeOf<Extract<HeroPhase, 'choice'>>().toEqualTypeOf<'choice'>()
   })
 
-  it('hydrates playback, reduced-motion, and persisted end states', () => {
+  it('hydrates a saved path at the first authored bridge without assuming completion', () => {
     expect(createHydratedHeroState(null, false)).toMatchObject({
       phase: 'idle',
       path: null,
@@ -47,15 +47,46 @@ describe('homepage hero state controller', () => {
       visualState: 'world',
     })
     expect(createHydratedHeroState('sword', false)).toMatchObject({
-      phase: 'sword.end',
-      visualState: 'sword.end',
+      phase: 'world',
+      path: 'sword',
+      visualState: 'idle',
     })
     expect(
       getScheduledHeroTransition(createHydratedHeroState('sword', false)),
     ).toBeNull()
+
+    const resumedWorld = heroControllerReducer(
+      createHydratedHeroState('sword', false),
+      { type: 'visual-state-changed', state: 'world' },
+    )
+    expect(resumedWorld).toMatchObject({
+      phase: 'choice',
+      path: 'sword',
+      visualState: 'world',
+    })
+    const resumedChoice = heroControllerReducer(resumedWorld, {
+      type: 'visual-state-changed',
+      state: 'choice',
+    })
+    expect(resumedChoice).toMatchObject({
+      phase: 'sword',
+      path: 'sword',
+      visualState: 'choice',
+    })
+    expect(getScheduledHeroTransition(resumedChoice)).toBeNull()
+    const resumedResult = heroControllerReducer(resumedChoice, {
+      type: 'visual-state-changed',
+      state: 'sword',
+    })
+    expect(getScheduledHeroTransition(resumedResult)).toEqual({
+      delayMs: HERO_PHASE_DURATIONS_MS.sword,
+      event: { type: 'advance' },
+    })
+
     expect(createHydratedHeroState('shield', true)).toMatchObject({
-      phase: 'shield.end',
+      phase: 'world',
       path: 'shield',
+      visualState: 'idle',
       reducedMotion: true,
     })
   })
@@ -242,16 +273,43 @@ describe('homepage hero state controller', () => {
     expect(heroControllerReducer(end, { type: 'advance' })).toBe(end)
   })
 
-  it('routes reduced motion to an immediately available static choice', () => {
+  it('routes reduced motion through Aval states without waiting on clip timers', () => {
     const world = createHydratedHeroState(null, true)
     expect(getScheduledHeroTransition(world)).toBeNull()
-    expect(
-      heroControllerReducer(world, { type: 'select', path: 'shield' }),
-    ).toMatchObject({
-      phase: 'shield.end',
+    const selected = heroControllerReducer(world, {
+      type: 'select',
+      path: 'shield',
+    })
+    expect(selected).toMatchObject({
+      phase: 'choice',
       path: 'shield',
       resolution: 'audience',
     })
+    const selectedChoice = heroControllerReducer(selected, {
+      type: 'visual-state-changed',
+      state: 'choice',
+    })
+    expect(selectedChoice.phase).toBe('shield')
+    const visibleShield = heroControllerReducer(selectedChoice, {
+      type: 'visual-state-changed',
+      state: 'shield',
+    })
+    expect(visibleShield.phase).toBe('shield.aftermath')
+    const visibleAftermath = heroControllerReducer(visibleShield, {
+      type: 'visual-state-changed',
+      state: 'shield.aftermath',
+    })
+    expect(visibleAftermath.phase).toBe('shield.end')
+    const visibleEnd = heroControllerReducer(visibleAftermath, {
+      type: 'visual-state-changed',
+      state: 'shield.end',
+    })
+    expect(visibleEnd).toMatchObject({
+      phase: 'shield.end',
+      visualState: 'shield.end',
+    })
+    expect(getScheduledHeroTransition(visibleEnd)).toBeNull()
+
     expect(
       heroControllerReducer(INITIAL_HERO_CONTROLLER_STATE, {
         type: 'hydrate',
@@ -287,18 +345,20 @@ describe('homepage hero state controller', () => {
         reducedMotion: true,
       }),
     ).toMatchObject({
-      phase: 'shield.end',
+      phase: 'choice',
       path: 'shield',
       reducedMotion: true,
     })
+    const resumedReducedMotionPath = createHydratedHeroState('shield', true)
     expect(
-      heroControllerReducer(createHydratedHeroState('shield', true), {
+      heroControllerReducer(resumedReducedMotionPath, {
         type: 'motion-preference-changed',
         reducedMotion: false,
       }),
     ).toMatchObject({
-      phase: 'shield.end',
-      visualState: 'shield.end',
+      phase: 'world',
+      path: 'shield',
+      visualState: 'idle',
       reducedMotion: false,
     })
     expect(
