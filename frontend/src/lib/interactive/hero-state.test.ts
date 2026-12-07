@@ -80,6 +80,25 @@ describe('homepage hero state controller', () => {
     expect(AVAL_HERO_STATE_NAMES).toHaveLength(9)
   })
 
+  it('preserves an already visible debug state and follows reduced-motion ordering', () => {
+    const visibleSword = {
+      ...createHydratedHeroState('sword', true),
+      phase: 'sword' as const,
+      visualState: 'sword' as const,
+    }
+    const resumedSword = heroControllerReducer(visibleSword, {
+      type: 'debug-start',
+      state: 'sword',
+    })
+
+    expect(resumedSword).toMatchObject({
+      phase: 'sword.aftermath',
+      path: 'sword',
+      visualState: 'sword',
+      pendingDebugState: null,
+    })
+  })
+
   it('queues debug state changes until the current loop reaches its phase boundary', () => {
     const choicePhase = heroControllerReducer(enteredWorldState(), {
       type: 'advance',
@@ -111,6 +130,26 @@ describe('homepage hero state controller', () => {
       pendingDebugState: null,
     })
     expect(heroControllerToAvalState(startedDebug)).toBe('shield')
+  })
+
+  it('queues debug requests during an AVAL transition without changing its target', () => {
+    const choiceBridge = {
+      ...createHydratedHeroState('sword', false),
+      phase: 'choice' as const,
+      visualState: 'world' as const,
+    }
+    const queuedDebug = heroControllerReducer(choiceBridge, {
+      type: 'debug-start',
+      state: 'shield',
+    })
+
+    expect(queuedDebug).toMatchObject({
+      phase: 'choice',
+      visualState: 'world',
+      pendingDebugState: 'shield',
+    })
+    expect(heroControllerToAvalState(queuedDebug)).toBe('choice')
+    expect(getScheduledHeroTransition(queuedDebug)).toBeNull()
   })
 
   it('applies queued debug state at the body timer and immediately when motion is reduced', () => {
@@ -363,6 +402,15 @@ describe('homepage hero state controller', () => {
   })
 
   it('ignores selection or timers while Aval is still playing a bridge', () => {
+    const unpresentedWorld = {
+      ...createHydratedHeroState(null, false),
+      phase: 'world' as const,
+      visualState: 'idle' as const,
+    }
+    expect(heroControllerReducer(unpresentedWorld, { type: 'advance' })).toBe(
+      unpresentedWorld,
+    )
+
     const worldBridge = {
       ...createHydratedHeroState(null, false),
       phase: 'sword' as const,
@@ -414,6 +462,14 @@ describe('homepage hero state controller', () => {
     expect(end.phase).toBe('sword.end')
     expect(getScheduledHeroTransition(end)).toBeNull()
     expect(heroControllerReducer(end, { type: 'advance' })).toBe(end)
+
+    expect(
+      getScheduledHeroTransition({
+        ...createHydratedHeroState('sword', false),
+        phase: 'sword.end',
+        visualState: 'sword.end',
+      }),
+    ).toBeNull()
   })
 
   it('routes reduced motion through Aval states without waiting on clip timers', () => {
@@ -503,6 +559,22 @@ describe('homepage hero state controller', () => {
       path: 'shield',
       visualState: 'idle',
       reducedMotion: false,
+    })
+
+    const visibleSwordAftermath = {
+      ...createHydratedHeroState('sword', false),
+      phase: 'sword.aftermath' as const,
+      visualState: 'sword.aftermath' as const,
+    }
+    expect(
+      heroControllerReducer(visibleSwordAftermath, {
+        type: 'motion-preference-changed',
+        reducedMotion: true,
+      }),
+    ).toMatchObject({
+      phase: 'sword.end',
+      visualState: 'sword.aftermath',
+      reducedMotion: true,
     })
     expect(
       heroControllerReducer(INITIAL_HERO_CONTROLLER_STATE, {
