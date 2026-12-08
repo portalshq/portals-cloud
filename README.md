@@ -127,6 +127,11 @@ That image is not a global default, so new marketing pages must choose an
 appropriate explicit share image or video rather than inheriting production
 positioning accidentally.
 
+Published blog posts are indexable by default. Sanity's `seo.noIndex` flag
+controls the article's robots metadata and excludes flagged articles from
+`/sitemap.xml`; the flag does not unpublish the article or remove it from the
+blog listing.
+
 ## Infra target
 
 Kubernetes-first on **Linode (LKE)**, CDN/edge on **Akamai**. Rationale in

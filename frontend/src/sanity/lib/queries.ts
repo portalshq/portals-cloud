@@ -237,6 +237,7 @@ export const BLOG_CARD_FIELDS = /* groq */ `
   _updatedAt,
   title,
   "metaTitle": seo.metaTitle,
+  "noIndex": seo.noIndex,
   "slug": slug.current,
   definition,
   excerpt,

@@ -8,6 +8,7 @@ export type BlogPostCard = {
   title: string
   /** Condensed title (seo.metaTitle) — falls back to `title` in UI. */
   metaTitle?: string
+  noIndex?: boolean
   slug: string
   definition: string
   excerpt: string

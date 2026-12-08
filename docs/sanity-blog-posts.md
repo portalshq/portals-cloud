@@ -20,8 +20,10 @@ detail pages emit `BlogPosting` + `BreadcrumbList` + `FAQPage` JSON-LD. The hub 
 `ItemList` for the article set.
 
 `frontend/app/sitemap.ts` queries the same published documents and adds `/blog` plus
-every `/blog/[slug]` path with each document's `_updatedAt` as `lastModified`. Adding a
-post in Sanity is sufficient to publish its page + sitemap entry — no code change.
+each indexable `/blog/[slug]` path with its update or publication date as
+`lastModified`. Sanity's `seo.noIndex` defaults to false; setting it to true
+keeps the published page accessible but emits noindex metadata and omits it
+from the sitemap. Publishing an indexable post needs no code change.
 
 When changing the model, update the schema, migration seed data, GROQ projection,
 TypeScript type (`frontend/src/types/blog.ts`), and this document together.

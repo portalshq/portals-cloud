@@ -31,10 +31,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: canonical(`/use-cases/${useCase.slug}`),
     lastModified: useCase._updatedAt,
   }))
-  const blogEntries: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: canonical(`/blog/${post.slug}`),
-    lastModified: post.updatedAt || post.publishedAt,
-  }))
+  const blogEntries: MetadataRoute.Sitemap = posts
+    .filter((post) => post.noIndex !== true)
+    .map((post) => ({
+      url: canonical(`/blog/${post.slug}`),
+      lastModified: post.updatedAt || post.publishedAt,
+    }))
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
     // /px is a GitHub Pages rewrite that intentionally keeps its non-slash URL.
