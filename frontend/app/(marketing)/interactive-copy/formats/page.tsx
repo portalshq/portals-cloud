@@ -8,14 +8,14 @@ import {
   CROSS_AWARENESS_PLACEMENTS,
   INTERACTIVE_FORMATS,
 } from '@/lib/interactive/content'
-import { breadcrumbJsonLd, marketingMetadata, TEASER_OG_VIDEO } from '@/lib/seo'
+import { breadcrumbJsonLd, marketingMetadata, TEASER_OG_SHARE_MEDIA } from '@/lib/seo'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Interactive Formats — Stories, Live Shows & Brand Experiences | portals',
   description:
     'Explore repeatable interactive entertainment formats on Portals: interactive story episodes, live participatory shows, and interactive brand experiences.',
   path: '/interactive/formats',
-  video: TEASER_OG_VIDEO,
+  ...TEASER_OG_SHARE_MEDIA,
   keywords: [
     'create live interactive shows',
     'live shows with audience voting',

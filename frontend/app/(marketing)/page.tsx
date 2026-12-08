@@ -21,7 +21,7 @@ import {
   ROOT_METADATA_KEYWORDS,
   ROOT_METADATA_TITLE,
   SITE_DESCRIPTION,
-  TEASER_OG_VIDEO,
+  TEASER_OG_SHARE_MEDIA,
   marketingMetadata,
   softwareApplicationJsonLd,
 } from '@/lib/seo'
@@ -33,7 +33,7 @@ export const metadata: Metadata = marketingMetadata({
   path: '/',
   keywords: ROOT_METADATA_KEYWORDS,
   shareTitle: ROOT_METADATA_TITLE,
-  video: TEASER_OG_VIDEO,
+  ...TEASER_OG_SHARE_MEDIA,
 })
 
 export default async function HomePage() {

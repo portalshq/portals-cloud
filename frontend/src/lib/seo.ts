@@ -25,8 +25,14 @@ export const ROOT_METADATA_KEYWORDS = [
 export const INTERACTIVE_PLATFORM_JSON_LD_DESCRIPTION =
   'Portals is a creator-driven interactive entertainment network where creators launch live channels and persistent worlds shaped by audience participation.'
 
-// Static share image owned by the production platform page. File lives in public/.
+// Static share image owned by production platform surfaces. File lives in public/.
 export const PRODUCTION_OG_IMAGE = '/og-image.jpg'
+export const PRODUCTION_OG_IMAGE_ALT =
+  'Portals Production context management and production history for AI creative workflows'
+
+export const TEASER_OG_POSTER = '/teaser-poster.jpg'
+export const TEASER_OG_POSTER_ALT =
+  'Portals teaser poster showing a toy knight, teddy bears, and action heroes around the tagline "The end of watching alone."'
 
 const teaserOgVideoUrl = cdnImageUrl('teaser.mp4')
 export const TEASER_OG_VIDEO = {
@@ -35,6 +41,12 @@ export const TEASER_OG_VIDEO = {
   type: 'video/mp4',
   width: 1920,
   height: 1080,
+} as const
+
+export const TEASER_OG_SHARE_MEDIA = {
+  image: TEASER_OG_POSTER,
+  imageAlt: TEASER_OG_POSTER_ALT,
+  video: TEASER_OG_VIDEO,
 } as const
 
 export function siteUrl() {

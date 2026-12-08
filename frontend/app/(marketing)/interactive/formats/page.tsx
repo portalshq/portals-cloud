@@ -11,7 +11,7 @@ import {
   HOMEPAGE_CONTENT,
   INTERACTIVE_FORMATS,
 } from '@/lib/interactive/content'
-import { breadcrumbJsonLd, marketingMetadata, TEASER_OG_VIDEO } from '@/lib/seo'
+import { breadcrumbJsonLd, marketingMetadata, TEASER_OG_SHARE_MEDIA } from '@/lib/seo'
 import { Capabilities } from '@/components/interactive/Capabilities'
 
 export const metadata: Metadata = marketingMetadata({
@@ -19,7 +19,7 @@ export const metadata: Metadata = marketingMetadata({
   description:
     'Explore repeatable interactive entertainment formats on Portals: interactive story episodes, live participatory shows, and interactive brand experiences.',
   path: '/interactive/formats',
-  video: TEASER_OG_VIDEO,
+  ...TEASER_OG_SHARE_MEDIA,
   keywords: [
     'create live interactive shows',
     'live shows with audience voting',

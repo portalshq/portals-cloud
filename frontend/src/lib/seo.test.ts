@@ -1,12 +1,18 @@
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import type { Metadata } from 'next'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   INTERACTIVE_PLATFORM_JSON_LD_DESCRIPTION,
   PRODUCTION_OG_IMAGE,
+  PRODUCTION_OG_IMAGE_ALT,
   ROOT_METADATA_KEYWORDS,
   ROOT_METADATA_TITLE,
   SITE_DESCRIPTION,
   SITE_TAGLINE,
+  TEASER_OG_POSTER,
+  TEASER_OG_POSTER_ALT,
+  TEASER_OG_SHARE_MEDIA,
   TEASER_OG_VIDEO,
   baseSiteMetadata,
   breadcrumbJsonLd,
@@ -52,6 +58,32 @@ function twitter(metadata: Metadata): TwitterResult {
   return metadata.twitter as TwitterResult
 }
 
+async function publicJpegDimensions(publicPath: string) {
+  const bytes = await readFile(path.join(process.cwd(), 'public', publicPath.slice(1)))
+  if (bytes.readUInt16BE(0) !== 0xffd8) throw new Error(`${publicPath} is not a JPEG`)
+
+  let offset = 2
+  while (offset < bytes.length) {
+    while (bytes[offset] === 0xff) offset += 1
+    const marker = bytes[offset]
+    offset += 1
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue
+
+    const segmentLength = bytes.readUInt16BE(offset)
+    const isStartOfFrame =
+      marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc
+    if (isStartOfFrame) {
+      return {
+        width: bytes.readUInt16BE(offset + 5),
+        height: bytes.readUInt16BE(offset + 3),
+      }
+    }
+    offset += segmentLength
+  }
+
+  throw new Error(`${publicPath} has no JPEG start-of-frame dimensions`)
+}
+
 afterEach(() => {
   vi.unstubAllEnvs()
 })
@@ -90,8 +122,29 @@ describe('share media constants', () => {
     })
   })
 
-  it('keeps the static production image assigned to the production platform', () => {
+  it('keeps the static production image assigned to production platform surfaces', () => {
     expect(PRODUCTION_OG_IMAGE).toBe('/og-image.jpg')
+    expect(PRODUCTION_OG_IMAGE_ALT).toBe(
+      'Portals Production context management and production history for AI creative workflows',
+    )
+  })
+
+  it('pairs the CDN teaser video with its hosted static poster', () => {
+    expect(TEASER_OG_POSTER).toBe('/teaser-poster.jpg')
+    expect(TEASER_OG_POSTER_ALT).toBe(
+      'Portals teaser poster showing a toy knight, teddy bears, and action heroes around the tagline "The end of watching alone."',
+    )
+    expect(TEASER_OG_SHARE_MEDIA).toEqual({
+      image: TEASER_OG_POSTER,
+      imageAlt: TEASER_OG_POSTER_ALT,
+      video: TEASER_OG_VIDEO,
+    })
+  })
+
+  it('publishes both static share images at the required Open Graph dimensions', async () => {
+    for (const image of [PRODUCTION_OG_IMAGE, TEASER_OG_POSTER]) {
+      await expect(publicJpegDimensions(image)).resolves.toEqual({width: 1200, height: 630})
+    }
   })
 })
 
@@ -126,12 +179,11 @@ describe('marketingMetadata', () => {
   })
 
   it('emits the production image with explicit dimensions and accessible alt text', () => {
-    const imageAlt = 'Portals Production context management and production history for AI creative workflows'
     const metadata = marketingMetadata({
       title: 'Portals Production | portals',
       path: '/production',
       image: PRODUCTION_OG_IMAGE,
-      imageAlt,
+      imageAlt: PRODUCTION_OG_IMAGE_ALT,
     })
     const graph = openGraph(metadata)
     const twitterCard = twitter(metadata)
@@ -142,14 +194,14 @@ describe('marketingMetadata', () => {
         url: PRODUCTION_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: imageAlt,
+        alt: PRODUCTION_OG_IMAGE_ALT,
       },
     ])
     expect(twitterCard.card).toBe('summary_large_image')
     expect(twitterCard.images).toEqual([PRODUCTION_OG_IMAGE])
   })
 
-  it('emits the teaser Open Graph video without adding a static image', () => {
+  it('does not invent static imagery for video-only metadata', () => {
     const metadata = marketingMetadata({
       title: 'Interactive',
       path: '/interactive',
@@ -162,6 +214,28 @@ describe('marketingMetadata', () => {
     expect(graph.images).toBeUndefined()
     expect(twitterCard.card).toBe('summary')
     expect(twitterCard.images).toBeUndefined()
+  })
+
+  it('emits the teaser poster as the static fallback alongside the Open Graph video', () => {
+    const metadata = marketingMetadata({
+      title: 'Interactive',
+      path: '/interactive',
+      ...TEASER_OG_SHARE_MEDIA,
+    })
+    const graph = openGraph(metadata)
+    const twitterCard = twitter(metadata)
+
+    expect(graph.videos).toEqual([TEASER_OG_VIDEO])
+    expect(graph.images).toEqual([
+      {
+        url: TEASER_OG_POSTER,
+        width: 1200,
+        height: 630,
+        alt: TEASER_OG_POSTER_ALT,
+      },
+    ])
+    expect(twitterCard.card).toBe('summary_large_image')
+    expect(twitterCard.images).toEqual([TEASER_OG_POSTER])
   })
 
   it('supports explicit share copy, article timestamps, and noindex controls', () => {

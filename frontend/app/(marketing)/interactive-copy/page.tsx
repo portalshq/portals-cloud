@@ -21,14 +21,14 @@ import {
 } from '@/lib/interactive/content'
 import { INTERACTIVE_PILOT_OFFER } from '@/lib/interactive/pilot'
 import { BEARS_SIMULATION_SCENARIO } from '@/lib/interactive/simulation'
-import { breadcrumbJsonLd, faqJsonLd, marketingMetadata, TEASER_OG_VIDEO } from '@/lib/seo'
+import { breadcrumbJsonLd, faqJsonLd, marketingMetadata, TEASER_OG_SHARE_MEDIA } from '@/lib/seo'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Portals Interactive — Create Live Entertainment Your Audience Can Change | portals',
   description:
     'Turn stories, shows, and branded experiences into live interactive media. Explore working proof, formats, and the fixed-price $1,500 Interactive Pilot.',
   path: '/interactive',
-  video: TEASER_OG_VIDEO,
+  ...TEASER_OG_SHARE_MEDIA,
   keywords: [
     'interactive entertainment',
     'interactive channels',

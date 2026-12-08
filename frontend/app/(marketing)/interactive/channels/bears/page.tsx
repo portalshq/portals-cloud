@@ -10,14 +10,14 @@ import {
   CROSS_AWARENESS_PLACEMENTS,
 } from '@/lib/interactive/content'
 import { BEARS_SIMULATION_SCENARIO } from '@/lib/interactive/simulation'
-import { breadcrumbJsonLd, marketingMetadata, TEASER_OG_VIDEO } from '@/lib/seo'
+import { breadcrumbJsonLd, marketingMetadata, TEASER_OG_SHARE_MEDIA } from '@/lib/seo'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Bears — Interactive Channels Reference Prototype | portals',
   description:
     'Explore Bears, an original Portals Interactive prototype combining persistent PX character continuity with timed collective audience choices.',
   path: '/interactive/channels/bears',
-  video: TEASER_OG_VIDEO,
+  ...TEASER_OG_SHARE_MEDIA,
   keywords: [
     'Bears interactive channel',
     'persistent story worlds',

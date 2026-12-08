@@ -115,12 +115,17 @@ audience participation; the homepage echoes that definition in visible hero
 copy and interactive-platform structured data so search and AI answer systems
 can extract the same entity description.
 
-Entertainment-facing routes opt into `TEASER_OG_VIDEO`, which points to
-`https://cdn.portals.works/teaser.mp4` through `cdnImageUrl('teaser.mp4')` and
-emits the standard `og:video` fields. `/production` explicitly owns the static
-`/og-image.jpg` production-memory preview. That image is no longer a global
-default, so new marketing pages must choose an appropriate explicit share image
-or video rather than inheriting production positioning accidentally.
+Entertainment-facing routes opt into `TEASER_OG_SHARE_MEDIA`. The shared teaser
+media pairs `https://cdn.portals.works/teaser.mp4`, constructed through
+`cdnImageUrl('teaser.mp4')`, with the hosted 1200×630 `/teaser-poster.jpg`
+poster. The poster supplies the `og:image` and Twitter large-image fallback on
+platforms that do not render the `og:video` fields. `/production` and
+`/production-memory` explicitly own the static `/og-image.jpg` production-memory
+preview. The legacy `/resources/production-memory-brief` metadata uses the same
+image even though that URL permanently redirects to `/production-memory#download`.
+That image is not a global default, so new marketing pages must choose an
+appropriate explicit share image or video rather than inheriting production
+positioning accidentally.
 
 ## Infra target
 

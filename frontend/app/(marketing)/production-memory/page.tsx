@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getKnownLeadContext } from '@/lib/leads/profile'
-import { marketingMetadata } from '@/lib/seo'
+import { PRODUCTION_OG_IMAGE, PRODUCTION_OG_IMAGE_ALT, marketingMetadata } from '@/lib/seo'
 import { getUseCases } from '@/sanity/lib/use-cases'
 import { ProductionMemoryPage } from '@/components/production-memory/ProductionMemoryPage'
 import { getResourceDocument } from '@/sanity/lib/resources'
@@ -10,6 +10,8 @@ export const metadata: Metadata = marketingMetadata({
   description:
     'Preserve approved versions, prompts, provenance, decisions, and lineage behind AI creative work, then recover and reuse it for faster production.',
   path: '/production-memory',
+  image: PRODUCTION_OG_IMAGE,
+  imageAlt: PRODUCTION_OG_IMAGE_ALT,
   keywords: [
     'production memory',
     'AI creative asset management',

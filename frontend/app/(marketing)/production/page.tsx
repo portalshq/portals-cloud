@@ -4,6 +4,7 @@ import { CROSS_AWARENESS_PLACEMENTS } from '@/lib/interactive/content'
 import { getPackageSpecifications } from '@/lib/package-specifications'
 import {
   PRODUCTION_OG_IMAGE,
+  PRODUCTION_OG_IMAGE_ALT,
   breadcrumbJsonLd,
   marketingMetadata,
   productionApplicationJsonLd,
@@ -16,8 +17,7 @@ export const metadata: Metadata = marketingMetadata({
     'Portals Production is the AI creative production repository preserving approved assets, versions, prompts, and provenance so teams reuse proven work and deliver faster.',
   path: '/production',
   image: PRODUCTION_OG_IMAGE,
-  imageAlt:
-    'Portals Production context management and production history for AI creative workflows',
+  imageAlt: PRODUCTION_OG_IMAGE_ALT,
   video: null,
   keywords: [
     'AI creative asset management',

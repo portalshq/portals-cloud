@@ -2,7 +2,7 @@ import type {Metadata} from 'next'
 import {getKnownLeadContext} from '@/lib/leads/profile'
 import {ResourceLeadForm} from '@/components/leads/ResourceLeadForm'
 import {CTAButton} from '@/components/CTAButton'
-import {marketingMetadata} from '@/lib/seo'
+import {PRODUCTION_OG_IMAGE, PRODUCTION_OG_IMAGE_ALT, marketingMetadata} from '@/lib/seo'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'The Production Memory Brief | portals',
@@ -11,6 +11,8 @@ export const metadata: Metadata = marketingMetadata({
   path: '/resources/production-memory-brief',
   keywords: ['production memory brief', 'AI creative production', 'creative operations'],
   type: 'article',
+  image: PRODUCTION_OG_IMAGE,
+  imageAlt: PRODUCTION_OG_IMAGE_ALT,
 })
 
 export default async function Page() {
