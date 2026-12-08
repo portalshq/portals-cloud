@@ -9,22 +9,21 @@ import {
   INTERACTIVE_FORMATS,
   INTERACTIVE_JOURNAL_THEMES,
   INTERACTIVE_LANDING_CONTENT,
-  HOMEPAGE_PROCESS_STEPS,
   INTERACTIVE_USE_CASES,
 } from './content'
 
 describe('Portals Interactive content architecture', () => {
-  it('defines the homepage hero with Interactive spearhead and Production secondary entry', () => {
+  it('defines the homepage hero with channel launch and Production secondary entry', () => {
     expect(HOMEPAGE_CONTENT.hero.headlineSansBefore).toBe(
       'adaptive entertainment that earns every fan',
     )
     expect(HOMEPAGE_CONTENT.hero.subheadline).toBe(
-      'Ship live experiences. Explore audience participation. Create emergent stories.',
+      'The creator-driven interactive entertainment network for live experiences shaped by audience participation.',
     )
-    expect(HOMEPAGE_CONTENT.hero.primaryCta.href).toBe('/interactive')
+    expect(HOMEPAGE_CONTENT.hero.primaryCta.href).toBe('/account')
     expect(HOMEPAGE_CONTENT.hero.secondaryCta.href).toBe('/production')
     expect(HOMEPAGE_CONTENT.showcase.primaryCta.href).toBe('/interactive/channels/bears')
-    expect(HOMEPAGE_CONTENT.finalCta.primaryCta.href).toBe('/interactive/pilot')
+    expect(HOMEPAGE_CONTENT.finalCta.primaryCta.href).toBe('/account')
     expect(HOMEPAGE_CONTENT.finalCta.secondaryCta.href).toBe('/production')
   })
 

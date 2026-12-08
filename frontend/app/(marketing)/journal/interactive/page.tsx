@@ -6,7 +6,7 @@ import {
   InteractiveNewsletterInline,
 } from '@/components/interactive'
 import { INTERACTIVE_JOURNAL_THEMES } from '@/lib/interactive/content'
-import { breadcrumbJsonLd, marketingMetadata } from '@/lib/seo'
+import { breadcrumbJsonLd, marketingMetadata, TEASER_OG_VIDEO } from '@/lib/seo'
 import { getBlogPosts } from '@/sanity/lib/blog'
 
 export const metadata: Metadata = marketingMetadata({
@@ -14,6 +14,7 @@ export const metadata: Metadata = marketingMetadata({
   description:
     'The next era of entertainment: live, participatory, and audience-driven. Essays, format breakdowns, and production notes from Portals.',
   path: '/journal/interactive',
+  video: TEASER_OG_VIDEO,
   keywords: [
     'interactive entertainment newsletter',
     'participatory storytelling',

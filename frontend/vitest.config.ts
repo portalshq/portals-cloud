@@ -12,10 +12,11 @@ export default defineConfig({
     include: [
       'src/lib/interactive/**/*.test.ts',
       'src/lib/fluid-spacing-plugin.test.ts',
+      'src/lib/seo.test.ts',
     ],
     environment: 'node',
     coverage: {
-      include: ['src/lib/interactive/**/*.ts'],
+      include: ['src/lib/interactive/**/*.ts', 'src/lib/seo.ts'],
       exclude: ['src/lib/interactive/**/*.test.ts'],
       thresholds: {
         lines: 95,

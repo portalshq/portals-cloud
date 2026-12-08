@@ -7,13 +7,14 @@ import {
   INTERACTIVE_PILOT_OFFER,
   type InteractivePilotFormatId,
 } from '@/lib/interactive/pilot'
-import { breadcrumbJsonLd, canonical, faqJsonLd, marketingMetadata } from '@/lib/seo'
+import { breadcrumbJsonLd, canonical, faqJsonLd, marketingMetadata, TEASER_OG_VIDEO } from '@/lib/seo'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Interactive Pilot ($1,500) — Launch Your First Interactive Experience | portals',
   description:
     'One fixed-price $1,500 Interactive Pilot to turn one creative concept into a real audience-participation experience. No annual contract required.',
   path: '/interactive/pilot',
+  video: TEASER_OG_VIDEO,
   keywords: [
     'interactive entertainment pilot',
     'interactive episode pilot',

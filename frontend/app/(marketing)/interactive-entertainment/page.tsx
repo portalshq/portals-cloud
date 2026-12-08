@@ -1,5 +1,5 @@
 import type {Metadata} from 'next'
-import {marketingMetadata} from '@/lib/seo'
+import {TEASER_OG_VIDEO, marketingMetadata} from '@/lib/seo'
 import InteractiveEntertainment from '@/views/interactive-entertainment'
 
 export const metadata: Metadata = marketingMetadata({
@@ -7,6 +7,7 @@ export const metadata: Metadata = marketingMetadata({
   description:
     'Interactive entertainment workflows where preserved lineage and approvals pay off: asset retrieval, variant control, reproducibility, continuity, and handoffs.',
   path: '/interactive-entertainment',
+  video: TEASER_OG_VIDEO,
   keywords: [
     'Interactive entertainment use cases',
     'Interactive entertainment workflow',

@@ -450,7 +450,7 @@ export const HOMEPAGE_CONTENT = {
   hero: {
     headlineSansBefore: 'adaptive entertainment that earns every fan',
     subheadline:
-      'Ship live experiences. Build audience participation. Create emergent stories.',
+      'The creator-driven interactive entertainment network for live experiences shaped by audience participation.',
       primaryCta: {
         href: '/account',
         label: 'Launch your channel',

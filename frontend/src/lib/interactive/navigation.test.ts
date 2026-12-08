@@ -11,25 +11,25 @@ describe('Launch navigation and contextual CTA routing', () => {
     ])
   })
 
-  it('routes company homepage primary CTA to /interactive', () => {
+  it('routes company homepage primary CTA to channel launch', () => {
     const config = resolveHeaderNavigation('/')
     expect(config.lane).toBe('company')
     expect(config.activeNavHref).toBeNull()
-    expect(config.action.href).toBe('/interactive')
+    expect(config.action.href).toBe('/account')
     expect(config.action.appearance).toBe('interactive')
     expect(config.hidden).toBe(false)
   })
 
-  it('routes interactive funnel pages to /interactive/pilot and pilot page to #pilot-intake', () => {
+  it('routes interactive funnel pages to channel launch and pilot page to #pilot-intake', () => {
     const landing = resolveHeaderNavigation('/interactive/')
     expect(landing.lane).toBe('interactive')
     expect(landing.activeNavHref).toBe('/interactive')
-    expect(landing.action.href).toBe('/interactive/pilot')
-    expect(landing.action.label).toBe('Start a pilot')
+    expect(landing.action.href).toBe('/account')
+    expect(landing.action.label).toBe('Launch your channel')
 
     const bears = resolveHeaderNavigation('/interactive/channels/bears')
     expect(bears.lane).toBe('interactive')
-    expect(bears.action.href).toBe('/interactive/pilot')
+    expect(bears.action.href).toBe('/account')
 
     const pilot = resolveHeaderNavigation('/interactive/pilot/')
     expect(pilot.lane).toBe('interactive')
@@ -41,7 +41,7 @@ describe('Launch navigation and contextual CTA routing', () => {
     const journal = resolveHeaderNavigation('/journal/interactive')
     expect(journal.lane).toBe('journal')
     expect(journal.activeNavHref).toBe('/journal/interactive')
-    expect(journal.action.href).toBe('/interactive/pilot')
+    expect(journal.action.href).toBe('/account')
     expect(journal.hidden).toBe(false)
 
     const newsletter = resolveHeaderNavigation('/newsletter/')

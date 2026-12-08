@@ -17,23 +17,23 @@ import {
   INTERACTIVE_FORMATS,
 } from '@/lib/interactive/content'
 
-import { marketingMetadata, softwareApplicationJsonLd } from '@/lib/seo'
+import {
+  ROOT_METADATA_KEYWORDS,
+  ROOT_METADATA_TITLE,
+  SITE_DESCRIPTION,
+  TEASER_OG_VIDEO,
+  marketingMetadata,
+  softwareApplicationJsonLd,
+} from '@/lib/seo'
 import { getBlogPosts } from '@/sanity/lib/blog'
 
 export const metadata: Metadata = marketingMetadata({
-  title: 'Portals — Interactive Entertainment & Creative Production',
-  description:
-    'Create entertainment audiences can influence. Portals develops interactive experiences and production technology for creators, studios, and brands.',
+  title: ROOT_METADATA_TITLE,
+  description: SITE_DESCRIPTION,
   path: '/',
-  keywords: [
-    'interactive entertainment',
-    'live audience participation',
-    'interactive channels',
-    'participatory storytelling',
-    'creative production technology',
-    'AI creative production',
-    'production memory',
-  ],
+  keywords: ROOT_METADATA_KEYWORDS,
+  shareTitle: ROOT_METADATA_TITLE,
+  video: TEASER_OG_VIDEO,
 })
 
 export default async function HomePage() {

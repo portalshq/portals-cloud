@@ -3,9 +3,10 @@ import { CrossAwarenessStrip } from '@/components/interactive'
 import { CROSS_AWARENESS_PLACEMENTS } from '@/lib/interactive/content'
 import { getPackageSpecifications } from '@/lib/package-specifications'
 import {
+  PRODUCTION_OG_IMAGE,
   breadcrumbJsonLd,
   marketingMetadata,
-  softwareApplicationJsonLd,
+  productionApplicationJsonLd,
 } from '@/lib/seo'
 import { VCS } from '@/views/vcs/a'
 
@@ -14,6 +15,10 @@ export const metadata: Metadata = marketingMetadata({
   description:
     'Portals Production is the AI creative production repository preserving approved assets, versions, prompts, and provenance so teams reuse proven work and deliver faster.',
   path: '/production',
+  image: PRODUCTION_OG_IMAGE,
+  imageAlt:
+    'Portals Production context management and production history for AI creative workflows',
+  video: null,
   keywords: [
     'AI creative asset management',
     'AI-generated asset management',
@@ -31,7 +36,7 @@ export const metadata: Metadata = marketingMetadata({
 export default async function ProductionPlatformPage() {
   const packageSpecifications = await getPackageSpecifications()
   const structuredData = [
-    softwareApplicationJsonLd(),
+    productionApplicationJsonLd(),
     breadcrumbJsonLd([
       { name: 'portals', path: '/' },
       { name: 'Production', path: '/production' },

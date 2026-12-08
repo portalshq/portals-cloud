@@ -1,8 +1,10 @@
 # Marketing site rules — `app/(marketing)/`
 
-Single positioning sentence (use everywhere, never rephrase into new jargon):
+Single positioning sentence for the entertainment network (use it for entertainment-facing metadata and JSON-LD, never rephrase it into new jargon):
 
-> Production memory for AI-native creative teams — preserve every approved version and reuse it.
+> Portals is the creator-driven interactive entertainment network for audience participation.
+
+Production platform pages may use narrower production-memory descriptions, but must not redefine the network positioning.
 
 ## IA allowlist
 
@@ -72,7 +74,7 @@ the WebGL dependency: default bg `#010528`, fills
 
 ## Definition of done for a marketing page
 
-Path in IA allowlist · `marketingMetadata()` used · OG image renders ·
+Path in IA allowlist · `marketingMetadata()` used · OG media renders ·
 JSON-LD valid · links to hub + `/assessment` · sitemap entry ·
 `npm run typecheck` green. Run the `seo-auditor` and `copy-editing` skills before merge.
 

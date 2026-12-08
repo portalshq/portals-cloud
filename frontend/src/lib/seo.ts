@@ -1,16 +1,41 @@
 import type {Metadata} from 'next'
+import {cdnImageUrl} from '@/lib/cdn'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://portals.works'
 
 // Single positioning sentence. Use everywhere.
 export const SITE_NAME = 'portals'
 export const SITE_TAGLINE =
-  'Interactive entertainment audiences can change, backed by creative production infrastructure.'
+  'Portals is the creator-driven interactive entertainment network for audience participation.'
 export const SITE_DESCRIPTION =
-  'Create entertainment audiences can influence. Portals develops interactive experiences and production technology for creators, studios, and brands.'
+  'Portals is the creator-driven interactive entertainment network for audience participation. Build live channels and persistent worlds fans shape together.'
+export const ROOT_METADATA_TITLE = 'Portals — Live Interactive Entertainment Platform'
+export const ROOT_METADATA_KEYWORDS = [
+  'live interactive entertainment platform',
+  'interactive entertainment platform',
+  'creator-driven entertainment network',
+  'audience participation',
+  'interactive channels',
+  'persistent worlds',
+  'persistent story worlds',
+  'AI interactive storytelling',
+  'participatory storytelling',
+  'live interactive shows',
+]
+export const INTERACTIVE_PLATFORM_JSON_LD_DESCRIPTION =
+  'Portals is a creator-driven interactive entertainment network where creators launch live channels and persistent worlds shaped by audience participation.'
 
-// Default share image for all marketing pages. File lives in public/.
-export const DEFAULT_OG_IMAGE = '/og-image.jpg'
+// Static share image owned by the production platform page. File lives in public/.
+export const PRODUCTION_OG_IMAGE = '/og-image.jpg'
+
+const teaserOgVideoUrl = cdnImageUrl('teaser.mp4')
+export const TEASER_OG_VIDEO = {
+  url: teaserOgVideoUrl,
+  secureUrl: teaserOgVideoUrl,
+  type: 'video/mp4',
+  width: 1920,
+  height: 1080,
+} as const
 
 export function siteUrl() {
   const configuredUrl = new URL(SITE_URL)
@@ -26,6 +51,14 @@ export function canonical(path: string) {
   return url.toString()
 }
 
+type SeoVideo = {
+  url: string
+  secureUrl?: string
+  type?: string
+  width?: number
+  height?: number
+}
+
 type SeoInput = {
   title: string
   description?: string
@@ -33,6 +66,8 @@ type SeoInput = {
   keywords?: string[]
   type?: 'website' | 'article'
   image?: string | null
+  imageAlt?: string
+  video?: SeoVideo | null
   shareTitle?: string
   shareDescription?: string
   noIndex?: boolean
@@ -47,7 +82,9 @@ export function marketingMetadata({
   path,
   keywords,
   type = 'website',
-  image = DEFAULT_OG_IMAGE,
+  image = null,
+  imageAlt = 'Portals share image',
+  video = null,
   shareTitle,
   shareDescription,
   noIndex,
@@ -79,11 +116,12 @@ export function marketingMetadata({
                 url: image,
                 width: 1200,
                 height: 630,
-                alt: 'Portals AI creative production repository',
+                alt: imageAlt,
               },
             ],
           }
         : undefined),
+      ...(video ? {videos: [video]} : undefined),
       ...(publishedTime ? {publishedTime} : {}),
       ...(modifiedTime ? {modifiedTime} : {}),
     },
@@ -100,9 +138,11 @@ export function marketingMetadata({
 export function baseSiteMetadata(): Metadata {
   return {
     ...marketingMetadata({
-      title: 'Portals — Interactive Entertainment & Creative Production',
+      title: ROOT_METADATA_TITLE,
       description: SITE_DESCRIPTION,
       path: '/',
+      keywords: ROOT_METADATA_KEYWORDS,
+      shareTitle: ROOT_METADATA_TITLE,
     }),
     icons: {icon: '/favicon.svg'},
   }
@@ -136,9 +176,23 @@ export function softwareApplicationJsonLd() {
     '@type': 'SoftwareApplication',
     '@id': canonical('/#software'),
     name: 'portals',
-    applicationCategory: 'BusinessApplication',
+    applicationCategory: 'EntertainmentApplication',
     operatingSystem: 'Web',
     url: canonical('/'),
+    description: INTERACTIVE_PLATFORM_JSON_LD_DESCRIPTION,
+    publisher: {'@id': canonical('/#organization')},
+  }
+}
+
+export function productionApplicationJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': canonical('/production#software'),
+    name: 'Portals Production',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    url: canonical('/production'),
     description:
       'Production memory for AI-native creative teams — preserve every approved version and reuse it.',
     publisher: {'@id': canonical('/#organization')},

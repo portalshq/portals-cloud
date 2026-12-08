@@ -106,6 +106,22 @@ The `/interactive` landing page uses a separate muted, inline hero video
 (`group_hands.mp4`) from the public CDN. Its existing `group_hands.png` artwork
 is the video poster and remains visible when reduced motion disables playback.
 
+## Marketing metadata and social previews
+
+`frontend/src/lib/seo.ts` is the source of truth for marketing metadata,
+canonical URLs, Open Graph media, Twitter cards, and JSON-LD. The root
+positioning is the creator-driven interactive entertainment network for
+audience participation; the homepage echoes that definition in visible hero
+copy and interactive-platform structured data so search and AI answer systems
+can extract the same entity description.
+
+Entertainment-facing routes opt into `TEASER_OG_VIDEO`, which points to
+`https://cdn.portals.works/teaser.mp4` through `cdnImageUrl('teaser.mp4')` and
+emits the standard `og:video` fields. `/production` explicitly owns the static
+`/og-image.jpg` production-memory preview. That image is no longer a global
+default, so new marketing pages must choose an appropriate explicit share image
+or video rather than inheriting production positioning accidentally.
+
 ## Infra target
 
 Kubernetes-first on **Linode (LKE)**, CDN/edge on **Akamai**. Rationale in
