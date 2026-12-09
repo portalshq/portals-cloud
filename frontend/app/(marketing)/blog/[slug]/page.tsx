@@ -2,7 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {CTAButton} from '@/components/CTAButton'
 import {ResourceBody} from '@/components/resources/ResourceBody'
-import {breadcrumbJsonLd, canonical, marketingMetadata} from '@/lib/seo'
+import {TEASER_OG_SHARE_MEDIA, breadcrumbJsonLd, canonical, marketingMetadata} from '@/lib/seo'
 import {getBlogPost, getBlogPosts} from '@/sanity/lib/blog'
 
 export const dynamicParams = false
@@ -26,7 +26,11 @@ export async function generateMetadata({
     path: `/blog/${slug}`,
     keywords: post.seo?.keywords?.length ? post.seo.keywords : post.tags,
     type: 'article',
-    image: post.seo?.shareImageUrl || post.coverImageUrl,
+    ...TEASER_OG_SHARE_MEDIA,
+    image: post.seo?.shareImageUrl || post.coverImageUrl || TEASER_OG_SHARE_MEDIA.image,
+    imageAlt: post.coverImageUrl
+      ? post.title
+      : TEASER_OG_SHARE_MEDIA.imageAlt,
     noIndex: post.seo?.noIndex,
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt || post.publishedAt,

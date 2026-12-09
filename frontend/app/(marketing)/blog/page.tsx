@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { CTAButton } from '@/components/CTAButton'
 import { MarketingPageShell } from '@/components/marketing/MarketingPageShell'
-import { breadcrumbJsonLd, canonical, marketingMetadata } from '@/lib/seo'
+import { TEASER_OG_SHARE_MEDIA, breadcrumbJsonLd, canonical, marketingMetadata } from '@/lib/seo'
 import { getBlogPosts } from '@/sanity/lib/blog'
 
 export const metadata: Metadata = marketingMetadata({
@@ -9,6 +9,7 @@ export const metadata: Metadata = marketingMetadata({
   description:
     'Practical guides on production memory, AI asset management, provenance, lineage, versioning, reproducibility, and creative operations for AI-native creative teams.',
   path: '/blog',
+  ...TEASER_OG_SHARE_MEDIA,
   keywords: [
     'AI creative production',
     'production memory',

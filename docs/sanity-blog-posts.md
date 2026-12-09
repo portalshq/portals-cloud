@@ -19,6 +19,10 @@ generates only published slugs. Metadata uses `marketingMetadata()` with `type: 
 detail pages emit `BlogPosting` + `BreadcrumbList` + `FAQPage` JSON-LD. The hub emits an
 `ItemList` for the article set.
 
+The blog hub and articles include the shared teaser `og:video` and its 1200×630 poster
+fallback. An article's Sanity share image or cover image takes precedence for
+`og:image`; the teaser poster is used when neither is available.
+
 `frontend/app/sitemap.ts` queries the same published documents and adds `/blog` plus
 each indexable `/blog/[slug]` path with its update or publication date as
 `lastModified`. Sanity's `seo.noIndex` defaults to false; setting it to true
@@ -27,3 +31,9 @@ from the sitemap. Publishing an indexable post needs no code change.
 
 When changing the model, update the schema, migration seed data, GROQ projection,
 TypeScript type (`frontend/src/types/blog.ts`), and this document together.
+
+The interactive entertainment article set is authored in
+`sanity/scripts/publish-interactive-blog-posts.mjs` and can be created or refreshed
+with `npm --prefix sanity run publish:interactive-blog`. It upserts by slug, publishes
+the documents, and links related articles after all seven records exist. Generate a
+readable article bundle with `npm --prefix sanity run preview:interactive-blog`.

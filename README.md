@@ -132,6 +132,11 @@ controls the article's robots metadata and excludes flagged articles from
 `/sitemap.xml`; the flag does not unpublish the article or remove it from the
 blog listing.
 
+The `/blog` hub and each article include the shared teaser `og:video` and
+`/teaser-poster.jpg` fallback. Article-specific Sanity share images or cover
+images take precedence for `og:image`, with the teaser poster used only when
+both are absent. `/newsletter` uses the same teaser video and poster pair.
+
 ## Infra target
 
 Kubernetes-first on **Linode (LKE)**, CDN/edge on **Akamai**. Rationale in
