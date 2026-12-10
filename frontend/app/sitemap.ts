@@ -18,6 +18,7 @@ const STATIC_PATHS = [
   '/production-memory',
   '/use-cases',
   '/blog',
+  '/newsletter',
   '/pilot',
   '/security-and-architecture',
   '/contact',

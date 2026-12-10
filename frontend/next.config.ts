@@ -44,6 +44,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/embed/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https://cdn.portals.works; connect-src 'self'; frame-ancestors 'self' https://x.com https://*.x.com https://twitter.com https://*.twitter.com; base-uri 'none'; form-action 'none'",
+          },
+          {key: 'X-Content-Type-Options', value: 'nosniff'},
+          {key: 'Referrer-Policy', value: 'no-referrer'},
+          {key: 'X-Robots-Tag', value: 'noindex, nofollow'},
+          {key: 'Cache-Control', value: 'no-cache'},
+        ],
+      },
+      {
         // The vendored px repository viewer: embeddable only by this site,
         // never indexed. 3D previews lazy-load pinned renderers from jsdelivr;
         // file bytes stay same-origin so connect-src is unchanged.

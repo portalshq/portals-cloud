@@ -14,6 +14,9 @@ import {
   TEASER_OG_POSTER_ALT,
   TEASER_OG_SHARE_MEDIA,
   TEASER_OG_VIDEO,
+  TEASER_X_PLAYER_CARD,
+  TEASER_X_PLAYER_POSTER,
+  TEASER_X_PLAYER_POSTER_ALT,
   baseSiteMetadata,
   breadcrumbJsonLd,
   canonical,
@@ -45,9 +48,11 @@ type OpenGraphResult = {
 
 type TwitterResult = {
   card?: string
+  site?: string
   title?: string
   description?: string
-  images?: string[]
+  images?: Array<string | {url: string; width: number; height: number; alt: string}>
+  players?: Array<{playerUrl: string; width: number; height: number}>
 }
 
 function openGraph(metadata: Metadata): OpenGraphResult {
@@ -141,10 +146,25 @@ describe('share media constants', () => {
     })
   })
 
+  it('defines a complete X player card for the teaser embed', () => {
+    expect(TEASER_X_PLAYER_CARD).toEqual({
+      site: '@_portals_',
+      playerUrl: 'https://portals.works/embed/teaser/',
+      width: 640,
+      height: 360,
+      image: TEASER_X_PLAYER_POSTER,
+      imageAlt: TEASER_X_PLAYER_POSTER_ALT,
+    })
+  })
+
   it('publishes both static share images at the required Open Graph dimensions', async () => {
     for (const image of [PRODUCTION_OG_IMAGE, TEASER_OG_POSTER]) {
       await expect(publicJpegDimensions(image)).resolves.toEqual({width: 1200, height: 630})
     }
+  })
+
+  it('publishes the X player poster at the player card dimensions', async () => {
+    await expect(publicJpegDimensions(TEASER_X_PLAYER_POSTER)).resolves.toEqual({width: 640, height: 360})
   })
 })
 
@@ -236,6 +256,47 @@ describe('marketingMetadata', () => {
     ])
     expect(twitterCard.card).toBe('summary_large_image')
     expect(twitterCard.images).toEqual([TEASER_OG_POSTER])
+  })
+
+  it('emits X player metadata while preserving the Open Graph poster and video', () => {
+    const metadata = marketingMetadata({
+      title: 'Newsletter',
+      path: '/newsletter',
+      ...TEASER_OG_SHARE_MEDIA,
+      twitterPlayer: TEASER_X_PLAYER_CARD,
+    })
+    const graph = openGraph(metadata)
+    const twitterCard = twitter(metadata)
+
+    expect(graph.videos).toEqual([TEASER_OG_VIDEO])
+    expect(graph.images).toEqual([
+      {
+        url: TEASER_OG_POSTER,
+        width: 1200,
+        height: 630,
+        alt: TEASER_OG_POSTER_ALT,
+      },
+    ])
+    expect(twitterCard).toMatchObject({
+      card: 'player',
+      site: '@_portals_',
+      title: 'Newsletter | portals',
+      description: SITE_DESCRIPTION,
+    })
+    expect(twitterCard.images).toEqual([
+      {
+        url: TEASER_X_PLAYER_POSTER,
+        width: 640,
+        height: 360,
+        alt: TEASER_X_PLAYER_POSTER_ALT,
+      },
+    ])
+    expect(twitterCard.players).toEqual([])
+    expect(metadata.other).toEqual({
+      'twitter:player': 'https://portals.works/embed/teaser/',
+      'twitter:player:width': 640,
+      'twitter:player:height': 360,
+    })
   })
 
   it('supports explicit share copy, article timestamps, and noindex controls', () => {

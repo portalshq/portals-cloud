@@ -48,6 +48,7 @@ describe('marketing sitemap', () => {
     })
     expect(entries).toContainEqual({url: 'https://portals.works/px'})
     expect(entries).toContainEqual({url: 'https://portals.works/blog/'})
+    expect(entries).toContainEqual({url: 'https://portals.works/newsletter/'})
     expect(entries.map(({url}) => url)).toEqual(entries.map(({url}) => url).sort())
   })
 })

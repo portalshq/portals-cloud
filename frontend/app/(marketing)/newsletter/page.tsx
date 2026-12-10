@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { TEASER_OG_SHARE_MEDIA, marketingMetadata } from '@/lib/seo'
+import { TEASER_OG_SHARE_MEDIA, TEASER_X_PLAYER_CARD, marketingMetadata } from '@/lib/seo'
 import { NewsletterForm } from '@/components/leads/NewsletterForm'
 
 export const metadata: Metadata = marketingMetadata({
@@ -7,6 +7,7 @@ export const metadata: Metadata = marketingMetadata({
     description: 'Consumer fanship, platform economics, and the science of retention, tested live.',
     path: '/newsletter',
     ...TEASER_OG_SHARE_MEDIA,
+    twitterPlayer: TEASER_X_PLAYER_CARD,
     keywords: [
       'interactive entertainment formats',
       'audience participation',

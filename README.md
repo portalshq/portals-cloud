@@ -135,7 +135,16 @@ blog listing.
 The `/blog` hub and each article include the shared teaser `og:video` and
 `/teaser-poster.jpg` fallback. Article-specific Sanity share images or cover
 images take precedence for `og:image`, with the teaser poster used only when
-both are absent. `/newsletter` uses the same teaser video and poster pair.
+both are absent. `/newsletter` uses the same teaser Open Graph video and poster
+pair for platforms such as iMessage and Discord, while its Twitter metadata is
+an experimental X Player Card. The player card points X at the lightweight,
+noindexed `/embed/teaser` iframe route and uses the 640×360
+`/teaser-player-poster.jpg` preview. That embed route permits framing only by
+X/Twitter domains through `frame-ancestors`, omits `X-Frame-Options`, keeps the
+longer teaser click-to-play rather than autoplaying it, and relies on the iframe
+video element rather than the obsolete `twitter:player:stream` tags. Player
+Cards remain platform-dependent: X may render the player only after activation
+or may fall back to the poster, and cached posts can require a fresh URL.
 
 ## Infra target
 

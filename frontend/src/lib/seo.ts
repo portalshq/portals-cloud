@@ -33,6 +33,9 @@ export const PRODUCTION_OG_IMAGE_ALT =
 export const TEASER_OG_POSTER = '/teaser-poster.jpg'
 export const TEASER_OG_POSTER_ALT =
   'Portals teaser poster showing a toy knight, teddy bears, and action heroes around the tagline "The end of watching alone."'
+export const TEASER_X_PLAYER_POSTER = '/teaser-player-poster.jpg'
+export const TEASER_X_PLAYER_POSTER_ALT =
+  'Portals teaser frame showing toy knights, teddy bears, and action heroes preparing for battle'
 
 const teaserOgVideoUrl = cdnImageUrl('teaser.mp4')
 export const TEASER_OG_VIDEO = {
@@ -63,12 +66,30 @@ export function canonical(path: string) {
   return url.toString()
 }
 
+export const TEASER_X_PLAYER_CARD = {
+  site: '@_portals_',
+  playerUrl: canonical('/embed/teaser'),
+  width: 640,
+  height: 360,
+  image: TEASER_X_PLAYER_POSTER,
+  imageAlt: TEASER_X_PLAYER_POSTER_ALT,
+} as const
+
 type SeoVideo = {
   url: string
   secureUrl?: string
   type?: string
   width?: number
   height?: number
+}
+
+type SeoTwitterPlayer = {
+  site: string
+  playerUrl: string
+  width: number
+  height: number
+  image: string
+  imageAlt: string
 }
 
 type SeoInput = {
@@ -80,6 +101,7 @@ type SeoInput = {
   image?: string | null
   imageAlt?: string
   video?: SeoVideo | null
+  twitterPlayer?: SeoTwitterPlayer | null
   shareTitle?: string
   shareDescription?: string
   noIndex?: boolean
@@ -97,6 +119,7 @@ export function marketingMetadata({
   image = null,
   imageAlt = 'Portals share image',
   video = null,
+  twitterPlayer = null,
   shareTitle,
   shareDescription,
   noIndex,
@@ -137,12 +160,37 @@ export function marketingMetadata({
       ...(publishedTime ? {publishedTime} : {}),
       ...(modifiedTime ? {modifiedTime} : {}),
     },
-    twitter: {
-      card: image ? 'summary_large_image' : 'summary',
-      title: shareTitle || ogTitle,
-      description: shareDescription || description,
-      ...(image ? {images: [image]} : undefined),
-    },
+    twitter: twitterPlayer
+      ? {
+          card: 'player',
+          site: twitterPlayer.site,
+          title: shareTitle || ogTitle,
+          description: shareDescription || description,
+          images: [
+            {
+              url: twitterPlayer.image,
+              width: twitterPlayer.width,
+              height: twitterPlayer.height,
+              alt: twitterPlayer.imageAlt,
+            },
+          ],
+          players: [],
+        }
+      : {
+          card: image ? 'summary_large_image' : 'summary',
+          title: shareTitle || ogTitle,
+          description: shareDescription || description,
+          ...(image ? {images: [image]} : undefined),
+        },
+    ...(twitterPlayer
+      ? {
+          other: {
+            'twitter:player': twitterPlayer.playerUrl,
+            'twitter:player:width': twitterPlayer.width,
+            'twitter:player:height': twitterPlayer.height,
+          },
+        }
+      : {}),
   }
 }
 

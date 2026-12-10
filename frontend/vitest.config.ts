@@ -15,6 +15,7 @@ export default defineConfig({
       'src/lib/fluid-spacing-plugin.test.ts',
       'src/lib/seo.test.ts',
       'app/(marketing)/blog/metadata.test.ts',
+      'app/embed/**/*.test.tsx',
     ],
     environment: 'node',
     env: {
@@ -22,8 +23,8 @@ export default defineConfig({
       NEXT_PUBLIC_SANITY_DATASET: 'production',
     },
     coverage: {
-      include: ['app/sitemap.ts', 'src/lib/interactive/**/*.ts', 'src/lib/seo.ts'],
-      exclude: ['src/lib/interactive/**/*.test.ts'],
+      include: ['app/sitemap.ts', 'app/embed/**/*.tsx', 'src/lib/interactive/**/*.ts', 'src/lib/seo.ts'],
+      exclude: ['app/embed/**/*.test.tsx', 'src/lib/interactive/**/*.test.ts'],
       thresholds: {
         lines: 95,
         functions: 95,

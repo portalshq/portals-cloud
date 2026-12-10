@@ -3,6 +3,8 @@ import {
   TEASER_OG_POSTER,
   TEASER_OG_POSTER_ALT,
   TEASER_OG_VIDEO,
+  TEASER_X_PLAYER_POSTER,
+  TEASER_X_PLAYER_POSTER_ALT,
 } from '@/lib/seo'
 
 const examplePost = {
@@ -27,7 +29,10 @@ type OpenGraphWithShareMedia = {
 }
 
 type TwitterWithShareMedia = {
-  images?: string[]
+  card?: string
+  site?: string
+  images?: Array<string | {url: string; width: number; height: number; alt: string}>
+  players?: Array<{playerUrl: string; width: number; height: number}>
 }
 
 function getOpenGraph(metadata: typeof blogMetadata): OpenGraphWithShareMedia {
@@ -75,13 +80,31 @@ describe('marketing blog and newsletter share metadata', () => {
     ])
   })
 
-  it('uses teaser video and poster for newsletter sign-up', () => {
+  it('uses teaser video, poster, and X player metadata for newsletter sign-up', () => {
     const graph = getOpenGraph(newsletterMetadata)
+    const twitterCard = getTwitter(newsletterMetadata)
 
     expect(graph.videos).toEqual([TEASER_OG_VIDEO])
     expect(graph.images).toEqual([
       {url: TEASER_OG_POSTER, width: 1200, height: 630, alt: TEASER_OG_POSTER_ALT},
     ])
-    expect(getTwitter(newsletterMetadata).images).toEqual([TEASER_OG_POSTER])
+    expect(twitterCard).toMatchObject({
+      card: 'player',
+      site: '@_portals_',
+      images: [
+        {
+          url: TEASER_X_PLAYER_POSTER,
+          width: 640,
+          height: 360,
+          alt: TEASER_X_PLAYER_POSTER_ALT,
+        },
+      ],
+      players: [],
+    })
+    expect(newsletterMetadata.other).toEqual({
+      'twitter:player': 'https://portals.works/embed/teaser/',
+      'twitter:player:width': 640,
+      'twitter:player:height': 360,
+    })
   })
 })
