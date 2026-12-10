@@ -565,7 +565,10 @@ function HeroDecisionPanel({
         >
           <HeroOutcomeContent
             path={selectedPath}
-            transforming={state.phase === selectedPath}
+            transforming={
+              state.phase === selectedPath ||
+              state.phase === `${selectedPath}.aftermath`
+            }
             joined={state.resolution === 'audience'}
           />
         </div>
