@@ -86,13 +86,19 @@ const AUTHORED_BODY_FRAME_COUNTS = {
   'shield.end': 135,
 } as const
 
+const BRANCH_AFTERMATH_PORTAL_ARMING_FRAMES = 6
+
 const HERO_PHASE_FRAME_COUNTS = {
   idle: AUTHORED_BODY_FRAME_COUNTS.idle,
   world: AUTHORED_BODY_FRAME_COUNTS.world,
   // The vote window continues showing the looping world body.
   choice: AUTHORED_BODY_FRAME_COUNTS.world,
-  sword: AUTHORED_BODY_FRAME_COUNTS.sword,
-  shield: AUTHORED_BODY_FRAME_COUNTS.shield,
+  sword:
+    AUTHORED_BODY_FRAME_COUNTS.sword -
+    BRANCH_AFTERMATH_PORTAL_ARMING_FRAMES,
+  shield:
+    AUTHORED_BODY_FRAME_COUNTS.shield -
+    BRANCH_AFTERMATH_PORTAL_ARMING_FRAMES,
   // Queue the authored finish route six frames before the finite body ends.
   'sword.aftermath': AUTHORED_BODY_FRAME_COUNTS['sword.aftermath'] - 6,
   'shield.aftermath': AUTHORED_BODY_FRAME_COUNTS['shield.aftermath'],

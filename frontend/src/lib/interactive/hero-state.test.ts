@@ -427,13 +427,13 @@ describe('homepage hero state controller', () => {
     ).toBe('sword')
   })
 
-  it('uses authored body lengths at 24 fps and leaves terminal loops playing', () => {
+  it('derives phase timing at 24 fps and leaves terminal loops playing', () => {
     expect(HERO_PHASE_DURATIONS_MS).toEqual({
       idle: 7_959,
       world: 8_000,
       choice: 8_000,
-      sword: 3_792,
-      shield: 3_792,
+      sword: 3_542,
+      shield: 3_542,
       'sword.aftermath': 5_750,
       'shield.aftermath': 6_000,
     })

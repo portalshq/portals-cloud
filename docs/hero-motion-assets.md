@@ -4,16 +4,19 @@ The frontend uses an Aval bundle configured in
 `frontend/src/components/interactive/heroMediaConfig.ts`, with hash-addressed
 codec files under `frontend/public/media/interactive/hero/`. The authoritative
 project and source footage live in the sibling `interactive-runtime-hero`
-workspace. The audience selects a path while the completed `world` body remains
-visible. After selection, the controller traverses Aval's authored
-`world` -> `choice` -> selected-path bridge; the `choice` body is a transition
-state, not the selection screen. The DOM decision panel appears with the first
-choice and keeps the selected option highlighted while Aval traverses the
-bridge. The two choices stay in two columns until the selected result phase;
-then the decision row shows the single centered outcome. The outcome is
-prepared invisibly after selection, then fades in with a widening reveal.
-The choices and hidden outcome variants share a grid cell that reserves the
-height of the tallest layout at the current width, even before the panel is
+workspace. The audience selects a path during the logical choice phase while
+the completed `world` body remains visible. The controller holds the resulting
+Aval `choice` request until the world body reaches its boundary. Once the
+locked `world` -> `choice` bridge actually starts, `AvalHeroMotion` queues the
+selected path as the follow-on edge. Aval therefore uses `choice` only as the
+routing and exact-continuity hub before the `choice` -> selected-path bridge;
+the choice body is not presented as a scene. The DOM decision panel appears
+with the first choice and keeps the selected option highlighted while Aval
+traverses the bridge. The two choices stay in two columns until the selected
+result phase; then the decision row shows the single centered outcome. The
+outcome is prepared invisibly after selection, then fades in with a widening
+reveal. The choices and hidden outcome variants share a grid cell that
+reserves the height of the tallest layout at the current width, even before the panel is
 visible. The choice title and vote hint appear only during the choice phase.
 
 The full-bleed showcase is one viewport tall on desktop (64rem and up).
@@ -83,15 +86,17 @@ At least one non-empty source is required before the Aval component mounts. An
 empty configuration renders the placeholder and intentionally issues no `.avl`
 request. `AvalHeroMotion` passes the controller target to Aval's declarative
 `state` option. The controller holds `world` through its authored body while
-the audience chooses, then requests the `choice` bridge and the selected
-`sword` or `shield` result. If a path is already stored when the page loads, the
-controller resumes from Aval's authored `idle` state, traverses
-`idle` -> `world` -> `choice` -> the saved path without reopening the selector,
-then continues through that result's aftermath and end states. Completion is
-determined by Aval's reported visual state; no separate completion flag is
-persisted. Body timers begin only after Aval reports the corresponding visual
-state, so bridge playback cannot consume body time. The lazy media slot and
-configuration validation sit inside an application-owned error boundary;
+the audience chooses, then requests the `choice` bridge. During the locked
+world-to-choice transition, the component queues the selected `sword` or
+`shield` result as Aval's follow-on request so the choice body is skipped
+apart from its authored continuity entry frame. If a path is already stored
+when the page loads, the controller resumes from Aval's authored `idle` state,
+traverses `idle` -> `world` -> `choice` -> the saved path without reopening
+the selector, then continues through that result's aftermath and end states.
+Completion is determined by Aval's reported visual state; no separate
+completion flag is persisted. Body timers begin only after Aval reports the
+corresponding visual state, so bridge playback cannot consume body time. The
+lazy media slot and configuration validation sit inside an application-owned error boundary;
 malformed configuration, a failed media chunk, or a fatal Aval error renders
 the static placeholder while preserving the story UI.
 

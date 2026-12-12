@@ -83,11 +83,13 @@ knight transformation, and a persistent branch-specific consequence. The
 resolved `HeroPath` is available through the homepage hero context, mirrored as
 `data-hero-path`, and retained in `sessionStorage` for same-session navigation.
 Reduced-motion visitors receive a static decision composition instead of the
-autoplay sequence. The controller presents the choice fieldset while `world` is
-the active body, holds that phase for the full authored world clip, and then
-requests the selected `sword` or `shield` state. `choice` remains a valid Aval
-visual state for graph routing and runtime events, but is not an application
-controller phase.
+autoplay sequence. The controller presents the choice fieldset during its
+logical `choice` phase while the authored `world` body remains visible, holds
+that voting window for one full world loop, and then requests Aval's `choice`
+route. Once the locked world-to-choice bridge starts, the component queues the
+selected `sword` or `shield` state as the follow-on edge. `choice` remains a
+valid Aval visual state for graph routing, continuity, and runtime events, but
+its body is skipped rather than presented as a separate scene.
 
 Aval is integrated through `@pixel-point/aval-react` using the adapter's
 declarative state boundary. The application owns lazy-media, malformed-source,

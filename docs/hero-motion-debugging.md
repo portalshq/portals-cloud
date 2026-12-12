@@ -26,15 +26,17 @@ because the hero controller has no phase mapping for them.
 
 The selection enters through the existing hero reducer. Normal path selection
 keeps the current world request active until the current loop cycle completes,
-then requests the authored choice bridge. Debug selections are queued until the
-current controller body finishes; the panel shows the queued state while the
-current clip continues. After the new state is presented, normal phase timers
-and branch progression resume. Debug selections do not overwrite the visitor's
-persisted hero path. The selector does not seek within a clip or replay a state
-that is already visibly active; those operations are controlled by the AVAL
-asset/runtime.
-Starting at `choice` uses the controller's normal default sword branch; starting
-at a sword or shield state carries that branch through its downstream phases.
+then requests the authored choice bridge. When that locked bridge starts, the
+component queues the selected branch as its follow-on edge so the choice body
+is skipped rather than played as a separate scene. Debug selections are queued
+until the current controller body finishes; the panel shows the queued state
+while the current clip continues. After the new state is presented, normal
+phase timers and branch progression resume. Debug selections do not overwrite
+the visitor's persisted hero path. The selector does not seek within a clip or
+replay a state that is already visibly active; those operations are controlled
+by the AVAL asset/runtime. Starting at `choice` uses the controller's normal
+default sword branch; starting at a sword or shield state carries that branch
+through its downstream phases.
 
 ## Controller timing and loop audit
 
@@ -51,17 +53,22 @@ transitioning.
 | `idle`                     |              191 | Matches the authored idle body                                                    |
 | `world`                    |              192 | Matches one authored world loop                                                   |
 | `choice`                   |              192 | Choice UI remains over the looping world body                                     |
-| `sword` / `shield`         |               91 | Matches each authored branch body                                                 |
+| `sword`                    |               85 | Arms the aftermath route inside the six-frame window before the frame-90 portal |
+| `shield`                   |               85 | Arms the aftermath route inside the six-frame window before the frame-90 portal |
 | `sword.aftermath`          |              138 | Requests the authored finish route six frames before its 144-frame body completes |
 | `shield.aftermath`         |              144 | Matches its authored finite body                                                  |
 | `sword.end` / `shield.end` |         no timer | Terminal bodies intentionally loop                                                |
 
-The sword aftermath adjustment changes when the controller requests the end
-state; it does not retime or truncate the compiled 144-frame clip. The authored
-completion edge remains responsible for finishing that clip cleanly before the
-end body appears. Idle, world, sword, and shield loop lengths already match
-their authored body ranges, and terminal end loops have no automatic controller
-advance.
+The branch-body adjustments change when the controller requests each aftermath
+route. AVAL still starts the locked bridge at the frame-90 portal, so the
+compiled bridge clips themselves are neither retimed nor truncated; the early
+requests prevent timer jitter from missing that portal and carrying a branch
+body into another loop segment. The sword-aftermath adjustment likewise changes
+when the controller requests the end state; it does not retime or truncate the
+compiled 144-frame aftermath body. The authored completion edge remains
+responsible for finishing that clip cleanly before the end body appears. Idle,
+world, and choice retain full authored loop timing, and terminal end loops have
+no automatic controller advance.
 
 State-change `console.debug` messages and the phase-timer logs appear in the
 browser's DevTools console because playback runs in a client component, not in

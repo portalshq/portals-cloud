@@ -102,8 +102,8 @@ describe('Aval hero visibility', () => {
       '[data-choice-options="true"]',
     )
     expect(choiceFieldset).not.toBeNull()
-    const chatVotesHint = choiceFieldset?.querySelector('p')
-    expect(chatVotesHint?.textContent).toBe('Chat votes')
+    const audienceVoteHint = choiceFieldset?.querySelector('p')
+    expect(audienceVoteHint?.textContent).toBe('Audience vote')
     expect(choiceOptionsBeforeSelection?.dataset.choiceClosed).toBe('false')
     expect(container.querySelector('[data-outcome-path]')).toBeNull()
 
@@ -112,7 +112,7 @@ describe('Aval hero visibility', () => {
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('choice')
     expect(container.querySelector('fieldset')).toBe(choiceFieldset)
     expect((choiceFieldset as HTMLFieldSetElement).disabled).toBe(true)
-    expect(choiceFieldset?.querySelector('p')).toBe(chatVotesHint)
+    expect(choiceFieldset?.querySelector('p')).toBe(audienceVoteHint)
     expect(container.querySelector('[data-option="sword"][aria-pressed="true"]')).not.toBeNull()
     expect(container.querySelector('[data-player-aval-state]')?.getAttribute('data-player-aval-state')).toBe('world')
     expect(choiceOptionsBeforeSelection?.dataset.choiceClosed).toBe('false')
@@ -135,7 +135,7 @@ describe('Aval hero visibility', () => {
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword')
     expect(container.querySelector('fieldset')).toBe(choiceFieldset)
     expect((choiceFieldset as HTMLFieldSetElement).disabled).toBe(true)
-    expect(choiceFieldset?.querySelector('p')).toBe(chatVotesHint)
+    expect(choiceFieldset?.querySelector('p')).toBe(audienceVoteHint)
     const choiceOptions = container.querySelector<HTMLElement>(
       '[data-choice-options="true"]',
     )
