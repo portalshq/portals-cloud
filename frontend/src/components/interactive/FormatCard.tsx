@@ -5,23 +5,33 @@ import { cn } from '@/lib/utils'
 type FormatCardProps = {
   format: InteractiveFormat
   showMechanics?: boolean
+  className?: string
+  fillHeight?: boolean
 }
 
-export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
+export function FormatCard({ format, showMechanics = false, className, fillHeight = false }: FormatCardProps) {
   const isPilotReady = format.availability === 'pilot-ready'
 
   return (
     <article
       id={format.id}
-      className="group relative flex flex-col h-full overflow-hidden rounded bg-[var(--interactive-navy-surface)]/85 transition-colors duration-240"
+      className={cn(
+        "group relative flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded bg-[var(--interactive-navy-surface)]/85 transition-colors duration-240",
+        className
+      )}
     >
-      <div className="relative w-full overflow-hidden bg-[var(--interactive-navy)]">
+      <div className={cn(
+        "relative w-full overflow-hidden bg-[var(--interactive-navy)]",
+        fillHeight && "md:min-h-0 md:flex-1"
+      )}>
         <img
           src={format.imageSrc}
           alt={format.imageAlt}
           className={cn(
             format.placement ? `object-${format.placement}` : 'object-[50%_40%]',
-            "w-full aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none"
+            fillHeight ? "aspect-[16/9] w-full object-contain" : "w-full aspect-[16/9] object-cover",
+            "transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none",
+            fillHeight && "md:aspect-auto md:h-full"
           )}
         />
         <div
@@ -48,7 +58,10 @@ export function FormatCard({ format, showMechanics = false }: FormatCardProps) {
         </div>
       </div>
 
-      <div className="z-[10] max-md:absolute bottom-0 flex flex-1 flex-col md:gap-8 p-24">
+      <div className={cn(
+        "z-[10] max-md:absolute bottom-0 flex flex-1 flex-col md:gap-8 p-24",
+        fillHeight && "md:flex-none"
+      )}>
         <h3 className="t-h3-sans mt-12 text-white">{format.title}</h3>
         {format.tagline && <p className="t-p-serif text-white">{format.tagline}</p>}
         {format.description && <p className="t-p-sans text-white">{format.description}</p>}

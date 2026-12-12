@@ -6,7 +6,6 @@ import {
   ConversionCTA,
   CrossAwarenessStrip,
   ExperienceShowcase,
-  FormatCard,
   ProcessSteps,
   ProductFeature,
 } from '@/components/interactive'
@@ -28,6 +27,7 @@ import { SocialDynamicsGrid } from '@/components/interactive/SocialDynamicsGrid'
 import { cn } from '@/lib/utils'
 import { Capabilities } from '@/components/interactive/Capabilities'
 import { HeroPathRoot } from '@/components/interactive/HeroPathState'
+import { FormatCards } from '@/components/interactive/FormatCards'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Portals Interactive — Create Live Entertainment Your Audience Can Change | portals',
@@ -171,7 +171,38 @@ export default function InteractiveLandingPage() {
 
           <Capabilities className="pb-fluid-[76,106]" />
 
-          <section
+        <section
+          data-header-theme="light"
+          className="relative z-10 h-[100svh] py-fluid-[76,106] text-white"
+        >
+          <div className="ui-grid gap-y-fluid-[30,52] md:h-full md:min-h-0 md:grid-rows-[auto_minmax(0,1fr)]">
+            <div className="col-span-full space-y-20 lg:col-span-16">
+
+              <h2 className="t-d2-sans max-w-[14em] text-balance">
+                {HOMEPAGE_CONTENT.formats.headline}
+              </h2>
+
+            </div>
+
+            <FormatCards formats={INTERACTIVE_FORMATS} />
+
+            {/* <div className="col-span-full flex flex-col gap-16 lg:flex-row lg:items-center lg:justify-between">
+              <CTAButton
+                href={HOMEPAGE_CONTENT.formats.cta.href}
+                appearance="default"
+                analyticsLabel={HOMEPAGE_CONTENT.formats.cta.label}
+                analyticsIntent={HOMEPAGE_CONTENT.formats.cta.analyticsIntent}
+              >
+                {HOMEPAGE_CONTENT.formats.cta.label}
+              </CTAButton>
+             { HOMEPAGE_CONTENT.formats.footnote && <p className="t-p-sm-sans text-white">
+                {HOMEPAGE_CONTENT.formats.footnote}
+              </p>}
+            </div> */}
+          </div>
+        </section>
+
+          {/* <section
             data-header-theme="light"
             className="relative z-10 py-fluid-[76,106] text-white"
           >
@@ -189,14 +220,10 @@ export default function InteractiveLandingPage() {
                 </p>
               </div>
 
-              <div className="col-span-full grid grid-cols-1 gap-16 md:grid-cols-2 lg:grid-cols-3">
-                {INTERACTIVE_FORMATS.map((format) => (
-                  <FormatCard key={format.id} format={format} showMechanics />
-                ))}
-              </div>
+              <FormatCards formats={INTERACTIVE_FORMATS} showMechanics />
             </div>
-          </section>
-        
+          </section> */}
+
         <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[64,96]">
             <div className="col-span-full space-y-16 lg:col-span-14">
               <p className="t-m2 text-white">Why formats scale</p>
