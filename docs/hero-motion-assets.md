@@ -93,9 +93,12 @@ apart from its authored continuity entry frame. If a path is already stored
 when the page loads, the controller resumes from Aval's authored `idle` state,
 traverses `idle` -> `world` -> `choice` -> the saved path without reopening
 the selector, then continues through that result's aftermath and end states.
-Completion is determined by Aval's reported visual state; no separate
-completion flag is persisted. Body timers begin only after Aval reports the
-corresponding visual state, so bridge playback cannot consume body time. The
+Completion is determined by Aval's reported visual state; if a finite
+aftermath completion edge reaches a branch end before the controller timer,
+that reported end state advances the controller to the terminal phase. No
+separate completion flag is persisted. Body timers begin only after Aval
+reports the corresponding visual state, so bridge playback cannot consume body
+time. The
 lazy media slot and configuration validation sit inside an application-owned error boundary;
 malformed configuration, a failed media chunk, or a fatal Aval error renders
 the static placeholder while preserving the story UI.

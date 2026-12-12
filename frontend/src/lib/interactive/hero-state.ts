@@ -87,6 +87,7 @@ const AUTHORED_BODY_FRAME_COUNTS = {
 } as const
 
 const BRANCH_AFTERMATH_PORTAL_ARMING_FRAMES = 6
+const BRANCH_END_FINISH_ARMING_FRAMES = 6
 
 const HERO_PHASE_FRAME_COUNTS = {
   idle: AUTHORED_BODY_FRAME_COUNTS.idle,
@@ -99,9 +100,13 @@ const HERO_PHASE_FRAME_COUNTS = {
   shield:
     AUTHORED_BODY_FRAME_COUNTS.shield -
     BRANCH_AFTERMATH_PORTAL_ARMING_FRAMES,
-  // Queue the authored finish route six frames before the finite body ends.
-  'sword.aftermath': AUTHORED_BODY_FRAME_COUNTS['sword.aftermath'] - 6,
-  'shield.aftermath': AUTHORED_BODY_FRAME_COUNTS['shield.aftermath'],
+  // Queue the authored finish route before each finite aftermath body ends.
+  'sword.aftermath':
+    AUTHORED_BODY_FRAME_COUNTS['sword.aftermath'] -
+    BRANCH_END_FINISH_ARMING_FRAMES,
+  'shield.aftermath':
+    AUTHORED_BODY_FRAME_COUNTS['shield.aftermath'] -
+    BRANCH_END_FINISH_ARMING_FRAMES,
 } as const
 
 export const HERO_PHASE_DURATIONS_MS: Readonly<
@@ -187,6 +192,16 @@ function phaseAfterAvalStateChange(
 ): HeroPhase | null {
   if (!state.path) {
     return null
+  }
+
+  const branchAftermathPhase =
+    state.path === 'sword' ? 'sword.aftermath' : 'shield.aftermath'
+  const branchEndPhase = endPhase(state.path)
+  if (
+    state.phase === branchAftermathPhase &&
+    visualState === branchEndPhase
+  ) {
+    return branchEndPhase
   }
 
   if (state.phase === 'world' && visualState === 'world') {

@@ -56,19 +56,21 @@ transitioning.
 | `sword`                    |               85 | Arms the aftermath route inside the six-frame window before the frame-90 portal |
 | `shield`                   |               85 | Arms the aftermath route inside the six-frame window before the frame-90 portal |
 | `sword.aftermath`          |              138 | Requests the authored finish route six frames before its 144-frame body completes |
-| `shield.aftermath`         |              144 | Matches its authored finite body                                                  |
+| `shield.aftermath`         |              138 | Requests the authored finish route six frames before its 144-frame body completes |
 | `sword.end` / `shield.end` |         no timer | Terminal bodies intentionally loop                                                |
 
 The branch-body adjustments change when the controller requests each aftermath
 route. AVAL still starts the locked bridge at the frame-90 portal, so the
 compiled bridge clips themselves are neither retimed nor truncated; the early
 requests prevent timer jitter from missing that portal and carrying a branch
-body into another loop segment. The sword-aftermath adjustment likewise changes
-when the controller requests the end state; it does not retime or truncate the
-compiled 144-frame aftermath body. The authored completion edge remains
-responsible for finishing that clip cleanly before the end body appears. Idle,
-world, and choice retain full authored loop timing, and terminal end loops have
-no automatic controller advance.
+body into another loop segment. The aftermath adjustments likewise change
+when the controller requests each end state; they do not retime or truncate the
+compiled 144-frame aftermath bodies. The authored completion edge remains
+responsible for finishing that clip cleanly before the end body appears. If a
+finite aftermath completion edge reaches `sword.end` or `shield.end` before the
+controller timer fires, the controller adopts that reported end phase rather
+than remaining in the aftermath. Idle, world, and choice retain full authored
+loop timing, and terminal end loops have no automatic controller advance.
 
 State-change `console.debug` messages and the phase-timer logs appear in the
 browser's DevTools console because playback runs in a client component, not in

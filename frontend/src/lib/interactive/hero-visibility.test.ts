@@ -161,6 +161,83 @@ describe('Aval hero visibility', () => {
     expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('sword.aftermath')
   })
 
+  it.each([
+    {
+      path: 'sword' as const,
+      aftermathPhase: 'sword.aftermath' as const,
+      endPhase: 'sword.end' as const,
+      transformingCopy: 'The path of the sword.',
+      finalCopy: 'Our hero gazes into the mouth of danger.',
+    },
+    {
+      path: 'shield' as const,
+      aftermathPhase: 'shield.aftermath' as const,
+      endPhase: 'shield.end' as const,
+      transformingCopy: 'The path of the shield.',
+      finalCopy: 'Artie joins the village guard.',
+    },
+  ])(
+    'shows the $path transformation copy before its final consequence copy',
+    ({ path, aftermathPhase, endPhase, transformingCopy, finalCopy }) => {
+      act(() =>
+        root.render(
+          createElement(HeroPathRoot, {
+            children: createElement(InteractiveHero, { embedded: true }),
+          }),
+        ),
+      )
+      act(() => notify(true))
+      act(() =>
+        vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.idle ?? 0),
+      )
+      act(() =>
+        vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.world ?? 0),
+      )
+      expect(
+        container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase'),
+      ).toBe('choice')
+
+      act(() =>
+        container
+          .querySelector<HTMLButtonElement>(`[data-option="${path}"]`)
+          ?.click(),
+      )
+      act(() =>
+        vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.choice ?? 0),
+      )
+
+      const outcome = container.querySelector<HTMLElement>(
+        `[data-outcome-path="${path}"]`,
+      )
+      expect(
+        container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase'),
+      ).toBe(path)
+      expect(outcome?.dataset.outcomeVisible).toBe('true')
+      expect(outcome?.textContent).toContain(transformingCopy)
+      expect(outcome?.textContent).not.toContain(finalCopy)
+
+      act(() =>
+        vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS[path] ?? 0),
+      )
+      expect(
+        container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase'),
+      ).toBe(`${path}.aftermath`)
+      expect(outcome?.textContent).toContain(transformingCopy)
+      expect(outcome?.textContent).not.toContain(finalCopy)
+
+      act(() =>
+        vi.advanceTimersByTime(
+          HERO_PHASE_DURATIONS_MS[aftermathPhase] ?? 0,
+        ),
+      )
+      expect(
+        container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase'),
+      ).toBe(`${path}.end`)
+      expect(outcome?.textContent).toContain(finalCopy)
+      expect(outcome?.textContent).not.toContain(transformingCopy)
+    },
+  )
+
   it('keeps the hero idle without interactive controls or story transitions', () => {
     act(() => root.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero, { scene: 'idle' }) })))
     act(() => notify(true))

@@ -435,7 +435,7 @@ describe('homepage hero state controller', () => {
       sword: 3_542,
       shield: 3_542,
       'sword.aftermath': 5_750,
-      'shield.aftermath': 6_000,
+      'shield.aftermath': 5_750,
     })
 
     const swordBody = {
@@ -614,6 +614,30 @@ describe('homepage hero state controller', () => {
       heroControllerReducer(visibleAftermath, { type: 'advance' }).phase,
     ).toBe('shield.end')
   })
+
+  it.each(['sword', 'shield'] as const)(
+    'adopts the %s end phase when Aval completion reaches it first',
+    (path) => {
+      const aftermathPhase = `${path}.aftermath` as const
+      const endPhase = `${path}.end` as const
+      const visibleAftermath = {
+        ...createHydratedHeroState(path, false),
+        phase: aftermathPhase,
+        visualState: aftermathPhase,
+      }
+
+      expect(
+        heroControllerReducer(visibleAftermath, {
+          type: 'visual-state-changed',
+          state: endPhase,
+        }),
+      ).toMatchObject({
+        phase: endPhase,
+        path,
+        visualState: endPhase,
+      })
+    },
+  )
 
   it('maps requested phases to authored Aval states', () => {
     expect(heroPhaseToAvalState('boot')).toBe('idle')
