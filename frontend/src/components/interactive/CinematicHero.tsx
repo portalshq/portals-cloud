@@ -812,14 +812,26 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
     startHeroPlaybackAtAvalState,
   ] = useHeroController(visible)
 
-  // Once the story scene leaves its idle phase, pin the WebGL background to
-  // the Dark Void treatment until the hero unmounts or returns to idle.
-  const storyStarted = state.phase !== 'boot' && state.phase !== 'idle'
+  // Pin the WebGL background to the Dark Void treatment only after Aval has
+  // actually finished presenting its idle body. Keying off the controller
+  // phase instead would dim the bands for returning visitors (who hydrate
+  // straight into the world phase while Aval replays idle) before the idle
+  // clip ever plays; a fatal motion fallback force-marks the visual state as
+  // presented without any playback, so it must not dim the bands either.
+  const motionFatalRef = useRef(false)
+  const handleMotionFatal = useCallback(() => {
+    motionFatalRef.current = true
+    notifyMotionFatal()
+  }, [notifyMotionFatal])
+  const idlePlaybackFinished =
+    !motionFatalRef.current &&
+    state.visualState !== null &&
+    state.visualState !== 'idle'
   useEffect(() => {
-    if (!storyStarted) return
+    if (!idlePlaybackFinished) return
     setSagaDarkVoidThemeActive(true)
     return () => setSagaDarkVoidThemeActive(false)
-  }, [storyStarted])
+  }, [idlePlaybackFinished])
 
   return (
     <HeroExperience
@@ -828,7 +840,7 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
       visible={visible}
       onAvalVisualStateChange={handleAvalVisualStateChange}
       onDebugAvalStateSelect={startHeroPlaybackAtAvalState}
-      onAvalFatalError={notifyMotionFatal}
+      onAvalFatalError={handleMotionFatal}
     />
   )
 }

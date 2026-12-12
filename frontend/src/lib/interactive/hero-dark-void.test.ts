@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
-import { createElement, act, useEffect } from 'react'
+import { createElement, act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HeroPathRoot } from '@/components/interactive/HeroPathState'
 import { InteractiveHero } from '@/components/interactive/CinematicHero'
 import {
   HERO_PATH_STORAGE_KEY,
-  heroPhaseToAvalState,
   type HeroPath,
   type HeroPhase,
 } from './hero-state'
@@ -14,25 +13,26 @@ import {
 vi.mock('@/components/CTAButton', () => ({
   CTAButton: ({ children }: { children: React.ReactNode }) => createElement('span', null, children),
 }))
+
+let reportVisualState: ((detail: { readonly to: string }) => void) | null = null
+let reportFatalError: (() => void) | null = null
+
 vi.mock('@/components/interactive/HeroMotion', () => ({
   HeroMotionSlot: ({
     phase,
-    path,
-    avalState = heroPhaseToAvalState(phase, path),
     onVisualStateChange,
+    onFatalError,
   }: {
     phase: HeroPhase
     path: HeroPath | null
-    avalState?: string
     onVisualStateChange?: (detail: { readonly to: string }) => void
+    onFatalError?: () => void
   }) => {
-    useEffect(() => {
-      onVisualStateChange?.({ to: avalState })
-    }, [avalState, onVisualStateChange, path, phase])
+    reportVisualState = onVisualStateChange ?? null
+    reportFatalError = onFatalError ?? null
 
     return createElement('div', {
       'data-player-phase': phase,
-      'data-player-aval-state': avalState,
     })
   },
 }))
@@ -45,6 +45,8 @@ let setActive: ReturnType<typeof vi.fn>
 beforeEach(() => {
   vi.useFakeTimers()
   sessionStorage.clear()
+  reportVisualState = null
+  reportFatalError = null
   setActive = vi.fn()
   window.__sagaDarkVoidTheme = { setActive }
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -76,15 +78,33 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+function renderHero(scene: 'story' | 'idle' = 'story') {
+  act(() => root?.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero, { scene }) })))
+  act(() => notify(true))
+}
+
+function playerPhase(): string | null {
+  return container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase') ?? null
+}
+
 describe('hero-driven Dark Void theme', () => {
-  it('pins Dark Void once the story scene leaves idle and releases it on unmount', () => {
-    act(() => root?.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero, { scene: 'story' }) })))
-    act(() => notify(true))
-    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('idle')
+  it('keeps the bands while Aval presents idle, pins Dark Void once idle playback finishes, and releases on unmount', () => {
+    renderHero()
+    expect(playerPhase()).toBe('idle')
     expect(setActive).not.toHaveBeenCalled()
 
+    // Aval has presented the idle body; the idle clip is still playing.
+    act(() => reportVisualState?.({ to: 'idle' }))
+    expect(setActive).not.toHaveBeenCalled()
+
+    // The idle duration elapses and the controller requests the world state,
+    // but Aval has not finished transitioning out of idle yet.
     act(() => vi.advanceTimersByTime(8_000))
-    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('world')
+    expect(playerPhase()).toBe('world')
+    expect(setActive).not.toHaveBeenCalled()
+
+    // Aval finishes the idle body and presents the world state.
+    act(() => reportVisualState?.({ to: 'world' }))
     expect(setActive).toHaveBeenCalledTimes(1)
     expect(setActive).toHaveBeenLastCalledWith(true)
 
@@ -97,21 +117,38 @@ describe('hero-driven Dark Void theme', () => {
     expect(setActive).toHaveBeenCalledTimes(2)
   })
 
-  it('never pins Dark Void for the idle-only scene', () => {
-    act(() => root?.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero, { scene: 'idle' }) })))
-    act(() => notify(true))
+  it('does not pin Dark Void for a resumed path until Aval replays past idle', () => {
+    sessionStorage.setItem(HERO_PATH_STORAGE_KEY, 'sword')
+    renderHero()
+    // A persisted path resumes at the world phase, but Aval restarts from its
+    // authored idle state, so the bands must stay until playback leaves idle.
+    expect(playerPhase()).toBe('world')
+    expect(setActive).not.toHaveBeenCalled()
+
+    act(() => reportVisualState?.({ to: 'idle' }))
+    expect(setActive).not.toHaveBeenCalled()
+
+    act(() => reportVisualState?.({ to: 'world' }))
+    expect(setActive).toHaveBeenCalledTimes(1)
+    expect(setActive).toHaveBeenLastCalledWith(true)
+  })
+
+  it('never pins Dark Void when motion fails fatally before playback', () => {
+    renderHero()
+    act(() => reportVisualState?.({ to: 'idle' }))
+    expect(setActive).not.toHaveBeenCalled()
+
+    // The fatal reducer force-marks the visual state as presented without any
+    // playback; the bands must stay because the idle clip never finished.
+    act(() => reportFatalError?.())
     act(() => vi.advanceTimersByTime(30_000))
-    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('idle')
     expect(setActive).not.toHaveBeenCalled()
   })
 
-  it('pins Dark Void immediately when a persisted path resumes the story', () => {
-    sessionStorage.setItem(HERO_PATH_STORAGE_KEY, 'sword')
-    act(() => root?.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero, { scene: 'story' }) })))
-    act(() => notify(true))
-    const playerPhase = container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')
-    expect(playerPhase === 'idle' || playerPhase === 'boot').toBe(false)
-    expect(setActive).toHaveBeenCalledTimes(1)
-    expect(setActive).toHaveBeenLastCalledWith(true)
+  it('never pins Dark Void for the idle-only scene', () => {
+    renderHero('idle')
+    act(() => vi.advanceTimersByTime(30_000))
+    expect(playerPhase()).toBe('idle')
+    expect(setActive).not.toHaveBeenCalled()
   })
 })

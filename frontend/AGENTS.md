@@ -30,3 +30,7 @@ For all lead-related functionality, read src/lib/leads/AGENTS.md.
 For the Sanity use-case document model, migration, static generation, and sitemap integration, read [docs/sanity-use-case-documents.md](../docs/sanity-use-case-documents.md).
 
 Read `src/components/leads/AGENTS.md` for lead UI changes. The production diagnostic contract is in `../marketing/ASSESSMENT.md` and the application/approval contract is in `../marketing/PILOT.md`; v4 uses shared branches and deterministic scoring, preserves older submissions, and never exposes internal segmentation.
+
+## Interactive hero motion (Aval)
+
+The hero's Aval runtime (`@pixel-point/aval-react`) requires a secure context: it fails fatally with `unsupported-browser` when `window.isSecureContext` is false or `crypto.subtle` is unavailable, and the hero silently falls back to the looping idle video while the controller still advances phases. Plain HTTP on a non-localhost host (LAN or Tailscale IPs such as `100.125.2.45`) is never a secure context, even though the page itself loads fine. Browse the dev server through `http://localhost:3000` (or HTTPS) when working on hero motion; the `dev` script binds `0.0.0.0` so localhost and the Tailscale IP both serve.
