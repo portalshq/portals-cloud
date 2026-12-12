@@ -21,6 +21,7 @@ import {
 } from '@/lib/interactive/hero-state'
 import { HeroMotionSlot } from './HeroMotion'
 import { useHeroPath } from './HeroPathState'
+import { setSagaDarkVoidThemeActive } from '@/lib/interactive/saga-dark-void'
 import { HERO_DEMO_AUDIENCE, HERO_IDLE_VIDEO_SOURCES } from './heroMediaConfig'
 import styles from './InteractiveHero.module.css'
 import { HeroShaderOverlay } from './HeroShaderOverlay'
@@ -810,6 +811,15 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
     notifyMotionFatal,
     startHeroPlaybackAtAvalState,
   ] = useHeroController(visible)
+
+  // Once the story scene leaves its idle phase, pin the WebGL background to
+  // the Dark Void treatment until the hero unmounts or returns to idle.
+  const storyStarted = state.phase !== 'boot' && state.phase !== 'idle'
+  useEffect(() => {
+    if (!storyStarted) return
+    setSagaDarkVoidThemeActive(true)
+    return () => setSagaDarkVoidThemeActive(false)
+  }, [storyStarted])
 
   return (
     <HeroExperience

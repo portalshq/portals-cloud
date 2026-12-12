@@ -80,7 +80,6 @@ export function HeroPathRoot({
     <HeroPathContext.Provider value={contextValue}>
       <main
         className={cn(className)}
-        data-webgl-theme="dark-void"
         data-hero-hydrated={hydrated}
         data-hero-path={path ?? undefined}
       >

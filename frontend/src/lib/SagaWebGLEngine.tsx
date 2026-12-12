@@ -56,7 +56,7 @@ export const SagaWebGLEngine: React.FC = () => {
     const webglScriptElement = document.createElement('script');
     webglScriptElement.id = targetScriptId;
     webglScriptElement.type = 'module';
-    webglScriptElement.src = '/saga-webgl.js?v=20261011-post-overview-flow1';
+    webglScriptElement.src = '/saga-webgl.js?v=20261211-story-dark-void';
     
     webglScriptElement.onerror = (errorEvent) => {
       console.error('[SagaWebGLEngine] Critical failure: Unable to load external WebGL script.', errorEvent);

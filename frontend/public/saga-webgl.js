@@ -1714,9 +1714,15 @@ class ReactOwnedScrollSystem {
     this.desiredDarkVoidActive = null;
     this.darkVoidTransitionStartedAt = 0;
     this.darkVoidExitTimer = 0;
+    // true pins Dark Void on and suspends the scroll-marker computation until
+    // released; null keeps the marker-driven behavior.
+    this.darkVoidPinned = window.__sagaPendingDarkVoidTheme === true ? true : null;
 
     this._parseMarkers();
     this._bind();
+    if (this.darkVoidPinned === true) {
+      this._setDarkVoidThemeDesired(true);
+    }
     requestAnimationFrame(() => this._update());
   }
 
@@ -1796,6 +1802,7 @@ class ReactOwnedScrollSystem {
   }
 
   _updateDarkVoidTheme() {
+    if (this.darkVoidPinned !== null) return;
     const transitionThreshold = window.innerHeight / 2;
     const darkVoidActive = this.darkVoidStartMarker !== null
       && this.darkVoidEndMarker !== null
@@ -1806,7 +1813,8 @@ class ReactOwnedScrollSystem {
 
   _handleDarkVoidScroll(previousScrollY, currentScrollY) {
     if (
-      previousScrollY === currentScrollY
+      this.darkVoidPinned !== null
+      || previousScrollY === currentScrollY
       || this.darkVoidStartMarker === null
       || this.darkVoidEndMarker === null
     ) return;
@@ -1823,6 +1831,19 @@ class ReactOwnedScrollSystem {
     )) {
       this._setDarkVoidThemeDesired(boundary.active);
     }
+  }
+
+  // Programmatic Dark Void control used by the interactive hero. Passing true
+  // pins the dimmed treatment and suspends scroll markers; passing null hands
+  // control back to them.
+  setDarkVoidPinned(pinned) {
+    this.darkVoidPinned = pinned === true ? true : null;
+    if (this.darkVoidPinned === true) {
+      this._setDarkVoidThemeDesired(true);
+      return;
+    }
+    this._parseMarkers();
+    this._updateDarkVoidTheme();
   }
 
   _setDarkVoidThemeDesired(darkVoidActive) {
@@ -1930,6 +1951,7 @@ class ReactOwnedScrollSystem {
 }
 
 let sagaEngineInstance = null;
+let sagaScrollSystemInstance = null;
 
 if (typeof window !== "undefined") {
   // Page-scoped theme switch. Only the PX page calls this (via its
@@ -1938,6 +1960,19 @@ if (typeof window !== "undefined") {
     setActive(on) {
       window.__sagaPendingPxTheme = !!on;
       if (sagaEngineInstance) sagaEngineInstance.setPxThemeActive(!!on);
+    },
+  };
+
+  // Hero-driven Dark Void switch. setActive(true) pins the dimmed treatment
+  // until setActive(false) releases it back to the scroll markers. Calls made
+  // before the engine finishes loading are replayed via
+  // __sagaPendingDarkVoidTheme when the scroll system initializes.
+  window.__sagaDarkVoidTheme = {
+    setActive(on) {
+      window.__sagaPendingDarkVoidTheme = on ? true : null;
+      if (sagaScrollSystemInstance) {
+        sagaScrollSystemInstance.setDarkVoidPinned(on ? true : null);
+      }
     },
   };
 }
@@ -1961,7 +1996,7 @@ function bootstrap() {
   engine.init({
     onReady() {
       console.log("SagaEngine: Model loaded, marker scroll system active.");
-      new ReactOwnedScrollSystem(engine);
+      sagaScrollSystemInstance = new ReactOwnedScrollSystem(engine);
     },
   });
   if (document.querySelector('[data-webgl-theme="dark-void"]')) {
