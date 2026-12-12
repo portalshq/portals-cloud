@@ -68,22 +68,10 @@ export function CinematicHero({
     <section
       ref={sectionRef}
       data-header-theme="light"
-      className="relative flex h-screen items-center overflow-x-clip text-white"
+      className="relative flex h-full items-center overflow-x-clip text-white"
     >
-      <div className={cn("relative z-40 w-full flex-1 h-full h-[100svh] max-lg:h-[100svh] items-center gap-y-fluid-[30,52] flex max-lg:flex-col",
-        hasMediaSlot ? 'px-sms' : 'px-0',
-      )}>
-        <div
-          className={
-            cn([
-              'w-full p-sms h-full flex flex-col',
-              hasMediaSlot
-                ? 'max-lg:h-auto max-lg:min-h-0 lg:pt-[var(--Header-h)] sm:h-auto space-y-28 mx-auto md:max-w-[48em] lg:w-[90%] lg:max-w-[68em] justify-end lg:justify-center'
-                : 'space-y-28 h-[100svh] lg:pt-[var(--Header-h)] py-fluid-[76,106] justify-center md:justify-end md:max-w-[68em] lg:max-w-[68em]',
-              className
-            ])
-          }
-        >
+      <div className={cn(styles.heroGrid, hasMediaSlot ? 'px-sms' : 'px-0', className)}>
+        <div className={styles.heroCopy}>
           {contextLabel ? (
             <p className="flex items-center gap-x-10 t-m2 text-white">
               <span
@@ -94,24 +82,22 @@ export function CinematicHero({
             </p>
           ) : null}
 
-          <h1 className={`${headlineClass} mx-auto text-balance`}>
+          <h1 className={`${headlineClass} text-balance`}>
             {headlineSansBefore}
             <strong className={`${serifClass} font-normal`}>{headlineSerif}</strong>
           </h1>
 
           {subheadline && <p className={cn("text-white text-balance",
-            hasMediaSlot ? "t-h3-sans mx-auto" : "t-p-lg-sans"
+            hasMediaSlot ? "t-h3-sans" : "t-p-lg-sans"
           )}>
             {subheadline}
           </p>}
 
           {supportingLine ? (
-            <p className="t-p-sm-sans text-sm w-[75%] text-white">{supportingLine}</p>
+            <p className="t-p-sm-sans text-sm text-white">{supportingLine}</p>
           ) : null}
 
-          <div className={cn("w-full flex flex-wrap mx-auto gap-28",
-            hasMediaSlot ? "justify-center lg:justify-start" : ""
-          )}>
+          <div className={styles.heroCtas}>
             {secondaryCta ? (<CTAButton
               href={secondaryCta.href}
               appearance="plain"
@@ -133,92 +119,12 @@ export function CinematicHero({
         </div>
 
         {hasMediaSlot && (
-          <div className={cn(styles.mediaFrame, 'lg:pt-[var(--Header-h)]')}>
-            {interactive ? (
-              <HeroSceneExperience scene={interactive} visible={mediaVisible} />
-            ) : mediaVisible ? preview : null}
-            {/* <div className="interactive-stage overflow-hidden">
-              <div className="flex items-center justify-between gap-12 border-b border-white/15 px-20 py-14">
-                <span className="t-p-sm-sans text-white">{simulation.scenario.statusLabel}</span>
-                {selectedOption ? (
-                  <button
-                    type="button"
-                    onClick={() => setSimulation(resetSimulation(simulation))}
-                    className="t-p-sm-sans text-white underline decoration-1 underline-offset-4 transition-colors hover:text-[var(--interactive-coral-hover)] interactive-focus cursor-pointer"
-                  >
-                    Reset scene
-                  </button>
-                ) : (
-                  <span className="t-m2 text-white">Try a choice</span>
-                )}
-              </div>
-
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--interactive-navy)]">
-                <img
-                  src={activeImageSrc}
-                  alt={activeImageAlt}
-                  className="size-full object-cover transition-opacity duration-300 motion-reduce:transition-none"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#010528]/90 via-[#010528]/35 to-transparent"
-                />
-                <div className="absolute inset-x-16 bottom-14 flex flex-wrap items-center justify-between gap-8">
-                  <span className="rounded bg-[#010528]/85 px-12 py-6 t-p-sm-sans text-white">
-                    {selectedOption ? selectedOption.stateChangeLabel : 'Opening state · awaiting audience input'}
-                  </span>
-                  {selectedOption ? (
-                    <span className="rounded bg-[#010528]/85 px-10 py-6 t-m2 text-white">
-                      {selectedOption.entityReference}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="space-y-16 p-20">
-                <p className="t-p-sans text-white">{currentStep.prompt}</p>
-                <div className="grid gap-10" role="group" aria-label={currentStep.prompt}>
-                  {currentStep.options.map((option) => {
-                    const isSelected = simulation.selectedOptionId === option.id
-                    const share = voteShares ? voteShares[option.id] : null
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setSimulation(selectSimulationOption(simulation, option.id))}
-                        className={`relative overflow-hidden rounded border px-16 py-14 text-left transition-colors duration-200 interactive-focus cursor-pointer ${
-                          isSelected
-                            ? 'border-[var(--interactive-coral)] bg-[var(--interactive-coral-soft)] text-white'
-                            : 'border-white/20 bg-white/5 text-white hover:border-[var(--interactive-coral-border)] hover:bg-white/10'
-                        }`}
-                      >
-                        {share !== null ? (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 left-0 bg-[var(--interactive-coral)]/20 transition-transform duration-300 origin-left motion-reduce:transition-none"
-                            style={{ width: `${share}%` }}
-                          />
-                        ) : null}
-                        <span className="relative z-10 flex items-center justify-between gap-12">
-                          <span className="t-p-sm-sans font-medium text-white">{option.label}</span>
-                          {share !== null ? (
-                            <span className="t-m2 tabular-nums text-white">{share}%</span>
-                          ) : (
-                            <span className="t-p-sm-sans text-[var(--interactive-coral-hover)]">
-                              Choose
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-                <p className="t-p-sm-sans text-white">
-                  {selectedOption ? selectedOption.outcomeDescription : simulation.scenario.disclaimer}
-                </p>
-              </div>
-            </div> */}
+          <div className={styles.heroMedia}>
+            <div className={styles.mediaFrame}>
+              {interactive ? (
+                <HeroSceneExperience scene={interactive} visible={mediaVisible} />
+              ) : mediaVisible ? preview : null}
+            </div>
           </div>
         )}
       </div>
@@ -522,7 +428,7 @@ function HeroDecisionPanel({
         data-choice-visible={showChoiceOptions}
       >
         <legend>Choose his path</legend>
-        <p className={styles.choiceHint}>Chat votes</p>
+        <p className={styles.choiceHint}>Audience vote</p>
         <div
           className={styles.choiceOptions}
           data-choice-options="true"
