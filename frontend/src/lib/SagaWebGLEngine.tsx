@@ -77,15 +77,12 @@ export const SagaWebGLEngine: React.FC = () => {
 
   return (
     // The exact HTML structure demanded by the script's configuration header
-    <div ref={containerRef} className="saga-webgl-viewport fixed z-(--z-webgl)">
-      {pathname !== '/privacy-policy' && pathname !== '/terms-of-service' && pathname !== '/contact' ? (
-        <img
-          className="saga-webgl-poster"
-          src={cdnImageUrl(pathname === '/' ? "saga-webgl-poster-band.png" : "saga-webgl-poster.jpg")}
-          alt=""
-          aria-hidden="true"
-        />
-      ) : null}
+    <div
+      ref={containerRef}
+      className="saga-webgl-viewport fixed z-(--z-webgl)"
+      aria-hidden="true"
+      style={pathname === '/' ? { backgroundImage: `url(${cdnImageUrl('saga-webgl-poster-band.png')})` } : undefined}
+    >
       <canvas className="size-full"></canvas>
     </div>
   );

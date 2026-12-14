@@ -59,9 +59,9 @@
 
   .saga-mobile-repository-transition {
     display: block;
-    height: calc(50vh + 2.8em);
-    height: calc(50svh + 2.8em);
-    margin-top: -2.8em;
+    min-height: calc(50vh + 2.8em);
+    min-height: calc(50svh + 2.8em);
+    padding-top: 1.5em;
     padding-inline: var(--spacing-sms);
   }
 
@@ -242,4 +242,3 @@
     line-height: 1.04;
   }
 }
-

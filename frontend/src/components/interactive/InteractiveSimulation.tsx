@@ -55,9 +55,7 @@ export function InteractiveSimulation({ scenario, sequenceSteps }: { scenario: D
         </div>
         </div>
 
-        <div className="grid grid-cols-1">
-        <div className="relative lg:col-span-7">
-            <div className="relative w-full aspect-[16/10] w-full overflow-hidden">
+            <div className="relative aspect-[16/10] w-full overflow-hidden">
             <img
                 src={activeImageSrc}
                 alt={activeImageAlt}
@@ -68,8 +66,7 @@ export function InteractiveSimulation({ scenario, sequenceSteps }: { scenario: D
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#010528]/90 via-[#010528]/35 to-transparent"
             />
 
-        <div className="flex flex-col justify-between gap-24 border-t border-white/15 p-24 lg:col-span-5 lg:border-t-0 lg:border-l">
-        <div className="absolute top-0 left-0 p-24 py-12 flex flex-wrap items-center justify-between gap-8">
+        <div className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-8 px-16 py-12">
                 <span className="rounded bg-[#010528]/85 px-12 py-6 t-p-sm-sans text-white">
                 {simulation.scenario.disclaimer}
                 </span>
@@ -79,12 +76,13 @@ export function InteractiveSimulation({ scenario, sequenceSteps }: { scenario: D
                 </span>
                 ) : null} */}
             </div>
-            <div className="absolute left-0 bottom-0 p-24 space-y-20">
+            </div>
+            <div className="space-y-20 border-t border-white/15 p-16 sm:p-24">
             {!selectedOption && (
                 <>
             {/* <p className="t-m2 text-white">Decision {currentStep.stepNumber}</p> */}
             <h3 className="t-p-lg-sans text-white">{currentStep.prompt}</h3>
-            <div className="grid grid-cols-2 gap-12" role="group" aria-label={currentStep.prompt}>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-12" role="group" aria-label={currentStep.prompt}>
                 {currentStep.options.map((option) => {
                 const isSelected = simulation.selectedOptionId === option.id
                 const share = voteShares ? voteShares[option.id] : null
@@ -148,10 +146,6 @@ export function InteractiveSimulation({ scenario, sequenceSteps }: { scenario: D
                 ) : null} */}
                 </div>
             ) : null}
-        </div>
-        </div>
-            </div>
-        </div>
         </div>
     </div>
     {sequenceSteps && sequenceSteps.length > 0 ? (

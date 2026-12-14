@@ -8,14 +8,12 @@ type FormatCardsProps = {
 
 export function FormatCards({ formats, showMechanics = false }: FormatCardsProps) {
   return (
-    <div className="col-span-full grid w-full min-w-0 max-w-full grid-cols-1 gap-16 md:h-full md:min-h-0 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] lg:justify-items-center">
+    <div className="col-span-full grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))] gap-16">
       {formats.map((format) => (
         <FormatCard
           key={format.id}
           format={format}
           showMechanics={showMechanics}
-          fillHeight
-          className="max-w-[36rem]"
         />
       ))}
     </div>

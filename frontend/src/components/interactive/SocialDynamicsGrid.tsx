@@ -1,6 +1,6 @@
 import { cdnImageUrl } from "@/lib/cdn";
 
-export function SocialDynamicsGrid() {
+export function SocialDynamicsGrid({ id }: { id?: string }) {
     return (
         <>
         <style>{`
@@ -22,7 +22,7 @@ export function SocialDynamicsGrid() {
         }
       `}
     </style>
-        <section className="w-full max-w-[1440px] h-full mx-auto flex flex-col text-white">
+        <section id={id} className="mx-auto flex h-full w-full max-w-[1440px] scroll-mt-[var(--Header-h,78px)] flex-col text-white">
             <div className="ui-grid grid-cols-1 lg:grid-cols-3 gap-y-fluid-[32,40] py-fluid-[76,106] h-full font-normal">
                 <div className="mb-16 font-normal col-span-full">
                     <h2 className="t-h3-sans font-normal">decisions happen together.</h2>

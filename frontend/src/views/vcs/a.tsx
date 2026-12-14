@@ -1338,7 +1338,7 @@ export function VCS({
               <p className="t-p-lg-serif text-white text-balance text-left max-w-[26em] md:w-auto mx-auto">
                 Ship campaigns faster, cut rework costs, and keep every asset traceable from first prompt to final delivery with a complete production lifecycle for your existing tools.
               </p>
-              <div className="flex items-center gap-16">
+              <div className="flex flex-wrap items-center justify-center gap-16">
                 <CTAButton href={"/use-cases"} appearance="plain">Explore use cases</CTAButton>
                 <CTAButton href="/assessment" analyticsLabel="Assess Your Workflow" analyticsIntent="assessment">
                   Assess my production workflow

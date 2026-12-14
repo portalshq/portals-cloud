@@ -20,6 +20,7 @@ export type InteractiveFormat = {
   readonly statusLabel?: string
   readonly availability: FormatAvailability
   readonly ctaLabel: string
+  readonly ctaAppearance?: 'default' | 'plain' | 'interactive'
   readonly ctaHref: string
   readonly imageSrc: string
   readonly imageAlt: string

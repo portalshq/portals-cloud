@@ -49,12 +49,16 @@ export function ProductionMemoryPage({ context, sanityDocument, useCases }: { co
         <p className="t-h3-sans text-white">The value of production memory</p>
         <div className="mt-24 flex flex-col gap-[2px] lg:flex-row lg:items-stretch w-full text-black">
           <article className="bg-white p-32 pb-40 rounded-t-[1em] lg:rounded-none origin-center lg:rounded-l-[1em] w-full lg:flex-1 cursor-default transition-all duration-250 ease-in-out">
-            <h2 className="t-h3-sans">Stop losing production value&nbsp;✔️</h2><p className="t-p-sans mt-20 max-w-xl h-full">Stop paying your team to rediscover work it already did.
+            <h2 className="t-h3-sans">Stop losing production value&nbsp;✔️</h2>
+            <p className="t-p-sans mt-20 max-w-xl">Stop paying your team to rediscover work it already did.
               <br />
               Recover approved versions, lineage, decision history, and the context required to reproduce or extend it.</p>
           </article>
-          <article className="bg-white p-32 pb-40 rounded-b-[1em] lg:rounded-none origin-center lg:rounded-r-[1em] w-full lg:flex-1 cursor-default transition-all duration-250 ease-in-out"><h2 className="t-h3-sans">Turn prior work into future capacity&nbsp;↗</h2><p className="t-p-sans mt-20 max-w-xl h-full">When successful assets retain their production record, they become reusable systems:
-            faster variants, consistent continuity, smoother handoffs, and less rework.</p></article>
+          <article className="bg-white p-32 pb-40 rounded-b-[1em] lg:rounded-none origin-center lg:rounded-r-[1em] w-full lg:flex-1 cursor-default transition-all duration-250 ease-in-out">
+            <h2 className="t-h3-sans">Turn prior work into future capacity&nbsp;↗</h2>
+            <p className="t-p-sans mt-20 max-w-xl">When successful assets retain their production record, they become reusable systems:
+              faster variants, consistent continuity, smoother handoffs, and less rework.</p>
+          </article>
         </div>
       </div>
     </section>

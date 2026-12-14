@@ -107,6 +107,9 @@ For local clip playback debugging, set `NEXT_PUBLIC_AVAL_DEBUG=true` in
 The `/interactive` landing page uses a separate muted, inline hero video
 (`group_hands.mp4`) from the public CDN. Its existing `group_hands.png` artwork
 is the video poster and remains visible when reduced motion disables playback.
+The title and actions sit below the film on phones and tablets, and overlay the
+film on desktop. Format cards on the landing page and portfolio size to their
+content instead of squeezing descriptions and actions into the image or viewport.
 
 ## Marketing metadata and social previews
 

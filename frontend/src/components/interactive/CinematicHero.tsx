@@ -68,9 +68,9 @@ export function CinematicHero({
     <section
       ref={sectionRef}
       data-header-theme="light"
-      className="relative flex h-full items-center overflow-x-clip text-white"
+      className={cn('relative text-white', hasMediaSlot && 'flex h-full items-center overflow-x-clip')}
     >
-      <div className={cn(styles.heroGrid, hasMediaSlot ? 'px-sms' : 'px-0', className)}>
+      <div className={cn(hasMediaSlot ? styles.heroGrid : styles.heroIntro, className)}>
         <div className={styles.heroCopy}>
           {contextLabel ? (
             <p className="flex items-center gap-x-10 t-m2 text-white">

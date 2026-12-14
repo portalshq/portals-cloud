@@ -199,6 +199,15 @@ Desktop begins at `64rem`.
 - Comparison rows stack their metric and both states; contextual column labels appear inside each row.
 - Pricing, cards, and audience groups stack to one column.
 
+On `/interactive`, the hero stacks film and copy below `64rem` and layers the copy
+over a scrim on desktop. A hero without media does not reserve an empty column.
+Keep format card text in flow beneath the art, and let the formats section grow
+with the grid. In the Bears simulation, keep the prompt and voting controls
+below the scene so wrapping text cannot clip inside the media frame.
+On `/production`, the mobile sticky introduction starts after the hero actions.
+Use the homepage background poster as a decorative CSS layer so
+an unavailable image never frames the viewport with broken-image chrome.
+
 Mobile is a recomposition of the same narrative, not a miniaturized desktop layout.
 
 ## 5. Components and recurring patterns

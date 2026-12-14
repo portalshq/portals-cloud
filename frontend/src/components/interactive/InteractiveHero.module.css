@@ -41,6 +41,26 @@
   }
 }
 
+.heroIntro {
+  padding:
+    calc(var(--Header-h, 78px) + clamp(1.5rem, 5vw, 4rem) + env(safe-area-inset-top, 0px))
+    var(--spacing-sms)
+    clamp(2rem, 5vw, 4rem);
+
+  .heroCopy > h1 {
+    max-width: var(--hero-intro-title-width, 18ch);
+  }
+
+  .heroCopy > p {
+    max-width: 42ch;
+    text-wrap: pretty;
+  }
+
+  .heroCtas {
+    justify-content: flex-start;
+  }
+}
+
 .heroCopy {
   grid-area: copy;
   position: relative;
@@ -74,6 +94,12 @@
 
   @media (min-width: 64rem) {
     justify-content: flex-start;
+  }
+
+  @media (pointer: coarse) {
+    > a {
+      min-height: 44px;
+    }
   }
 }
 

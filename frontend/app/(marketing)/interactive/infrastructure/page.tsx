@@ -64,60 +64,68 @@ export default function InfrastructureLandingPage() {
         <div className="pointer-events-none h-0 w-full" aria-hidden="true" data-webgl-marker="scrollTo" data-webgl-position="0.96" />
         <CinematicHero
           {...INFRASTRUCTURE_LANDING_CONTENT.hero}
-          className="justify-center mx-auto"
         />
 
         <section
           data-header-theme="light"
-          className="relative z-10 ui-grid w-full max-w-[80em] grid-cols-[1fr_1fr_1fr] py-fluid-[76,106] gap-sms text-white"
+          className="relative z-10 ui-grid gap-y-32 py-fluid-[48,76] text-white"
         >
           <h2 className="t-d2-sans col-span-full">The platform for mass participation.</h2>
-          <div className='col-span-full md:col-span-1 md:row-span-2'>
+          <div className="col-span-full space-y-16 border-t border-white/25 pt-20 lg:col-span-7 lg:row-span-2">
             <h3 className="t-h3-sans">Key Metrics</h3>
-            <div className="grid">
-              <p>$0 / month</p>
-              <p>Cost per dormant channel. Compute scales strictly with active traffic.</p>
-
-              <p>1s</p>
-              <p>Lazy-start latency. Environments are live instantly upon arrival.</p>
-
-              <p>∞</p>
-              <p>Parallel channels. Every channel runs independently; scale is additive, not multiplicative.</p>
-
-              <p>One SDK</p>
-              <p>Composed entirely from unified NAP-SDK primitives.</p>
-            </div>
+            <dl className="grid gap-20 sm:grid-cols-2 lg:grid-cols-1">
+              <div>
+                <dt className="t-p-lg-sans">$0 / month</dt>
+                <dd>Cost per dormant channel. Compute scales strictly with active traffic.</dd>
+              </div>
+              <div>
+                <dt className="t-p-lg-sans">1s</dt>
+                <dd>Lazy-start latency. Environments are live instantly upon arrival.</dd>
+              </div>
+              <div>
+                <dt className="t-p-lg-sans">∞</dt>
+                <dd>Parallel channels. Every channel runs independently; scale is additive, not multiplicative.</dd>
+              </div>
+              <div>
+                <dt className="t-p-lg-sans">One SDK</dt>
+                <dd>Composed entirely from unified NAP-SDK primitives.</dd>
+              </div>
+            </dl>
           </div>
-          <div className='col-span-full md:col-span-2'>
+          <div className="col-span-full space-y-16 border-t border-white/25 pt-20 lg:col-span-16 lg:col-start-9">
             <h3 className="t-h3-sans">Performance & Architecture</h3>
-            <div className="grid md:grid-cols-2 gap-sms">
-              <div>
-                <p>Instant Redirect</p>
-                <p>The platform routes live traffic immediately upon arrival. Zero loading screens.</p>
-
-                <p>Presence-Triggered Lifecycle</p>
-                <p>Lazy-start services ensure you never pay for empty environments.</p>
-                <p>Compute scales dynamically with actual presence—the cost of a channel with zero active connections is zero.</p>
+            <div className="grid gap-24 sm:grid-cols-2">
+              <div className="space-y-16">
+                <div>
+                  <h4 className="t-p-lg-sans">Instant Redirect</h4>
+                  <p>The platform routes live traffic immediately upon arrival. Zero loading screens.</p>
+                </div>
+                <div>
+                  <h4 className="t-p-lg-sans">Presence-Triggered Lifecycle</h4>
+                  <p>Lazy-start services ensure you never pay for empty environments.</p>
+                  <p>Compute scales dynamically with actual presence—the cost of a channel with zero active connections is zero.</p>
+                </div>
               </div>
-              <div className="md:col-start-2 grid md:grid-rows-2">
+              <div className="space-y-12">
                 <p>At 100 concurrent channels, compute is billed only for the exact active subset, never the full allocation.</p>
-
-                <p>Compute: Pay-as-you-run.</p>
-                <p>Global Content Delivery: Native and optimized.</p>
-                <p>Unlimited channels.</p>
-                <p>AI Generation: Included natively via SDK. BYOK is not supported at this time.</p>
+                <ul className="list-disc space-y-4 pl-18">
+                  <li>Compute: Pay-as-you-run.</li>
+                  <li>Global Content Delivery: Native and optimized.</li>
+                  <li>Unlimited channels.</li>
+                  <li>AI Generation: Included natively via SDK. BYOK is not supported at this time.</li>
+                </ul>
               </div>
             </div>
           </div>
-          <div className='col-span-full md:col-span-2'>
+          <div className="col-span-full space-y-16 border-t border-white/25 pt-20 lg:col-span-16 lg:col-start-9">
             <h3 className="t-h3-sans">For Developers</h3>
-            <div className="grid md:grid-cols-2 gap-sms">
+            <div className="grid gap-24 sm:grid-cols-2">
               <div>
-                <p>Rapid Deployment</p>
+                <h4 className="t-p-lg-sans">Rapid Deployment</h4>
                 <p>Build, scale, and deploy a working application infrastructure instantly using the NAP-SDK.</p>
               </div>
-              <div className="col-start-2">
-                <p>Exact Dev/Prod Parity</p>
+              <div>
+                <h4 className="t-p-lg-sans">Exact Dev/Prod Parity</h4>
                 <p>The identical stack runs on your local machine and in production. No mock services, no configuration drift, no deployment surprises.</p>
               </div>
             </div>

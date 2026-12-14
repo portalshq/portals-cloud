@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils'
 import { Capabilities } from '@/components/interactive/Capabilities'
 import { HeroPathRoot } from '@/components/interactive/HeroPathState'
 import { FormatCards } from '@/components/interactive/FormatCards'
+import styles from './InteractiveLanding.module.css'
 
 export const metadata: Metadata = marketingMetadata({
   title: 'Portals Interactive — Create Live Entertainment Your Audience Can Change | portals',
@@ -64,50 +65,32 @@ export default function InteractiveLandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <style>{`
-        .social-bubble {
-          backdrop-filter: blur(8px);
-          background: rgba(20, 20, 20, 0.6);
-          border: 1px solid rgba(255, 177, 196, 0.2);
-        }
-      `}</style>
       <main className="relative z-(--z-main) text-white">
         <HeroPathRoot className="relative z-(--z-main) text-white">
         <div className="pointer-events-none h-0 w-full" aria-hidden="true" data-webgl-marker="scrollFrom" data-webgl-position="0" data-webgl-easing="easeInOut" />
         <div className="pointer-events-none h-0 w-full" aria-hidden="true" data-webgl-marker="scrollTo" data-webgl-position="0.96" />
         
-        <div className="relative h-full group">
-          <div className="z-[22] absolute top-1/3 left-1/5 hidden lg:block social-bubble p-4 rounded-2xl max-w-[200px] animate-bounce duration-[5000ms] font-normal">
-          <p className="text-xs text-secondary mb-1 font-normal">live chat</p>
-          <p className="text-sm text-on-surface font-normal">"no way they chose that path!"</p>
-          <div className="mt-4 pt-4 border-t border-primary/20 font-normal"><p className="text-xs text-secondary mb-1 font-normal">live chat</p><p className="text-sm text-on-surface font-normal">"can't believe that just happened!"</p></div>
+        <div className={styles.hero}>
+          <div className={styles.heroMedia} aria-hidden="true">
+            <video
+              poster={cdnImageUrl('group_hands.png')}
+              autoPlay
+              muted
+              playsInline
+              preload="none"
+            >
+              <source
+                src={cdnImageUrl('group_hands.mp4')}
+                type="video/mp4"
+                media="(prefers-reduced-motion: no-preference)"
+              />
+            </video>
           </div>
-          <div className="z-[22] absolute bottom-1/2 right-1/3 hidden lg:block social-bubble p-4 rounded-2xl max-w-[200px] font-normal">
-            <p className="text-xs text-secondary mb-1 font-normal">audience polls</p>
-            <p className="text-[13px] text-on-surface font-normal">64% voted to enter the vault</p>
-          </div>
-
-          <div className="absolute z-[21] inset-0 bg-gradient-to-t from-black/70 from-10% to-transparent to-100% pointer-events-none" />
-          <video
-            poster={cdnImageUrl('group_hands.png')}
-            autoPlay
-            muted
-            playsInline
-            preload="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute z-20 h-full w-full object-[45%_0] object-cover"
-          >
-            <source
-              src={cdnImageUrl('group_hands.mp4')}
-              type="video/mp4"
-              media="(prefers-reduced-motion: no-preference)"
-            />
-          </video>
           <CinematicHero
             {...INTERACTIVE_LANDING_CONTENT.hero}
-            className="md:self-end"
+            className={styles.heroCopy}
             headingLevel="d2"
-            />
+          />
         </div>
 
         <section
@@ -129,7 +112,7 @@ export default function InteractiveLandingPage() {
           </div>
         </section>
 
-        <SocialDynamicsGrid />
+        <SocialDynamicsGrid id="experience-proof" />
 
         {/* <ExperienceShowcase
           id="experience-proof"
@@ -173,9 +156,9 @@ export default function InteractiveLandingPage() {
 
         <section
           data-header-theme="light"
-          className="relative z-10 h-[100svh] py-fluid-[76,106] text-white"
+          className="relative z-10 py-fluid-[76,106] text-white"
         >
-          <div className="ui-grid gap-y-fluid-[30,52] md:h-full md:min-h-0 md:grid-rows-[auto_minmax(0,1fr)]">
+          <div className="ui-grid gap-y-fluid-[30,52]">
             <div className="col-span-full space-y-20 lg:col-span-16">
 
               <h2 className="t-d2-sans max-w-[14em] text-balance">

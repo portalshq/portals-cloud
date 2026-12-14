@@ -174,7 +174,7 @@ export default function BearsExperiencePage() {
                       key={entity.uri}
                       className="rounded border border-white/15 bg-[var(--interactive-navy)] px-12 py-8"
                     >
-                      <p className="t-m2 text-white">{entity.uri}</p>
+                      <p className="t-m2 wrap-anywhere text-white">{entity.uri}</p>
                       <p className="mt-4 t-p-sm-sans text-white">{entity.role}</p>
                     </li>
                   ))}
