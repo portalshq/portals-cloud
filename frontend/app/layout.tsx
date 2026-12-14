@@ -4,7 +4,12 @@ import './globals.css'
 import { Providers } from './providers'
 import { baseSiteMetadata, orgWebSiteJsonLd } from '@/lib/seo'
 
-export const metadata: Metadata = baseSiteMetadata()
+export const metadata: Metadata = {
+  ...baseSiteMetadata(),
+  other: {
+    'business-profile-verification': 'iT0l71pl8IzCl825FjCoNJaOOqrZV8rDEAigkJ97rNQ',
+  },
+}
 
 export default function RootLayout({
   children,
