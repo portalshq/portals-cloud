@@ -42,18 +42,18 @@ export function ConversionCTA({
             <CTAButton
               href={secondaryCta.href}
 
-              analyticsLabel={secondaryCta.label}
+              analyticsLabel={secondaryCta.analyticsLabel}
               analyticsIntent={secondaryCta.analyticsIntent}
             >
-              {secondaryCta.label}
+              {secondaryCta.analyticsLabel}
             </CTAButton>
             <CTAButton
               href={primaryCta.href}
               appearance="interactive"
-              analyticsLabel={primaryCta.label}
+              analyticsLabel={primaryCta.analyticsLabel}
               analyticsIntent={primaryCta.analyticsIntent}
             >
-              {primaryCta.label}
+              {primaryCta.analyticsLabel}
             </CTAButton>
           </div>
           {supportingLine ? (

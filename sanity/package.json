@@ -16,6 +16,8 @@
     "publish:marketing-seo": "sanity exec scripts/refresh-pilot-security-seo.mjs --with-user-token",
     "migrate:use-cases": "sanity exec scripts/migrate-use-cases.mjs --with-user-token",
     "migrate:blog-posts": "sanity exec scripts/migrate-blog-posts.mjs --with-user-token",
+    "preview:interactive-blog": "node scripts/publish-interactive-blog-posts.mjs --preview",
+    "publish:interactive-blog": "node scripts/publish-interactive-blog-posts.mjs",
     "start": "sanity start"
   },
   "keywords": [

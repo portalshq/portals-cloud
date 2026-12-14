@@ -94,11 +94,11 @@ URL formatting guidelines:
 
 Example URLs:
 ```
-https://portals.ai/workflow/assessment?how_did_you_hear=linkedin&what_brought_you=workflow-problem&utm_source=linkedin&utm_medium=social&utm_campaign=brand-awareness
+https://portals.works/workflow/assessment?how_did_you_hear=linkedin&what_brought_you=workflow-problem&utm_source=linkedin&utm_medium=social&utm_campaign=brand-awareness
 
-https://portals.ai/contact?interest=security-review&email=sarah@agency.com&name=Sarah+Johnson&company=Creative+Agency+X
+https://portals.works/contact?interest=security-review&email=sarah@agency.com&name=Sarah+Johnson&company=Creative+Agency+X
 
-https://portals.ai/pilot?team_type=agency&team_size=10-24&tools_used=Adobe+Firefly%2C+Runway%2C+Midjourney
+https://portals.works/pilot?team_type=agency&team_size=10-24&tools_used=Adobe+Firefly%2C+Runway%2C+Midjourney
 ```
 
 Security considerations:

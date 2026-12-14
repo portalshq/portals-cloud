@@ -39,8 +39,9 @@ export function CrossAwarenessStrip({
           <CTAButton
             href={placement.href}
             appearance={appearance}
+            analyticsLabel={placement.analyticsLabel}
           >
-            <span>{placement.ctaLabel}<span aria-hidden="true">{' →'}</span></span>
+            <span>{placement.analyticsLabel}<span aria-hidden="true">{' →'}</span></span>
           </CTAButton>
         </div>
       </div>

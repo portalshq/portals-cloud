@@ -79,12 +79,12 @@ export default function InteractiveLandingPage() {
           sequenceSteps={INTERACTIVE_LANDING_CONTENT.proof.sequenceSteps}
           primaryCta={{
             href: '/interactive/channels/bears',
-            label: 'Explore the Bears prototype',
+            analyticsLabel: 'Explore the Bears prototype',
             analyticsIntent: 'bears_showcase',
           }}
           secondaryCta={{
             href: '/interactive/pilot',
-            label: 'Launch an interactive pilot — $1,500',
+            analyticsLabel: 'Launch an interactive pilot — $1,500',
             analyticsIntent: 'interactive_pilot',
           }}
         />
@@ -125,7 +125,7 @@ export default function InteractiveLandingPage() {
           steps={HOMEPAGE_PROCESS_STEPS}
           cta={{
             href: '/interactive/pilot',
-            label: 'Review the $1,500 pilot scope',
+            analyticsLabel: 'Review the $1,500 pilot scope',
             analyticsIntent: 'interactive_pilot',
           }}
         />

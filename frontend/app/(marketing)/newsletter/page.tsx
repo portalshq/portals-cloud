@@ -3,14 +3,24 @@ import { TEASER_OG_SHARE_MEDIA, TEASER_X_PLAYER_CARD, marketingMetadata } from '
 import { NewsletterForm } from '@/components/leads/NewsletterForm'
 
 export const metadata: Metadata = marketingMetadata({
-    title: 'Experiments in interactive entertainment formats | Newsletter',
-    description: 'Consumer fanship, platform economics, and the science of retention, tested live.',
+    title: 'Experiments in interactive entertainment | Newsletter',
+    description: 'New formats, community dynamics, and the economics of fanship, tested first-hand.',
     path: '/newsletter',
     ...TEASER_OG_SHARE_MEDIA,
     twitterPlayer: TEASER_X_PLAYER_CARD,
     keywords: [
       'interactive entertainment formats',
       'audience participation',
+      'community dynamics',
+      'fanship economics',
+      'audience engagement',
+      'interactive entertainment',
+      'interactive television',
+      'AI tv',
+      'interactive streaming',
+      'AI television',
+      'new AI formats',
+      'new AI films',
       'interactive entertainment newsletter',
     ],
 })

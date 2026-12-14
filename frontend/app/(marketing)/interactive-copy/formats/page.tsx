@@ -122,12 +122,12 @@ export default function InteractiveFormatsPage() {
           description="Bring your characters, story, or brand concept and run a guided pilot session for $1,500."
           primaryCta={{
             href: '/interactive/pilot',
-            label: 'Start an Interactive Pilot — $1,500',
+            analyticsLabel: 'Start an Interactive Pilot — $1,500',
             analyticsIntent: 'interactive_pilot',
           }}
           secondaryCta={{
             href: '/interactive/channels/bears',
-            label: 'Explore Bears prototype',
+            analyticsLabel: 'Explore Bears prototype',
             analyticsIntent: 'bears_showcase',
           }}
         />

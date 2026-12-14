@@ -9,7 +9,10 @@ import {
   type ErrorInfo,
   type ReactNode,
 } from 'react'
-import type { AvalVisualStateChangeDetail } from '@pixel-point/aval-react'
+import type {
+  AvalTransitionDetail,
+  AvalVisualStateChangeDetail,
+} from '@pixel-point/aval-react'
 import {
   heroPhaseToAvalState,
   type AvalHeroState,
@@ -41,6 +44,9 @@ type HeroMotionProps = {
   readonly scene?: HeroMotionScene
   readonly onVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
+  ) => void
+  readonly onTransitionStart?: (
+    detail: Readonly<AvalTransitionDetail>,
   ) => void
   readonly onDebugStateSelect?: (state: AvalHeroState) => void
   readonly onFatalError?: () => void
@@ -140,6 +146,7 @@ export function HeroMotionSlot(props: HeroMotionProps) {
             pendingDebugState={props.pendingDebugState ?? null}
             onReady={beginLoadingExit}
             onVisualStateChange={handleVisualStateChange}
+            onTransitionStart={props.onTransitionStart}
             onDebugStateSelect={props.onDebugStateSelect}
             onFatalError={handleFatalError}
           />

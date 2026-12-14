@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { ReactNode } from 'react'
-import type { AvalVisualStateChangeDetail } from '@pixel-point/aval-react'
+import type {
+  AvalTransitionDetail,
+  AvalVisualStateChangeDetail,
+} from '@pixel-point/aval-react'
 import { Castle, Flame, Heart, Shield, Sparkles, Sword } from 'lucide-react'
 import { CTAButton } from '@/components/CTAButton'
 import type { LinkAction } from '@/lib/interactive/content'
@@ -99,21 +102,17 @@ export function CinematicHero({
 
           <div className={styles.heroCtas}>
             {secondaryCta ? (<CTAButton
-              href={secondaryCta.href}
               appearance="plain"
-              analyticsLabel={secondaryCta.label}
-              analyticsIntent={secondaryCta.analyticsIntent}
+              {...secondaryCta}
             >
-              {secondaryCta.label}
+              {secondaryCta.analyticsLabel}
             </CTAButton>) : null}
             <CTAButton
-              href={primaryCta.href}
               appearance="interactive"
-              analyticsLabel={primaryCta.label}
-              analyticsIntent={primaryCta.analyticsIntent}
+              {...primaryCta}
               className="tracking-normal"
             >
-              {primaryCta.label}
+              {primaryCta.analyticsLabel}
             </CTAButton>
           </div>
         </div>
@@ -332,25 +331,21 @@ function HeroCopy({
       <div className={styles.ctas}>
         {secondaryCta ? (
           <CTAButton
-            href={secondaryCta.href}
-            appearance="plain"
-            analyticsLabel={secondaryCta.label}
-            analyticsIntent={secondaryCta.analyticsIntent}
+          appearance="plain"
+          {...secondaryCta}
             className="hidden md:flex"
           >
-            {secondaryCta.label}
+            {secondaryCta.analyticsLabel}
           </CTAButton>
         ) : null}
         {primaryCta ? (
           <CTAButton
-            href={primaryCta.href}
-            appearance="interactive"
-            size="large"
-            analyticsLabel={primaryCta.label}
-            analyticsIntent={primaryCta.analyticsIntent}
+          appearance="interactive"
+          size="large"
+          {...primaryCta}
             className={styles.primaryCta}
           >
-            {primaryCta.label}
+            {primaryCta.analyticsLabel}
           </CTAButton>
         ) : null}
       </div>
@@ -449,8 +444,10 @@ function HeroDecisionPanel({
               onClick={() => onSelect(path)}
             >
               <span className={styles.choiceIcon} aria-hidden="true"><img src={cdnImageUrl(`${path}-choice.png`)} alt="" /></span>
-              <span className={styles.choiceLabel}>{label}</span>
-              <span className={styles.voteCount}>{voteCount(path, selectedPath)} choosing</span>
+              <div className={styles.choiceContent}>
+                <span className={styles.choiceLabel}>{label}</span>
+                <span className={styles.voteCount}>{voteCount(path, selectedPath)} choosing</span>
+              </div>
               <span className={styles.voteBar} style={{ '--vote-share': share } as CSSProperties} aria-hidden="true" />
             </button>
           ))}
@@ -557,6 +554,7 @@ function HeroExperience({
   idleOnly = false,
   visible,
   onAvalVisualStateChange,
+  onAvalTransitionStart,
   onDebugAvalStateSelect,
   onAvalFatalError,
 }: {
@@ -566,6 +564,9 @@ function HeroExperience({
   readonly visible: boolean
   readonly onAvalVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
+  ) => void
+  readonly onAvalTransitionStart?: (
+    detail: Readonly<AvalTransitionDetail>,
   ) => void
   readonly onDebugAvalStateSelect?: (state: AvalHeroState) => void
   readonly onAvalFatalError?: () => void
@@ -591,6 +592,7 @@ function HeroExperience({
               pendingDebugState={state.pendingDebugState}
               scene={idleOnly ? 'idle' : 'story'}
               onVisualStateChange={onAvalVisualStateChange}
+              onTransitionStart={onAvalTransitionStart}
               onDebugStateSelect={onDebugAvalStateSelect}
               onFatalError={onAvalFatalError}
             />
@@ -725,19 +727,32 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
   // clip ever plays; a fatal motion fallback force-marks the visual state as
   // presented without any playback, so it must not dim the bands either.
   const motionFatalRef = useRef(false)
+  // The idle -> world bridge clip starts before the world visual state lands;
+  // dim the WebGL bands as soon as that transition begins.
+  const [idleBridgeStarted, setIdleBridgeStarted] = useState(false)
   const handleMotionFatal = useCallback(() => {
     motionFatalRef.current = true
+    setIdleBridgeStarted(false)
     notifyMotionFatal()
   }, [notifyMotionFatal])
   const idlePlaybackFinished =
     !motionFatalRef.current &&
     state.visualState !== null &&
     state.visualState !== 'idle'
+  const handleAvalTransitionStart = useCallback(
+    (detail: Readonly<AvalTransitionDetail>) => {
+      if (detail.edge === 'idle.bridge.world') {
+        setIdleBridgeStarted(true)
+      }
+    },
+    [],
+  )
+  const darkVoidActive = idlePlaybackFinished || idleBridgeStarted
   useEffect(() => {
-    if (!idlePlaybackFinished) return
+    if (!darkVoidActive) return
     setSagaDarkVoidThemeActive(true)
     return () => setSagaDarkVoidThemeActive(false)
-  }, [idlePlaybackFinished])
+  }, [darkVoidActive])
 
   return (
     <HeroExperience
@@ -745,6 +760,7 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
       onSelect={selectPath}
       visible={visible}
       onAvalVisualStateChange={handleAvalVisualStateChange}
+      onAvalTransitionStart={handleAvalTransitionStart}
       onDebugAvalStateSelect={startHeroPlaybackAtAvalState}
       onAvalFatalError={handleMotionFatal}
     />

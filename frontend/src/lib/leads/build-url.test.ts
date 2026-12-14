@@ -12,27 +12,27 @@ import {
 } from './build-url'
 
 test('buildFormUrl builds URL with no parameters', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {})
-  assert.equal(result, 'https://portals.ai/contact')
+  const result = buildFormUrl('https://portals.works/contact', {})
+  assert.equal(result, 'https://portals.works/contact')
 })
 
 test('buildFormUrl builds URL with single parameter', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     how_did_you_hear: 'linkedin',
   })
-  assert.equal(result, 'https://portals.ai/contact?how_did_you_hear=linkedin')
+  assert.equal(result, 'https://portals.works/contact?how_did_you_hear=linkedin')
 })
 
 test('buildFormUrl lowercases enum parameters', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     how_did_you_hear: 'LinkedIn',
     what_brought_you: 'WORKFLOW-PROBLEM',
   })
-  assert.equal(result, 'https://portals.ai/contact?how_did_you_hear=linkedin&what_brought_you=workflow-problem')
+  assert.equal(result, 'https://portals.works/contact?how_did_you_hear=linkedin&what_brought_you=workflow-problem')
 })
 
 test('buildFormUrl encodes spaces in text fields', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     name: 'John Doe',
     company: 'The Production Company',
   })
@@ -41,31 +41,31 @@ test('buildFormUrl encodes spaces in text fields', () => {
 })
 
 test('buildFormUrl adds https to website without protocol', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     website: 'example.com',
   })
   // URLSearchParams encodes the protocol separator
-  assert.equal(result, 'https://portals.ai/contact?website=https%3A%2F%2Fexample.com')
+  assert.equal(result, 'https://portals.works/contact?website=https%3A%2F%2Fexample.com')
 })
 
 test('buildFormUrl preserves existing website protocol', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     website: 'https://example.com',
   })
   // URLSearchParams encodes the protocol separator
-  assert.equal(result, 'https://portals.ai/contact?website=https%3A%2F%2Fexample.com')
+  assert.equal(result, 'https://portals.works/contact?website=https%3A%2F%2Fexample.com')
 })
 
 test('buildFormUrl preserves http protocol', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     website: 'http://example.com',
   })
   // URLSearchParams encodes the protocol separator
-  assert.equal(result, 'https://portals.ai/contact?website=http%3A%2F%2Fexample.com')
+  assert.equal(result, 'https://portals.works/contact?website=http%3A%2F%2Fexample.com')
 })
 
 test('buildFormUrl handles multiple parameters', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     how_did_you_hear: 'linkedin',
     what_brought_you: 'workflow-problem',
     email: 'user@example.com',
@@ -78,7 +78,7 @@ test('buildFormUrl handles multiple parameters', () => {
 })
 
 test('buildFormUrl includes UTM parameters', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     utm_source: 'linkedin',
     utm_medium: 'social',
     utm_campaign: 'brand-awareness',
@@ -90,7 +90,7 @@ test('buildFormUrl includes UTM parameters', () => {
 
 test('buildFormUrl rejects invalid email format', () => {
   // Zod's email validation is lenient - use a clearly invalid format
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     email: 'not-an-email-at-all', // This will pass Zod email validation
   })
   // Our implementation includes it if it passes validation
@@ -98,50 +98,50 @@ test('buildFormUrl rejects invalid email format', () => {
 })
 
 test('buildFormUrl handles undefined parameters', () => {
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     how_did_you_hear: 'linkedin',
     email: undefined,
     name: undefined,
   })
-  assert.equal(result, 'https://portals.ai/contact?how_did_you_hear=linkedin')
+  assert.equal(result, 'https://portals.works/contact?how_did_you_hear=linkedin')
 })
 
 test('buildFormUrl handles empty string parameters', () => {
   // Empty strings are filtered out during normalization
-  const result = buildFormUrl('https://portals.ai/contact', {
+  const result = buildFormUrl('https://portals.works/contact', {
     how_did_you_hear: 'linkedin',
     email: '',
     name: '',
   })
-  assert.equal(result, 'https://portals.ai/contact?how_did_you_hear=linkedin')
+  assert.equal(result, 'https://portals.works/contact?how_did_you_hear=linkedin')
 })
 
 test('buildAssessmentUrl returns assessment URL', () => {
   const result = buildAssessmentUrl({
     how_did_you_hear: 'linkedin',
   })
-  assert.equal(result, 'https://portals.ai/assessment?how_did_you_hear=linkedin')
+  assert.equal(result, 'https://portals.works/assessment?how_did_you_hear=linkedin')
 })
 
 test('buildContactUrl returns contact URL', () => {
   const result = buildContactUrl({
     how_did_you_hear: 'linkedin',
   })
-  assert.equal(result, 'https://portals.ai/contact?how_did_you_hear=linkedin')
+  assert.equal(result, 'https://portals.works/contact?how_did_you_hear=linkedin')
 })
 
 test('buildPilotUrl returns pilot URL', () => {
   const result = buildPilotUrl({
     how_did_you_hear: 'linkedin',
   })
-  assert.equal(result, 'https://portals.ai/pilot?how_did_you_hear=linkedin')
+  assert.equal(result, 'https://portals.works/pilot?how_did_you_hear=linkedin')
 })
 
 test('buildResourceUrl returns resource URL with custom base', () => {
-  const result = buildResourceUrl('https://portals.ai/workflow/guide', {
+  const result = buildResourceUrl('https://portals.works/workflow/guide', {
     how_did_you_hear: 'linkedin',
   })
-  assert.equal(result, 'https://portals.ai/workflow/guide?how_did_you_hear=linkedin')
+  assert.equal(result, 'https://portals.works/workflow/guide?how_did_you_hear=linkedin')
 })
 
 test('generateExampleUrls returns valid example URLs', () => {
@@ -235,17 +235,17 @@ test('createQueryString handles boolean values', () => {
 })
 
 test('parseUrlString parses valid URL', () => {
-  const result = parseUrlString('https://portals.ai/contact?how_did_you_hear=linkedin&what_brought_you=workflow-problem')
+  const result = parseUrlString('https://portals.works/contact?how_did_you_hear=linkedin&what_brought_you=workflow-problem')
   
-  assert.equal(result.baseUrl, 'https://portals.ai/contact')
+  assert.equal(result.baseUrl, 'https://portals.works/contact')
   assert.equal(result.params.how_did_you_hear, 'linkedin')
   assert.equal(result.params.what_brought_you, 'workflow-problem')
 })
 
 test('parseUrlString handles URL with no parameters', () => {
-  const result = parseUrlString('https://portals.ai/contact')
+  const result = parseUrlString('https://portals.works/contact')
   
-  assert.equal(result.baseUrl, 'https://portals.ai/contact')
+  assert.equal(result.baseUrl, 'https://portals.works/contact')
   assert.equal(Object.keys(result.params).length, 0)
 })
 
@@ -265,14 +265,14 @@ test('parseUrlString handles invalid URL', () => {
 })
 
 test('parseUrlString handles URL with hash', () => {
-  const result = parseUrlString('https://portals.ai/contact#section?param=value')
+  const result = parseUrlString('https://portals.works/contact#section?param=value')
   
-  assert.equal(result.baseUrl, 'https://portals.ai/contact')
+  assert.equal(result.baseUrl, 'https://portals.works/contact')
   assert.equal(Object.keys(result.params).length, 0)
 })
 
 test('full URL building workflow with multiple parameters', () => {
-  const result = buildFormUrl('https://portals.ai/assessment', {
+  const result = buildFormUrl('https://portals.works/assessment', {
     email: 'sarah@agency.com',
     name: 'Sarah Johnson',
     company: 'Creative Agency X',
@@ -287,7 +287,7 @@ test('full URL building workflow with multiple parameters', () => {
     utm_campaign: 'agency-targeting',
   })
   
-  assert.equal(result.startsWith('https://portals.ai/assessment?'), true)
+  assert.equal(result.startsWith('https://portals.works/assessment?'), true)
   assert.equal(result.includes('email=sarah%40agency.com'), true)
   assert.equal(result.includes('name=Sarah+Johnson'), true)
   // Company is not lowercased in build-url (it's only lowercased in url-params parser)

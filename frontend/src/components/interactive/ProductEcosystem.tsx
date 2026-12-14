@@ -99,14 +99,15 @@ export function ProductEcosystem({
                 </div>
 
                 <CTAButton
-                href={offering.href}
-                appearance="plain"
+                  href={offering.href}
+                  appearance="plain"
+                  analyticsLabel={offering.analyticsLabel}
                   className={`z-10 text-inherit w-min md:min-w-fit md:px-0 gap-0 px-0 ${
                     isInteractive
                       && 'text-[var(--interactive-coral)] hover:text-[var(--interactive-coral-hover)]'
                   }`}
                 >
-                  <span>{offering.ctaLabel} <span aria-hidden="true">{' →'}</span></span>
+                  <span>{offering.analyticsLabel} <span aria-hidden="true">{' →'}</span></span>
                 </CTAButton>
               </div>
             )

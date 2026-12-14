@@ -3,7 +3,7 @@ import { cdnImageUrl } from '@/lib/cdn'
 
 export type LinkAction = {
   readonly href: string
-  readonly label: string
+  readonly analyticsLabel: string
   readonly analyticsIntent?: string
 }
 
@@ -19,7 +19,7 @@ export type InteractiveFormat = {
   readonly buyers?: string
   readonly statusLabel?: string
   readonly availability: FormatAvailability
-  readonly ctaLabel: string
+  readonly analyticsLabel: string
   readonly ctaAppearance?: 'default' | 'plain' | 'interactive'
   readonly ctaHref: string
   readonly imageSrc: string
@@ -35,7 +35,7 @@ export type EcosystemOffering = {
   readonly role?: string
   readonly headline?: string
   readonly description: string
-  readonly ctaLabel: string
+  readonly analyticsLabel: string
   readonly href: string
   readonly accent?: string
   readonly image?: string
@@ -71,7 +71,7 @@ export type CrossAwarenessPlacement = {
   readonly context: string
   readonly label: string
   readonly message: ReactNode
-  readonly ctaLabel: string
+  readonly analyticsLabel: string
   readonly href: string
 }
 
@@ -87,7 +87,8 @@ export const INTERACTIVE_FORMATS: readonly InteractiveFormat[] = [
     // buyers: 'Animation studios, filmmakers, IP owners, and narrative creators.',
     statusLabel: 'Launch now',
     availability: 'pilot-ready',
-    ctaLabel: 'Launch your channel',
+    analyticsLabel: 'Launch your channel',
+    ctaAppearance: 'interactive',
     // ctaHref: '/interactive/pilot?format=interactive-stories',
     ctaHref: '/account',
     imageSrc: '/eye-candy/optimized/dua-orbit-station-coat.webp',
@@ -99,27 +100,28 @@ export const INTERACTIVE_FORMATS: readonly InteractiveFormat[] = [
       'Producer-controlled pacing with automatic fallback outcomes',
     ],
   },
-  {
-    id: 'live-shows',
-    index: '02',
-    title: 'Live Participatory Shows',
-    shortTitle: 'Live Participatory Shows',
-    tagline: 'Live entertainment built around the audience.',
-    // description:
-    //   'Create recurring live formats where people vote, decide, compete, or steer a shared moment together in real time.',
-    // buyers: 'Digital studios, creators with communities, and entertainment production teams.',
-    statusLabel: 'Coming Early 2027',
-    availability: 'concept',
-    ctaLabel: 'Explore the concept',
-    ctaHref: '/interactive/formats#live-shows',
-    imageSrc: '/eye-candy/optimized/station-emergency.webp',
-    imageAlt: 'High-contrast red-lit live stage environment inside a transit hall',
-    mechanics: [
-      'Collective challenges and live audience-driven show beats',
-      'Moderated viewer prompts and credited direction moments',
-      'Exportable post-session participation and completion summaries',
-    ],
-  },
+  // {
+  //   id: 'live-shows',
+  //   index: '02',
+  //   title: 'Live Participatory Shows',
+  //   shortTitle: 'Live Participatory Shows',
+  //   tagline: 'Live entertainment built around the audience.',
+  //   // description:
+  //   //   'Create recurring live formats where people vote, decide, compete, or steer a shared moment together in real time.',
+  //   // buyers: 'Digital studios, creators with communities, and entertainment production teams.',
+  //   statusLabel: 'Coming Early 2027',
+  //   availability: 'concept',
+  //   analyticsLabel: 'Explore the concept',
+  //   ctaHref: '/interactive/formats#live-shows',
+  //   ctaAppearance: 'plain',
+  //   imageSrc: '/eye-candy/optimized/station-emergency.webp',
+  //   imageAlt: 'High-contrast red-lit live stage environment inside a transit hall',
+  //   mechanics: [
+  //     'Collective challenges and live audience-driven show beats',
+  //     'Moderated viewer prompts and credited direction moments',
+  //     'Exportable post-session participation and completion summaries',
+  //   ],
+  // },
   {
     id: 'brand-experiences',
     index: '03',
@@ -131,7 +133,8 @@ export const INTERACTIVE_FORMATS: readonly InteractiveFormat[] = [
     // buyers: 'Creative agencies, brand entertainment divisions, and experiential marketing teams.',
     statusLabel: 'Spring 2027',
     availability: 'concept',
-    ctaLabel: 'Explore the concept',
+    analyticsLabel: 'Explore formats',
+    ctaAppearance: 'plain',
     ctaHref: '/interactive/formats#brand-experiences',
     imageSrc: '/eye-candy/optimized/orbit-product.webp',
     imageAlt: 'Sculptural dark product artifact illuminated with warm amber rim light',
@@ -173,7 +176,7 @@ export const ECOSYSTEM_OFFERINGS: readonly EcosystemOffering[] = [
     // headline: 'Create experiences audiences can influence.',
     description:
       'Build and run live interactive entertainment using the toolkit for programmable content.',
-    ctaLabel: 'Explore Interactive',
+    analyticsLabel: 'Explore Interactive',
     href: '/interactive',
     accent: `
     overflow-hidden transition-all border border-[var(--interactive-coral)]/50 hover:border-[var(--interactive-coral)]
@@ -197,7 +200,7 @@ export const ECOSYSTEM_OFFERINGS: readonly EcosystemOffering[] = [
     // headline: 'Keep creative production moving.',
     description:
       'Project history, approvals, production context, and creative workflows for modern creative teams.',
-    ctaLabel: 'Explore Production',
+    analyticsLabel: 'Explore Production',
     href: '/production',
     accent: `
     border border-white/50 bg-white/20 backdrop-blur-[12px] hover:
@@ -212,7 +215,7 @@ border-white hover:bg-white/25
     // headline: 'Media production for agents.',
     description:
       'Your AI agents and creative tools into one persistent multimedia project.',
-    ctaLabel: 'Explore PX',
+    analyticsLabel: 'Explore PX',
     href: '/px',
     accent: `
     bg-[var(--color-px-primary)] text-black
@@ -427,7 +430,7 @@ export const CROSS_AWARENESS_PLACEMENTS: Record<
     label: 'Powered by Portals production infrastructure',
     message:
       'Need version control, asset provenance, and distributed workflow memory for your creative team—with or without interactive broadcasting?',
-    ctaLabel: 'Explore Portals Production',
+    analyticsLabel: 'Explore Portals Production',
     href: '/production',
   },
   interactiveDemo: {
@@ -435,14 +438,14 @@ export const CROSS_AWARENESS_PLACEMENTS: Record<
     label: 'Explore how this experience was produced',
     message:
       'Bears draws its characters and world continuity from persistent PX entities and Portals Production memory.',
-    ctaLabel: 'Explore Portals Production',
+    analyticsLabel: 'Explore Portals Production',
     href: '/production-memory',
   },
   productionPlatform: {
     context: 'Production platform',
     label: 'See what teams are building with portals',
     message: <>Turn campaigns, characters, and worlds into <span className="text-[var(--interactive-coral)]">interactive experiences</span> for live audiences.</>,
-    ctaLabel: 'Explore Live Interactive',
+    analyticsLabel: 'Explore Live Interactive',
     href: '/interactive',
   },
 } as const
@@ -453,14 +456,15 @@ export const HOMEPAGE_CONTENT = {
     subheadline:
       'Build and watch on the creator-driven interactive entertainment network.',
       primaryCta: {
-        href: '/account',
-        label: 'Launch your channel',
-        analyticsIntent: 'interactive_conversion',
+        href: '/interactive',
+        analyticsLabel: 'Get started',
+        analyticsIntent: 'interactive_intent',
       },
       secondaryCta: {
-        href: '/production',
-        label: 'Explore production',
-        analyticsIntent: 'production_discovery',
+        target: '_blank',
+        href: 'https://channels.portals.works',
+        analyticsLabel: `See what's on`,
+        analyticsIntent: 'channels_discovery',
       },
       // supportingLine: 'Portals builds live interactive experiences where audiences participate in what happens next—and the production technology creative teams need to bring them to life.',
       // footnote: 'Interactive functionality and live-session availability are identified within each experience.',
@@ -471,12 +475,12 @@ export const HOMEPAGE_CONTENT = {
     // lead: 'We build creator-powered experiences at the frontier of entertainment.',
     // lead: "We’re building the premier creator-driven interactive entertainment network.",
     // traditional: {
-    //   label: 'Traditional media',
+    //   analyticsLabel: 'Traditional media',
     //   headline: 'The audience watches.',
     //   description: 'The story follows a predetermined sequence from opening frame to credits.',
     // },
     // interactive: {
-    //   label: 'Interactive media',
+    //   analyticsLabel: 'Interactive media',
     //   headline: 'The audience participates.',
     //   description: 'Audience decisions influence the shared experience as it unfolds.',
     // },
@@ -489,12 +493,12 @@ export const HOMEPAGE_CONTENT = {
       'Audiences interact with shows in subtle and dramatic ways.',
     primaryCta: {
       href: '/interactive/channels/bears',
-      label: "See what's on",
+      analyticsLabel: "See what's on",
       analyticsIntent: 'bears_showcase',
     },
     // secondaryCta: {
     //   href: '/interactive#how-it-works',
-    //   label: 'How it works',
+    //   analyticsLabel: 'How it works',
     //   analyticsIntent: 'interactive_how_it_works',
     // },
     // footnote: 'Interactive functionality and live-session availability are identified within each experience.',
@@ -506,7 +510,7 @@ export const HOMEPAGE_CONTENT = {
     //   'From episodic storytelling to live events and branded entertainment, Portals is building repeatable formats for collective participation.',
     cta: {
       href: '/interactive/formats',
-      label: 'Explore Interactive Entertainment',
+      analyticsLabel: 'Explore Interactive Entertainment',
       analyticsIntent: 'interactive_formats',
     },
     // footnote: 'Available production formats and custom capabilities vary by project.',
@@ -527,14 +531,14 @@ export const HOMEPAGE_CONTENT = {
     //   'You bring the creative vision. Portals provides a practical, fixed-scope path to pilot it with a real audience.',
     // cta: {
     //   href: '/interactive/pilot',
-    //   label: 'Start an Interactive Pilot',
+    //   analyticsLabel: 'Start an Interactive Pilot',
     //   analyticsIntent: 'interactive_pilot',
     // },
     description:
       'Create, publish, and host diverse interactive formats with in-network distribution.',
     cta: {
       href: '/interactive/formats',
-      label: 'Explore Interactive Entertainment',
+      analyticsLabel: 'Explore Interactive Entertainment',
       analyticsIntent: 'interactive_formats',
     },
   },
@@ -545,12 +549,12 @@ export const HOMEPAGE_CONTENT = {
     body: 'Portals Production helps creative teams preserve approved versions, prompts, provenance, and continuity across distributed workflows and AI-assisted pipelines.',
     primaryCta: {
       href: '/production',
-      label: 'Explore the Production Platform',
+      analyticsLabel: 'Explore the Production Platform',
       analyticsIntent: 'production_platform',
     },
     secondaryCta: {
       href: '/px',
-      label: 'Discover PX',
+      analyticsLabel: 'Discover PX',
       analyticsIntent: 'px_discovery',
     },
     footnote: 'Production tooling is available independently of Interactive Channels.',
@@ -562,12 +566,12 @@ export const HOMEPAGE_CONTENT = {
       'Essays, format breakdowns, and observations on audience participation, live storytelling, and AI-native creative production.',
     primaryCta: {
       href: '/journal/interactive',
-      label: 'Read the Journal',
+      analyticsLabel: 'Read the Journal',
       analyticsIntent: 'journal_interactive',
     },
     secondaryCta: {
       href: '/newsletter',
-      label: 'Subscribe for Updates',
+      analyticsLabel: 'Subscribe for Updates',
       analyticsIntent: 'newsletter_subscribe',
     },
     footnote: 'Ideas, experiments, and observations from the frontier of interactive media.',
@@ -579,12 +583,12 @@ export const HOMEPAGE_CONTENT = {
       'A new kind of show. An interactive story. A live brand experience. Portals works with creative production teams to deliver next-generation experiences using the latest technologies.',
     primaryCta: {
       href: '/account',
-      label: 'Launch your channel',
+      analyticsLabel: 'Launch your channel',
       analyticsIntent: 'interactive_conversion',
     },
     secondaryCta: {
       href: '/production',
-      label: 'Explore Production Tools',
+      analyticsLabel: 'Explore Production Tools',
       analyticsIntent: 'production_discovery',
     },
     // secondaryCta: {
@@ -609,14 +613,15 @@ export const INFRASTRUCTURE_LANDING_CONTENT = {
       '$0 cold compute cost means you only pay for airtime to live audiences.*',
     supportingLine: '*Subject to platform terms and conditions. Compute costs do not include platform AI usage. Other charges may apply.',
     primaryCta: {
-      href: '/interactive/pilot',
-      label: 'Launch now',
-      analyticsIntent: 'interactive_pilot',
+      href: '/account',
+      analyticsLabel: 'Launch your channel',
+      analyticsIntent: 'interactive_conversion',
     },
     secondaryCta: {
-      href: '#experience-proof',
-      label: 'See it in action',
-      analyticsIntent: 'interactive_demo_jump',
+      target: '_blank',
+      href: 'https://channels.portals.works',
+      analyticsLabel: 'See channels',
+      analyticsIntent: 'channels_discovery',
     },
   },
 }
@@ -627,13 +632,13 @@ export const INTERACTIVE_LANDING_CONTENT = {
     subheadline:
       <>Deploy stories, shows, and branded experiences into live interactive media. <br className="hidden lg:inline"/>Produce, pilot, and launch audience-driven entertainment on purpose-built interactive platforms. Built for teams scaling the next generation of interactive content.</>,
     primaryCta: {
-      href: '/interactive/pilot',
-      label: 'Launch now',
-      analyticsIntent: 'interactive_pilot',
+      href: '/account',
+      analyticsLabel: 'Launch now',
+      analyticsIntent: 'interactive_conversion',
     },
     secondaryCta: {
       href: '#experience-proof',
-      label: 'See it in action',
+      analyticsLabel: 'See it in action',
       analyticsIntent: 'interactive_demo_jump',
     },
   },
@@ -684,7 +689,7 @@ export const INTERACTIVE_LANDING_CONTENT = {
   },
   useCases: {
     // contextLabel: 'Built for your kind of production',
-    headline: 'Built for tech-friendly creative teams building diverse media channels.',
+    headline: 'Built for AI-friendly creative teams expanding their media portfolios.',
     description:
       'Designed first for agile studios, agencies, independent producers, and creators who want to test participatory entertainment with a defined scope.',
   },
@@ -695,12 +700,12 @@ export const INTERACTIVE_LANDING_CONTENT = {
       'One fixed-price pilot. Clear deliverables. Real audience participation—without an annual commitment.',
     primaryCta: {
       href: '/account',
-      label: 'Launch your channel',
+      analyticsLabel: 'Launch your channel',
       analyticsIntent: 'launch_channel',
     },
     secondaryCta: {
       href: '/interactive/infrastructure',
-      label: 'Explore Infrastructure',
+      analyticsLabel: 'Explore Infrastructure',
       analyticsIntent: 'explore_infrastructure',
     },
   },

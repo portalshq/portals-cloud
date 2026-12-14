@@ -6,7 +6,7 @@ import Link from 'next/link'
 export function MarketingFooter() {
   const pathname = usePathname()
   const isPx = pathname === '/px' || pathname === '/px/'
-  const isNewsletter = pathname === '/newsletter' || pathname === '/newsletter/'
+  const isHidden = ['/newsletter', '/'].includes(pathname)
 
   return (
     <footer
@@ -15,7 +15,7 @@ export function MarketingFooter() {
       style={
         isPx
           ? { backgroundColor: '#000', isolation: 'isolate' }
-          : isNewsletter
+          : isHidden
             ? { display: 'none' }
             : undefined
       }

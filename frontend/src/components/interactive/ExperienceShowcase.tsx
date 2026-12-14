@@ -75,20 +75,20 @@ export function ExperienceShowcase({
                     <CTAButton
                       href={secondaryCta.href}
                       appearance="plain"
-                      analyticsLabel={secondaryCta.label}
+                      analyticsLabel={secondaryCta.analyticsLabel}
                       analyticsIntent={secondaryCta.analyticsIntent}
                     >
-                      {secondaryCta.label}
+                      {secondaryCta.analyticsLabel}
                     </CTAButton>
                   ) : null}
                   {primaryCta ? (
                     <CTAButton
                       href={primaryCta.href}
                       appearance="interactive"
-                      analyticsLabel={primaryCta.label}
+                      analyticsLabel={primaryCta.analyticsLabel}
                       analyticsIntent={primaryCta.analyticsIntent}
                     >
-                      {primaryCta.label}
+                      {primaryCta.analyticsLabel}
                     </CTAButton>
                   ) : null}
                 </div>

@@ -151,12 +151,12 @@ export default async function InteractiveJournalPage() {
           description="Move from exploring the medium to running a live participatory episode for $1,500."
           primaryCta={{
             href: '/interactive/pilot',
-            label: 'Start an Interactive Pilot — $1,500',
+            analyticsLabel: 'Start an Interactive Pilot — $1,500',
             analyticsIntent: 'interactive_pilot',
           }}
           secondaryCta={{
             href: '/interactive',
-            label: 'Explore Portals Interactive',
+            analyticsLabel: 'Explore Portals Interactive',
             analyticsIntent: 'interactive_discovery',
           }}
         />

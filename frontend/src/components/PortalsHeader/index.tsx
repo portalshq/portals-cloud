@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Menu, X } from 'lucide-react'
 import { CTAButton } from '@/components/CTAButton'
 import type { PrimaryNavLink } from '@/lib/interactive/navigation'
+import { cn } from '@/lib/utils'
 
 export type PortalsHeaderProps = {
   breadcrumb?: Array<{ href: string; label: string }>
@@ -152,7 +153,7 @@ export function PortalsHeader({
               aria-controls="portals-mobile-menu"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="z-10 inline-flex size-44 items-center justify-center rounded border border-white/30 bg-[#010528]/70 text-white backdrop-blur-[16px] lg:hidden interactive-focus cursor-pointer"
+              className="z-10 inline-flex size-44 items-center justify-center rounded text-white lg:hidden interactive-focus cursor-pointer"
             >
               {mobileMenuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
             </button>
@@ -164,10 +165,13 @@ export function PortalsHeader({
         <div
           id="portals-mobile-menu"
           aria-hidden={!mobileMenuOpen}
-          className={`fixed inset-x-0 top-0 max-h-svh overflow-y-auto bg-[#010528]/95 px-sms pb-24 backdrop-blur-[24px] transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden ${mobileMenuOpen
-            ? 'pointer-events-auto visible translate-x-0 translate-y-0 opacity-100'
-            : 'pointer-events-none invisible translate-x-8 -translate-y-8 opacity-0'
-            }`}
+          className={cn(
+            activeNavHref === null ? 'bg-[#010528]/25 backdrop-blur-[5px]' : 'bg-[#010528]/90 backdrop-blur-[24px]',
+            `fixed inset-x-0 top-0 max-h-svh overflow-y-auto px-sms pb-16 transition-all duration-300 ease-out motion-reduce:transition-none lg:hidden`,
+            mobileMenuOpen
+              ? 'pointer-events-auto visible translate-x-0 translate-y-0 opacity-100'
+              : 'pointer-events-none invisible translate-x-8 -translate-y-8 opacity-0',
+          )}
         >
           <div className="flex min-h-Header-h items-center">
             <Link

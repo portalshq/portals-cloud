@@ -8,6 +8,7 @@ import {
   ExperienceShowcase,
   FormatCard,
   ProcessSteps,
+  ProductEcosystem,
   ProductFeature,
 } from '@/components/interactive'
 import {
@@ -19,6 +20,8 @@ import {
   HOMEPAGE_PROCESS_STEPS,
   INTERACTIVE_USE_CASES,
   INFRASTRUCTURE_LANDING_CONTENT,
+  ECOSYSTEM_OFFERINGS,
+  PLATFORM_PILLARS,
 } from '@/lib/interactive/content'
 import { INTERACTIVE_PILOT_OFFER } from '@/lib/interactive/pilot'
 import { BEARS_SIMULATION_SCENARIO } from '@/lib/interactive/simulation'
@@ -27,12 +30,16 @@ import { breadcrumbJsonLd, faqJsonLd, marketingMetadata, TEASER_OG_SHARE_MEDIA }
 export const metadata: Metadata = marketingMetadata({
   title: 'Portals Interactive — Create Live Entertainment Your Audience Can Change | portals',
   description:
-    'Turn stories, shows, and branded experiences into live interactive media. Explore working proof, formats, and the fixed-price $1,500 Interactive Pilot.',
+    'Turn stories, shows, and branded experiences into live interactive media.',
   path: '/interactive/infrastructure',
   ...TEASER_OG_SHARE_MEDIA,
   keywords: [
     'interactive entertainment',
     'interactive channels',
+    'platform for next-generation broadcast media',
+    'next-generation broadcast media platform',
+    'interactive entertainment infrastructure',
+    'launch interactive entertainment',
     'live audience participation',
     'create live interactive shows',
     'live shows with audience voting',
@@ -131,40 +138,77 @@ export default function InfrastructureLandingPage() {
             </div>
           </div>
         </section>
+
+        <ProductEcosystem
+          {...HOMEPAGE_CONTENT.ecosystem}
+          offerings={ECOSYSTEM_OFFERINGS}
+        />
         
+        <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[64,96]">
+            <div className="col-span-full space-y-16 lg:col-span-14">
+              <p className="t-m2 text-white">Why formats scale</p>
+              <h2 className="t-d2-sans max-w-[14em] text-balance">
+                Three systems combined behind every repeatable format.
+              </h2>
+            </div>
+            <div className="col-span-full grid grid-cols-1 gap-20 lg:grid-cols-3">
+              {PLATFORM_PILLARS.map((pillar: any) => (
+                <article key={pillar.index} className="border-t border-white/25 pt-20 space-y-12">
+                  <p className="flex items-center gap-x-8 t-m2 text-white">
+                    <span aria-hidden="true" className="size-8 bg-[var(--interactive-coral)]" />
+                    <span>{pillar.index}</span>
+                  </p>
+                  <h3 className="t-h3-sans text-white">{pillar.title}</h3>
+                  <p className="t-p-sans text-white">{pillar.description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <ProductFeature {...HOMEPAGE_CONTENT.productionFeature} />
+
+          <div className="flex max-lg:flex-col items-stretch gap-sms max-w-[80%] mx-auto pb-fluid-[76,106]">
+            <CrossAwarenessStrip placement={CROSS_AWARENESS_PLACEMENTS.interactiveLanding} />
+            <CrossAwarenessStrip placement={CROSS_AWARENESS_PLACEMENTS.productionPlatform} />
+          </div>
+
         <section
+          id="faq"
           data-header-theme="light"
           className="relative z-10 py-fluid-[76,106] text-white"
         >
           <div className="ui-grid gap-y-fluid-[30,52]">
-            <div className="col-span-full space-y-20 lg:col-span-14">
-              <p className="flex items-center gap-x-10 t-m2 text-white">
-                <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
-                <span>{INTERACTIVE_LANDING_CONTENT.formats.contextLabel}</span>
-              </p>
-              <h2 className="t-d2-sans max-w-[14em] text-balance">
-                {INTERACTIVE_LANDING_CONTENT.formats.headline}
-              </h2>
-              <p className="t-p-lg-serif max-w-[36em] text-white leading-[1.3]">
-                {INTERACTIVE_LANDING_CONTENT.formats.description}
-              </p>
+            <div className="col-span-full mx-auto max-w-3xl space-y-16 lg:text-center">
+              <h2 className="t-d2-sans text-balance">Frequently asked questions</h2>
             </div>
-
-            <div className="col-span-full grid grid-cols-1 gap-16 md:grid-cols-2 lg:grid-cols-3">
-              {INTERACTIVE_FORMATS.map((format) => (
-                <FormatCard key={format.id} format={format} showMechanics />
-              ))}
-            </div>
+            <Faq faqs={[...INTERACTIVE_FAQS]} />
           </div>
         </section>
 
+{/*
         <ConversionCTA
           contextLabel={INTERACTIVE_LANDING_CONTENT.finalCta.contextLabel}
           headline={INTERACTIVE_LANDING_CONTENT.finalCta.headline}
           description={INTERACTIVE_LANDING_CONTENT.finalCta.description}
           primaryCta={INTERACTIVE_LANDING_CONTENT.finalCta.primaryCta}
           secondaryCta={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta}
-        />
+        /> */}
+
+         <section
+            id="interactive-final-cta"
+            data-header-theme="light"
+            className="relative flex flex-col items-center gap-20 z-10 max-w-[85%] py-fluid-[76,106] text-white mx-auto">
+          <h2 className="t-global-cta_heading text-center">Join us in building the future of entertainment</h2>
+          <p className="t-p-lg-sans">Launch interactive channels for global audiences.</p>
+          <CTAButton
+            href="/interactive/pilot"
+            appearance="interactive"
+            analyticsLabel="interactive-final-cta"
+            analyticsIntent="interactive_pilot"
+          >
+              Launch your channel
+          </CTAButton>
+        </section>
       </main>
     </>
   )

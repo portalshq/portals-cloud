@@ -32,6 +32,7 @@ export function AvalHeroMotion({
   path,
   pendingDebugState,
   onVisualStateChange,
+  onTransitionStart,
   onDebugStateSelect,
   onReady,
   onFatalError,
@@ -43,6 +44,9 @@ export function AvalHeroMotion({
   readonly pendingDebugState: AvalHeroState | null
   readonly onVisualStateChange?: (
     detail: Readonly<AvalVisualStateChangeDetail>,
+  ) => void
+  readonly onTransitionStart?: (
+    detail: Readonly<AvalTransitionDetail>,
   ) => void
   readonly onDebugStateSelect?: (state: AvalHeroState) => void
   readonly onReady?: () => void
@@ -86,6 +90,7 @@ export function AvalHeroMotion({
   )
   const handleTransitionStart = useCallback(
     (detail: Readonly<AvalTransitionDetail>) => {
+      onTransitionStart?.(detail)
       const nextChoiceFollowOnRequest = choiceBridgeFollowOnForTransitionStart({
         transitionEdge: detail.edge,
         transitionSequence: detail.sequence,
@@ -110,7 +115,7 @@ export function AvalHeroMotion({
         )
       }
     },
-    [avalState, path, phase, showDebugPanel],
+    [avalState, onTransitionStart, path, phase, showDebugPanel],
   )
   const playbackAvalState = resolveChoiceBridgePlaybackState({
     requestedAvalState: avalState,
@@ -161,7 +166,7 @@ export function AvalHeroMotion({
     autoplay: true,
     autoBind: false,
     motion: 'auto',
-    fit: 'contain',
+    fit: 'cover',
     onReady: handleReady,
     onRequestedStateChange: handleRequestedStateChange,
     onVisualStateChange: handleVisualStateChange,

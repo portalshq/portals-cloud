@@ -85,12 +85,10 @@ export function ProcessSteps({
           {cta ? (
           <div className="pt-8">
             <CTAButton
-              href={cta.href}
+            {...cta}
               appearance="interactive"
-              analyticsLabel={cta.label}
-              analyticsIntent={cta.analyticsIntent}
             >
-              {cta.label}
+              {cta.analyticsLabel}
             </CTAButton>
           </div>
         ) : null}

@@ -75,7 +75,7 @@ export function FormatCard({ format, showMechanics = false, className }: FormatC
             // className="inline-flex items-center t-p-sm-sans text-white underline decoration-2 underline-offset-4 transition-colors interactive-focus"
           >
             <span>
-              {format.ctaLabel}
+              {format.analyticsLabel}
               <span aria-hidden="true">{' →'}</span>
             </span>
           </CTAButton>

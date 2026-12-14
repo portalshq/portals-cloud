@@ -57,18 +57,18 @@ export function ProductFeature({
             <CTAButton
               href={secondaryCta.href}
               appearance="plain"
-              analyticsLabel={secondaryCta.label}
+              analyticsLabel={secondaryCta.analyticsLabel}
               analyticsIntent={secondaryCta.analyticsIntent}
             >
-              {secondaryCta.label}
+              {secondaryCta.analyticsLabel}
             </CTAButton>
             <CTAButton
               href={primaryCta.href}
               appearance="default"
-              analyticsLabel={primaryCta.label}
+              analyticsLabel={primaryCta.analyticsLabel}
               analyticsIntent={primaryCta.analyticsIntent}
             >
-              {primaryCta.label}
+              {primaryCta.analyticsLabel}
             </CTAButton>
           </div>
           <p className="t-p-sm-sans text-white">{footnote}</p>

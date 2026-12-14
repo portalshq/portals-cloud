@@ -5,8 +5,11 @@ import {
   CinematicHero,
   ConversionCTA,
   CrossAwarenessStrip,
+  EditorialStatement,
   ExperienceShowcase,
+  FormatCard,
   ProcessSteps,
+  ProductEcosystem,
   ProductFeature,
 } from '@/components/interactive'
 import {
@@ -18,6 +21,7 @@ import {
   HOMEPAGE_PROCESS_STEPS,
   INTERACTIVE_USE_CASES,
   PLATFORM_PILLARS,
+  ECOSYSTEM_OFFERINGS,
 } from '@/lib/interactive/content'
 import { INTERACTIVE_PILOT_OFFER } from '@/lib/interactive/pilot'
 import { BEARS_SIMULATION_SCENARIO } from '@/lib/interactive/simulation'
@@ -65,8 +69,7 @@ export default function InteractiveLandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <main className="relative z-(--z-main) text-white">
-        <HeroPathRoot className="relative z-(--z-main) text-white">
+      <HeroPathRoot className="relative z-(--z-main) text-white">
         <div className="pointer-events-none h-0 w-full" aria-hidden="true" data-webgl-marker="scrollFrom" data-webgl-position="0" data-webgl-easing="easeInOut" />
         <div className="pointer-events-none h-0 w-full" aria-hidden="true" data-webgl-marker="scrollTo" data-webgl-position="0.96" />
         
@@ -92,6 +95,71 @@ export default function InteractiveLandingPage() {
             headingLevel="d2"
           />
         </div>
+
+        <EditorialStatement
+          {...HOMEPAGE_CONTENT.shift}
+        />
+
+<ProcessSteps
+            id="how-it-works"
+            contextLabel={INTERACTIVE_LANDING_CONTENT.howItWorks.contextLabel}
+            headline={HOMEPAGE_CONTENT.howItWorks.headline}
+            description={INTERACTIVE_LANDING_CONTENT.howItWorks.description}
+            steps={HOMEPAGE_PROCESS_STEPS}
+            cta={{
+              href: '/account',
+              analyticsLabel: 'Launch your channel',
+              analyticsIntent: 'launch_channel',
+            }}
+          />
+
+          <section
+          data-header-theme="light"
+          className="relative z-10 py-fluid-[76,106] text-white"
+        >
+          <div className="ui-grid gap-y-fluid-[30,52]">
+            <div className="col-span-full space-y-20 lg:col-span-16">
+              <h2 className="t-d2-sans max-w-[14em] text-balance">
+                {HOMEPAGE_CONTENT.formats.headline}
+              </h2>
+            </div>
+            <FormatCards formats={INTERACTIVE_FORMATS} showMechanics />
+            {/* <div className="col-span-full flex flex-col gap-16 lg:flex-row lg:items-center lg:justify-between">
+              <CTAButton
+                href={HOMEPAGE_CONTENT.formats.cta.href}
+                appearance="default"
+                analyticsLabel={HOMEPAGE_CONTENT.formats.cta.analyticsLabel}
+                analyticsIntent={HOMEPAGE_CONTENT.formats.cta.analyticsIntent}
+              >
+                {HOMEPAGE_CONTENT.formats.cta.analyticsLabel}
+              </CTAButton>
+             { HOMEPAGE_CONTENT.formats.footnote && <p className="t-p-sm-sans text-white">
+                {HOMEPAGE_CONTENT.formats.footnote}
+              </p>}
+            </div> */}
+          </div>
+        </section>
+          {/* <section
+            data-header-theme="light"
+            className="relative z-10 py-fluid-[76,106] text-white"
+          >
+            <div className="ui-grid gap-y-fluid-[30,52]">
+              <div className="col-span-full space-y-20 lg:col-span-14">
+                <p className="flex items-center gap-x-10 t-m2 text-white">
+                  <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
+                  <span>{INTERACTIVE_LANDING_CONTENT.formats.contextLabel}</span>
+                </p>
+                <h2 className="t-d2-sans max-w-[14em] text-balance">
+                  {INTERACTIVE_LANDING_CONTENT.formats.headline}
+                </h2>
+                <p className="t-p-lg-serif max-w-[36em] text-white leading-[1.3]">
+                  {INTERACTIVE_LANDING_CONTENT.formats.description}
+                </p>
+              </div>
+
+              <FormatCards formats={INTERACTIVE_FORMATS} showMechanics />
+            </div>
+          </section> */}
 
         <section
           id="features"
@@ -139,94 +207,11 @@ export default function InteractiveLandingPage() {
             {...HOMEPAGE_CONTENT.showcase}
           /> */}
 
-          <ProcessSteps
-            id="how-it-works"
-            contextLabel={INTERACTIVE_LANDING_CONTENT.howItWorks.contextLabel}
-            headline={INTERACTIVE_LANDING_CONTENT.howItWorks.headline}
-            description={INTERACTIVE_LANDING_CONTENT.howItWorks.description}
-            steps={HOMEPAGE_PROCESS_STEPS}
-            cta={{
-              href: '/account',
-              label: 'Launch your channel',
-              analyticsIntent: 'launch_channel',
-            }}
-          />
+
 
           <Capabilities className="pb-fluid-[76,106]" />
 
-        <section
-          data-header-theme="light"
-          className="relative z-10 py-fluid-[76,106] text-white"
-        >
-          <div className="ui-grid gap-y-fluid-[30,52]">
-            <div className="col-span-full space-y-20 lg:col-span-16">
 
-              <h2 className="t-d2-sans max-w-[14em] text-balance">
-                {HOMEPAGE_CONTENT.formats.headline}
-              </h2>
-
-            </div>
-
-            <FormatCards formats={INTERACTIVE_FORMATS} />
-
-            {/* <div className="col-span-full flex flex-col gap-16 lg:flex-row lg:items-center lg:justify-between">
-              <CTAButton
-                href={HOMEPAGE_CONTENT.formats.cta.href}
-                appearance="default"
-                analyticsLabel={HOMEPAGE_CONTENT.formats.cta.label}
-                analyticsIntent={HOMEPAGE_CONTENT.formats.cta.analyticsIntent}
-              >
-                {HOMEPAGE_CONTENT.formats.cta.label}
-              </CTAButton>
-             { HOMEPAGE_CONTENT.formats.footnote && <p className="t-p-sm-sans text-white">
-                {HOMEPAGE_CONTENT.formats.footnote}
-              </p>}
-            </div> */}
-          </div>
-        </section>
-
-          {/* <section
-            data-header-theme="light"
-            className="relative z-10 py-fluid-[76,106] text-white"
-          >
-            <div className="ui-grid gap-y-fluid-[30,52]">
-              <div className="col-span-full space-y-20 lg:col-span-14">
-                <p className="flex items-center gap-x-10 t-m2 text-white">
-                  <span aria-hidden="true" className="inline-block size-8 bg-[var(--interactive-coral)]" />
-                  <span>{INTERACTIVE_LANDING_CONTENT.formats.contextLabel}</span>
-                </p>
-                <h2 className="t-d2-sans max-w-[14em] text-balance">
-                  {INTERACTIVE_LANDING_CONTENT.formats.headline}
-                </h2>
-                <p className="t-p-lg-serif max-w-[36em] text-white leading-[1.3]">
-                  {INTERACTIVE_LANDING_CONTENT.formats.description}
-                </p>
-              </div>
-
-              <FormatCards formats={INTERACTIVE_FORMATS} showMechanics />
-            </div>
-          </section> */}
-
-        <section className="ui-grid gap-y-fluid-[30,52] py-fluid-[64,96]">
-            <div className="col-span-full space-y-16 lg:col-span-14">
-              <p className="t-m2 text-white">Why formats scale</p>
-              <h2 className="t-d2-sans max-w-[14em] text-balance">
-                Three systems combined behind every repeatable format.
-              </h2>
-            </div>
-            <div className="col-span-full grid grid-cols-1 gap-20 lg:grid-cols-3">
-              {PLATFORM_PILLARS.map((pillar: any) => (
-                <article key={pillar.index} className="border-t border-white/25 pt-20 space-y-12">
-                  <p className="flex items-center gap-x-8 t-m2 text-white">
-                    <span aria-hidden="true" className="size-8 bg-[var(--interactive-coral)]" />
-                    <span>{pillar.index}</span>
-                  </p>
-                  <h3 className="t-h3-sans text-white">{pillar.title}</h3>
-                  <p className="t-p-sans text-white">{pillar.description}</p>
-                </article>
-              ))}
-            </div>
-          </section>
 
           <section
             data-header-theme="light"
@@ -244,21 +229,21 @@ export default function InteractiveLandingPage() {
               </div>
               <div className="col-span-full w-full flex flex-wrap mx-auto gap-28">
                 {INTERACTIVE_LANDING_CONTENT.finalCta?.secondaryCta ? (<CTAButton
-                  href={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta.href}
                   appearance="plain"
-                  analyticsLabel={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta.label}
+                  href={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta.href}
+                  analyticsLabel={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta.analyticsLabel}
                   analyticsIntent={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta.analyticsIntent}
                 >
-                  {INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta.label}
+                  {INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta.analyticsLabel}
                 </CTAButton>) : null}
                 <CTAButton
                   href={INTERACTIVE_LANDING_CONTENT.finalCta?.primaryCta.href}
                   appearance="interactive"
-                  analyticsLabel={INTERACTIVE_LANDING_CONTENT.finalCta?.primaryCta.label}
+                  analyticsLabel={INTERACTIVE_LANDING_CONTENT.finalCta?.primaryCta.analyticsLabel}
                   analyticsIntent={INTERACTIVE_LANDING_CONTENT.finalCta?.primaryCta.analyticsIntent}
                   className="tracking-normal"
                 >
-                  {INTERACTIVE_LANDING_CONTENT.finalCta?.primaryCta.label}
+                  {INTERACTIVE_LANDING_CONTENT.finalCta?.primaryCta.analyticsLabel}
                 </CTAButton>
               </div>
               <div className="col-span-full grid grid-cols-1 gap-[4rem] lg:grid-cols-2">
@@ -279,10 +264,6 @@ export default function InteractiveLandingPage() {
               </div>
             </div>
           </section>
-
-          
-
-          {/* <ProductFeature {...HOMEPAGE_CONTENT.productionFeature} /> */}
 
           {/* <section
             id="offer"
@@ -362,50 +343,8 @@ export default function InteractiveLandingPage() {
             </div>
           </section> */}
 
-          <section
-            id="faq"
-            data-header-theme="light"
-            className="relative z-10 py-fluid-[76,106] text-white"
-          >
-            <div className="ui-grid gap-y-fluid-[30,52]">
-              <div className="col-span-full mx-auto max-w-3xl space-y-16 lg:text-center">
-                <h2 className="t-d2-sans text-balance">Frequently asked questions</h2>
-              </div>
-              <Faq faqs={[...INTERACTIVE_FAQS]} />
-            </div>
-          </section>
-
-
-        <div className="flex max-lg:flex-col items-stretch gap-sms max-w-[80%] mx-auto pb-fluid-[76,106]">
-          <CrossAwarenessStrip placement={CROSS_AWARENESS_PLACEMENTS.interactiveLanding} />
-          <CrossAwarenessStrip placement={CROSS_AWARENESS_PLACEMENTS.productionPlatform} />
-        </div>
-
-        {/* <ConversionCTA
-          contextLabel={INTERACTIVE_LANDING_CONTENT.finalCta.contextLabel}
-          headline={INTERACTIVE_LANDING_CONTENT.finalCta.headline}
-          description={INTERACTIVE_LANDING_CONTENT.finalCta.description}
-          primaryCta={INTERACTIVE_LANDING_CONTENT.finalCta.primaryCta}
-          secondaryCta={INTERACTIVE_LANDING_CONTENT.finalCta.secondaryCta}
-        /> */}
-
-        <section 
-            id="interactive-final-cta"
-            data-header-theme="light"
-            className="relative flex flex-col items-center gap-20 z-10 max-w-[85%] py-fluid-[76,106] text-white mx-auto">
-          <h2 className="t-global-cta_heading text-center">Ready to build the future of entertainment?</h2>
-          <p className="t-p-lg-sans">Launch interactive channels for global audiences.</p>
-          <CTAButton
-            href="/interactive/pilot"
-            appearance="interactive"
-            analyticsLabel="interactive-final-cta"
-            analyticsIntent="interactive_pilot"
-          >
-              Launch your channel
-          </CTAButton>
-        </section>
+        <ConversionCTA {...HOMEPAGE_CONTENT.finalCta} />
       </HeroPathRoot>
-      </main>
     </>
   )
 }

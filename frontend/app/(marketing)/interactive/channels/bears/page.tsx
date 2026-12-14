@@ -205,12 +205,12 @@ export default function BearsExperiencePage() {
           description="Pilot an original interactive story episode for your audience on a fixed $1,500 scope."
           primaryCta={{
             href: '/interactive/pilot?format=interactive-stories',
-            label: 'Start an Interactive Pilot — $1,500',
+            analyticsLabel: 'Start an Interactive Pilot — $1,500',
             analyticsIntent: 'interactive_pilot',
           }}
           secondaryCta={{
             href: '/interactive/formats',
-            label: 'Explore Interactive Formats',
+            analyticsLabel: 'Explore Interactive Formats',
             analyticsIntent: 'interactive_formats',
           }}
         />

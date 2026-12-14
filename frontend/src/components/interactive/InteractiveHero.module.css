@@ -149,7 +149,7 @@
 
   @media (min-width: 64rem) {
     grid-template-areas: 'copy experience';
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, auto) minmax(0, auto);
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     gap: clamp(24px, 4vw, 72px);
@@ -159,7 +159,7 @@
 
 .copy {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   display: flex;
   grid-area: copy;
   width: 100%;
@@ -173,6 +173,9 @@
     align-self: center;
     padding-block: 24px;
   }
+   @media (min-width: 64rem) {
+      position: absolute;
+    }
 }
 
 .headline {
@@ -197,6 +200,7 @@
 }
 
 .ctas {
+  z-index: 99999;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -335,6 +339,8 @@
   @media (min-width: 64rem) {
     grid-template-rows: minmax(0, 1fr) auto auto;
     height: 100%;
+    width: fit-content;
+    place-self: end;
   }
 }
 
@@ -344,24 +350,29 @@
   z-index: 2;
   flex: none;
   width: 100%;
+  height: 100%;
   max-width: 100%;
   min-width: 0;
   min-height: 0;
   align-self: center;
   /* Match the Aval canvas before the player publishes its intrinsic size. */
-  aspect-ratio: 16 / 9;
+  /* aspect-ratio: 16 / 9; */
+  border-radius: 20px;
 
   @media(max-width:63.99rem) {
     margin-inline: 0;
-    max-height: min(38svh, 24rem);
+    /* max-height: min(38svh, 24rem); */
   }
 
   @media(min-width:64rem) {
+    border: 1px solid rgb(255 255 255 / 0.5);
     align-self: stretch;
-    width: 100%;
+    justify-self: end;
+    width: auto;
+    max-width: 100%;
     height: auto;
     margin-inline: 0;
-    aspect-ratio: auto;
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -446,7 +457,7 @@
   content: '';
   position: absolute;
   z-index: 2;
-  inset: 0;
+  inset: -15%;
   margin: auto;
   left: 0;
   top: 0;
@@ -489,6 +500,16 @@
   height: 100%;
   border-radius: 20px;
   overflow: hidden;
+  /* Edge fade lives on the media itself so the ::before glow can overflow
+     the slot bounds without being clipped. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 10%, black 98%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 98%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 10%, black 98%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, black 10%, black 98%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 .motionSlot > :is(.avalPlayer, .idleVideo) {
@@ -496,16 +517,6 @@
   inline-size: 100%;
   block-size: 100%;
   border-radius: 20px;
-}
-
-.motionSlot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  border-radius: 20px;
-  background: radial-gradient(circle at center, transparent 50%, rgb(0 0 0 / 0.45) 100%);
 }
 
 .idleVideo {
@@ -690,15 +701,15 @@
 }
 
 .audienceLayer[data-reactions-peak='true'] .reactions span {
-  animation: reaction-rise 900ms ease-out both;
+  animation: reaction-rise 1600ms ease-out both;
 }
 
 .audienceLayer[data-reactions-peak='true'] .reactions span:nth-child(2) {
-  animation-delay: 40ms;
+  animation-delay: 140ms;
 }
 
 .audienceLayer[data-reactions-peak='true'] .reactions span:nth-child(3) {
-  animation-delay: 80ms;
+  animation-delay: 280ms;
 }
 
 .choice,
@@ -724,7 +735,7 @@
   grid-template-columns: minmax(0, 1fr);
   flex: none;
   padding: clamp(10px, 1.5vw, 14px);
-  background: rgb(1 5 40 / 0.78);
+  background: rgb(1 5 40 / 0.975);
   backdrop-filter: blur(20px);
 
   @media (max-width: 63.99rem) {
@@ -757,11 +768,13 @@
 }
 
 .choiceControls {
+  min-width: 33%;
   min-inline-size: 0;
   margin: 0;
   border: 0;
   padding: 0;
   align-items: center;
+  justify-self: center;
 }
 
 .choiceOptions {
@@ -801,7 +814,7 @@
   width: 100%;
   min-width: 0;
   min-height: clamp(96px, 16vw, 128px);
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, max-content);
   grid-template-rows: repeat(2, max-content);
   place-content: center;
   place-items: center;
@@ -817,6 +830,16 @@
     border-color 180ms ease-out,
     opacity 240ms ease-out,
     transform 180ms ease-out;
+}
+
+.choiceContent {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  place-content: center;
+  place-items: center;
+  text-align: left;
 }
 
 .choiceOptions[data-choice-options='true'][data-selected-path='sword'] .choiceButton[data-option='sword'],
@@ -1153,6 +1176,116 @@
   .storyStatus {
     bottom: 166px;
     left: 34px;
+  }
+}
+
+/* Mobile hero: lock the composition to the fold. The experience is absolute
+   so it fills the layout box behind the copy, which stays in flow and can
+   expand freely. Layers the bottom UI — canvas < copy scrim < hero text <
+   choice bar < CTAs — so the choice panel can overlap hero text while the
+   CTAs stay on top. */
+@media (max-width: 63.99rem) {
+  .layout {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    gap: clamp(12px, 2.5vw, 20px);
+  }
+
+  .layout > .copy {
+    margin-top: auto;
+  }
+
+  /* The stage is out of flow so the copy row is the only grid item and can
+     expand freely; the experience fills the same box behind it. */
+  .layout > .experience {
+    position: absolute;
+    /* Clearing grid placement makes the layout padding box the containing
+       block instead of the 'experience' grid area. */
+    grid-area: auto;
+    align-self: stretch;
+    inset:
+      calc(var(--Header-h, 78px) + 12px + env(safe-area-inset-top, 0px))
+      var(--fluid-site-margin, 18px)
+      calc(var(--fluid-site-margin, 18px) + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: auto;
+
+    @media (min-width: 48rem) {
+      top: calc(var(--Header-h, 78px) + 20px + env(safe-area-inset-top, 0px));
+    }
+  }
+
+  .layout > .experience > .stage {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: stretch;
+  }
+
+  .layout .motionSlot {
+    z-index: 1;
+    align-self: center;
+    max-height: min(38svh, 24rem, 100%);
+    @media (max-width: 63.99rem) {
+      align-self: center;
+      top: -20%;
+    }
+  }
+
+  .layout .choice {
+    position: absolute;
+    z-index: 4;
+    /* Clears the CTA row (~56px) plus a 12px gap so the panel never shares
+       a row with the buttons. */
+    bottom: 68px;
+    left: 0;
+    right: 0;
+    padding: 8px;
+    height: 230px;
+  }
+
+  .layout .choice legend {
+    padding-bottom: 4px;
+    font-size: 14px;
+  }
+
+  .layout .choiceHint {
+    display: none;
+  }
+
+  .layout .choiceIcon {
+    width: 44px;
+  }
+
+  .layout .choiceButton {
+    min-height: 48px;
+    padding: 6px 8px;
+  }
+
+  .layout .causalLoop {
+    /* Out of flow it would drop to the stage bottom and collide with the
+       CTA row, so it stays hidden across the whole mobile band. */
+    display: none;
+  }
+
+  .layout > .copy {
+    pointer-events: none;
+  }
+
+  .layout > .copy::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .layout > .copy > * {
+    position: relative;
+  }
+
+  .layout > .copy :is(a, button) {
+    pointer-events: auto;
   }
 }
 

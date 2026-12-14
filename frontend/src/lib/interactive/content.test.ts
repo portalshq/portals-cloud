@@ -13,31 +13,30 @@ import {
 } from './content'
 
 describe('Portals Interactive content architecture', () => {
-  it('defines the homepage hero with channel launch and Production secondary entry', () => {
+  it('defines the homepage hero entry points for interactive and channels', () => {
     expect(HOMEPAGE_CONTENT.hero.headlineSansBefore).toBe(
       'adaptive entertainment that earns every fan',
     )
     expect(HOMEPAGE_CONTENT.hero.subheadline).toBe(
       'Build and watch on the creator-driven interactive entertainment network.',
     )
-    expect(HOMEPAGE_CONTENT.hero.primaryCta.href).toBe('/account')
-    expect(HOMEPAGE_CONTENT.hero.secondaryCta.href).toBe('/production')
+    expect(HOMEPAGE_CONTENT.hero.primaryCta.href).toBe('/interactive')
+    expect(HOMEPAGE_CONTENT.hero.secondaryCta.href).toBe('https://channels.portals.works')
     expect(HOMEPAGE_CONTENT.showcase.primaryCta.href).toBe('/interactive/channels/bears')
     expect(HOMEPAGE_CONTENT.finalCta.primaryCta.href).toBe('/account')
     expect(HOMEPAGE_CONTENT.finalCta.secondaryCta.href).toBe('/production')
   })
 
   it('keeps exactly one pilot-ready format and distinguishes conceptual formats honestly', () => {
-    expect(INTERACTIVE_FORMATS).toHaveLength(3)
+    expect(INTERACTIVE_FORMATS).toHaveLength(2)
     const pilotReadyFormats = INTERACTIVE_FORMATS.filter((f) => f.availability === 'pilot-ready')
     const conceptFormats = INTERACTIVE_FORMATS.filter((f) => f.availability === 'concept')
 
     expect(pilotReadyFormats).toHaveLength(1)
     expect(pilotReadyFormats[0].id).toBe('interactive-stories')
-    expect(conceptFormats).toHaveLength(2)
-    for (const concept of conceptFormats) {
-      expect(concept.ctaLabel).toBe('Explore the concept')
-    }
+    expect(conceptFormats).toHaveLength(1)
+    expect(conceptFormats[0].id).toBe('brand-experiences')
+    expect(conceptFormats[0].analyticsLabel).toBe('Explore formats')
   })
 
   it('keeps all three ecosystem offerings independently linkable', () => {

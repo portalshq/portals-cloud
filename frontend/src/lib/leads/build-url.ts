@@ -121,21 +121,21 @@ export function buildFormUrl(baseUrl: string, params: BuildUrlParams): string {
  * Builds a URL specifically for the assessment form
  */
 export function buildAssessmentUrl(params: BuildUrlParams): string {
-  return buildFormUrl('https://portals.ai/assessment', params)
+  return buildFormUrl('https://portals.works/assessment', params)
 }
 
 /**
  * Builds a URL specifically for the contact form
  */
 export function buildContactUrl(params: BuildUrlParams): string {
-  return buildFormUrl('https://portals.ai/contact', params)
+  return buildFormUrl('https://portals.works/contact', params)
 }
 
 /**
  * Builds a URL specifically for the pilot scope form
  */
 export function buildPilotUrl(params: BuildUrlParams): string {
-  return buildFormUrl('https://portals.ai/pilot', params)
+  return buildFormUrl('https://portals.works/pilot', params)
 }
 
 /**
@@ -185,7 +185,7 @@ export function generateExampleUrls(): Record<string, string> {
     }),
 
     'Production Guide - Asset Reproduction': buildResourceUrl(
-      'https://portals.ai/production-memory/brief#download',
+      'https://portals.works/production-memory/brief#download',
       {
         how_did_you_hear: 'google-search',
         interest: 'asset-reproduction',
