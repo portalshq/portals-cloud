@@ -18,7 +18,7 @@ describe('Portals Interactive content architecture', () => {
       'adaptive entertainment that earns every fan',
     )
     expect(HOMEPAGE_CONTENT.hero.subheadline).toBe(
-      'The creator-driven interactive entertainment network for live experiences shaped by audience participation.',
+      'Build and watch on the creator-driven interactive entertainment network.',
     )
     expect(HOMEPAGE_CONTENT.hero.primaryCta.href).toBe('/account')
     expect(HOMEPAGE_CONTENT.hero.secondaryCta.href).toBe('/production')

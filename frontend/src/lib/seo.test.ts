@@ -350,6 +350,7 @@ describe('site metadata defaults', () => {
     const metadata = baseSiteMetadata()
     const graph = openGraph(metadata)
 
+    expect(ROOT_METADATA_TITLE).toBe('Interactive Entertainment & Creator Platform')
     expect(metadata.title).toBe(ROOT_METADATA_TITLE)
     expect(metadata.description).toBe(SITE_DESCRIPTION)
     expect(metadata.keywords).toEqual(ROOT_METADATA_KEYWORDS)

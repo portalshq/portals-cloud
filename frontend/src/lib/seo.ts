@@ -9,7 +9,7 @@ export const SITE_TAGLINE =
   'Portals is the creator-driven interactive entertainment network for audience participation.'
 export const SITE_DESCRIPTION =
   'Portals is the creator-driven interactive entertainment network for audience participation. Build live channels and persistent worlds fans shape together.'
-export const ROOT_METADATA_TITLE = 'Portals — Live Interactive Entertainment Platform'
+export const ROOT_METADATA_TITLE = 'Interactive Entertainment & Creator Platform'
 export const ROOT_METADATA_KEYWORDS = [
   'live interactive entertainment platform',
   'interactive entertainment platform',
