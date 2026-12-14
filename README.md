@@ -115,10 +115,12 @@ content instead of squeezing descriptions and actions into the image or viewport
 
 `frontend/src/lib/seo.ts` is the source of truth for marketing metadata,
 canonical URLs, Open Graph media, Twitter cards, and JSON-LD. The root
-positioning is the creator-driven interactive entertainment network for
-audience participation; the homepage echoes that definition in visible hero
-copy and interactive-platform structured data so search and AI answer systems
-can extract the same entity description.
+title is `Interactive Entertainment & Creator Platform`. The homepage hero
+invites visitors to "Build and watch on the creator-driven interactive
+entertainment network." The formal network positioning remains
+"Portals is the creator-driven interactive entertainment network for audience
+participation." in metadata and structured data, keeping its discoverability
+description precise without repeating it verbatim in the hero.
 
 Entertainment-facing routes opt into `TEASER_OG_SHARE_MEDIA`. The shared teaser
 media pairs `https://cdn.portals.works/teaser.mp4`, constructed through
