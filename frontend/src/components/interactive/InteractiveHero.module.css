@@ -349,7 +349,7 @@
     grid-template-rows: minmax(0, 1fr) auto auto;
     height: 100%;
     width: fit-content;
-    place-self: end;
+    place-self: center;
   }
 }
 
@@ -374,7 +374,6 @@
   }
 
   @media(min-width:64rem) {
-    border: 1px solid rgb(255 255 255 / 0.5);
     align-self: stretch;
     justify-self: end;
     width: auto;
@@ -724,7 +723,7 @@
 .choice,
 .outcome {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   min-width: 0;
 
   @media (min-width: 64rem) {
@@ -744,7 +743,7 @@
   grid-template-columns: minmax(0, 1fr);
   flex: none;
   padding: clamp(10px, 1.5vw, 14px);
-  background: rgb(1 5 40 / 0.975);
+  background: rgb(1 5 40 / 0.985);
   backdrop-filter: blur(20px);
 
   @media (max-width: 63.99rem) {
@@ -777,6 +776,7 @@
 }
 
 .choiceControls {
+  z-index: 5;
   min-width: 33%;
   min-inline-size: 0;
   margin: 0;
@@ -1251,10 +1251,6 @@
   .layout .choice legend {
     padding-bottom: 4px;
     font-size: 14px;
-  }
-
-  .layout .choiceHint {
-    display: none;
   }
 
   .layout .choiceIcon {

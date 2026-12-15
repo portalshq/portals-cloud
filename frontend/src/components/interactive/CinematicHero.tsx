@@ -424,7 +424,7 @@ function HeroDecisionPanel({
         disabled={!showChoiceOptions || selectedPath !== null}
         data-choice-visible={showChoiceOptions}
       >
-        <legend>Choose his path</legend>
+        {/* <legend>Choose his path</legend> */}
         <p className={styles.choiceHint}>Audience vote</p>
         <div
           className={styles.choiceOptions}
