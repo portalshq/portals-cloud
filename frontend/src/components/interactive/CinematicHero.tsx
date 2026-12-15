@@ -398,13 +398,15 @@ function HeroDecisionPanel({
   readonly onSelect: (path: HeroPath) => void
 }) {
   const selectedPath = state.path
+  const votedPath = state.resolution === 'audience' ? selectedPath : null
   const isChoicePhase = state.phase === 'choice'
   const showChoiceOptions =
-    isChoicePhase && (selectedPath !== null || state.visualState === 'world')
-  const showOutcome =
-    selectedPath !== null && state.phase !== 'choice' && state.phase !== 'world'
+    isChoicePhase &&
+    state.visualState === 'world' &&
+    (selectedPath === null || state.holdWorldUntilCycleCompletes)
   const prepareOutcome =
     selectedPath !== null && state.phase !== 'world'
+  const showOutcome = prepareOutcome && !showChoiceOptions
 
   const showPanel = showChoiceOptions || showOutcome
 
@@ -427,7 +429,7 @@ function HeroDecisionPanel({
         <div
           className={styles.choiceOptions}
           data-choice-options="true"
-          data-selected-path={selectedPath ?? undefined}
+          data-selected-path={votedPath ?? undefined}
           data-choice-closed={showOutcome}
         >
           {([
@@ -438,15 +440,15 @@ function HeroDecisionPanel({
               key={path}
               type="button"
               className={styles.choiceButton}
-              aria-pressed={selectedPath === path}
+              aria-pressed={votedPath === path}
               data-option={path}
-              data-selected={selectedPath === path}
+              data-selected={votedPath === path}
               onClick={() => onSelect(path)}
             >
               <span className={styles.choiceIcon} aria-hidden="true"><img src={cdnImageUrl(`${path}-choice.png`)} alt="" /></span>
               <div className={styles.choiceContent}>
                 <span className={styles.choiceLabel}>{label}</span>
-                <span className={styles.voteCount}>{voteCount(path, selectedPath)} choosing</span>
+                <span className={styles.voteCount}>{voteCount(path, votedPath)} choosing</span>
               </div>
               <span className={styles.voteBar} style={{ '--vote-share': share } as CSSProperties} aria-hidden="true" />
             </button>
@@ -470,10 +472,11 @@ function HeroDecisionPanel({
           <HeroOutcomeContent
             path={selectedPath}
             transforming={
+              isChoicePhase ||
               state.phase === selectedPath ||
               state.phase === `${selectedPath}.aftermath`
             }
-            joined={state.resolution === 'audience'}
+            joined={votedPath !== null}
           />
         </div>
       ) : null}
@@ -491,6 +494,7 @@ function HeroOutcomeContent({
   readonly joined: boolean
 }) {
   const isSword = path === 'sword'
+  const votedPath = joined ? path : null
 
   return (
     <div className={styles.outcomeContent}>
@@ -512,10 +516,10 @@ function HeroOutcomeContent({
         </p>
         <div className={styles.resolvedVotes} aria-label="Resolved audience response">
           <span data-selected={isSword}>
-            Sword {voteCount('sword', path)}
+            Sword {voteCount('sword', votedPath)}
           </span>
           <span data-selected={!isSword}>
-            Shield {voteCount('shield', path)}
+            Shield {voteCount('shield', votedPath)}
           </span>
           {joined ? <strong>You joined</strong> : null}
         </div>
@@ -724,19 +728,11 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
   // actually finished presenting its idle body. Keying off the controller
   // phase instead would dim the bands for returning visitors (who hydrate
   // straight into the world phase while Aval replays idle) before the idle
-  // clip ever plays; a fatal motion fallback force-marks the visual state as
-  // presented without any playback, so it must not dim the bands either.
-  const motionFatalRef = useRef(false)
+  // clip ever plays; a fatal motion fallback must not dim the bands either.
   // The idle -> world bridge clip starts before the world visual state lands;
   // dim the WebGL bands as soon as that transition begins.
   const [idleBridgeStarted, setIdleBridgeStarted] = useState(false)
-  const handleMotionFatal = useCallback(() => {
-    motionFatalRef.current = true
-    setIdleBridgeStarted(false)
-    notifyMotionFatal()
-  }, [notifyMotionFatal])
   const idlePlaybackFinished =
-    !motionFatalRef.current &&
     state.visualState !== null &&
     state.visualState !== 'idle'
   const handleAvalTransitionStart = useCallback(
@@ -747,7 +743,8 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
     },
     [],
   )
-  const darkVoidActive = idlePlaybackFinished || idleBridgeStarted
+  const darkVoidActive =
+    !state.motionUnavailable && (idlePlaybackFinished || idleBridgeStarted)
   useEffect(() => {
     if (!darkVoidActive) return
     setSagaDarkVoidThemeActive(true)
@@ -762,7 +759,7 @@ function ControlledHeroExperience({ visible }: { readonly visible: boolean }) {
       onAvalVisualStateChange={handleAvalVisualStateChange}
       onAvalTransitionStart={handleAvalTransitionStart}
       onDebugAvalStateSelect={startHeroPlaybackAtAvalState}
-      onAvalFatalError={handleMotionFatal}
+      onAvalFatalError={notifyMotionFatal}
     />
   )
 }

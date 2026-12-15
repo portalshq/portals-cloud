@@ -10,14 +10,15 @@ Aval `choice` request until the world body reaches its boundary. Once the
 locked `world` -> `choice` bridge actually starts, `AvalHeroMotion` queues the
 selected path as the follow-on edge. Aval therefore uses `choice` only as the
 routing and exact-continuity hub before the `choice` -> selected-path bridge;
-the choice body is not presented as a scene. The DOM decision panel appears
-with the first choice and keeps the selected option highlighted while Aval
-traverses the bridge. The two choices stay in two columns until the selected
-result phase; then the decision row shows the single centered outcome. The
+the choice body is not presented as a scene. Both choices start unselected.
+An explicit vote highlights the chosen option until the vote window expires.
+Without a vote, the controller takes the Sword path without changing the vote
+counts. The decision row switches to the centered outcome when the
+controller requests the bridge, so the result is visible during the transition. The
 outcome is prepared invisibly after selection, then fades in with a widening
 reveal. The choices and hidden outcome variants share a grid cell that
 reserves the height of the tallest layout at the current width, even before the panel is
-visible. The choice title and vote hint appear only during the choice phase.
+visible. The vote hint appears only while the options are shown.
 
 The full-bleed showcase is one viewport tall on desktop (64rem and up).
 Its motion row fills the space left by the story indicators and reserved
@@ -98,10 +99,10 @@ aftermath completion edge reaches a branch end before the controller timer,
 that reported end state advances the controller to the terminal phase. No
 separate completion flag is persisted. Body timers begin only after Aval
 reports the corresponding visual state, so bridge playback cannot consume body
-time. The
-lazy media slot and configuration validation sit inside an application-owned error boundary;
-malformed configuration, a failed media chunk, or a fatal Aval error renders
-the static placeholder while preserving the story UI.
+time. A failed media chunk or fatal Aval error renders the idle fallback. The
+controller still accepts votes and uses the same no-vote timeout, but shows the
+final outcome without waiting for an Aval event. Reduced motion also keeps
+the vote window while skipping the opening clip timers.
 
 After adding real sources, test every branch in supported desktop and mobile
 browsers, test reduced motion, and deliberately exercise Aval's fatal

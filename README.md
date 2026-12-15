@@ -82,11 +82,13 @@ from an ordinary audience member into a shared sword-or-shield decision, a
 knight transformation, and a persistent branch-specific consequence. The
 resolved `HeroPath` is available through the homepage hero context, mirrored as
 `data-hero-path`, and retained in `sessionStorage` for same-session navigation.
-Reduced-motion visitors receive a static decision composition instead of the
-autoplay sequence. The controller presents the choice fieldset during its
-logical `choice` phase while the authored `world` body remains visible, holds
-that voting window for one full world loop, and then requests Aval's `choice`
-route. Once the locked world-to-choice bridge starts, the component queues the
+Neither choice is preselected. If no vote is cast within the eight-second
+window, the story continues on the Sword path without counting a visitor vote.
+Reduced-motion visitors can vote without watching the opening sequence.
+If Aval cannot play, the controls still show the chosen or automatic outcome.
+During normal playback, the controller opens the vote over the `world` body
+and requests Aval's `choice` route at the end of the window. Once the locked
+world-to-choice bridge starts, the component queues the
 selected `sword` or `shield` state as the follow-on edge. `choice` remains a
 valid Aval visual state for graph routing, continuity, and runtime events, but
 its body is skipped rather than presented as a separate scene.

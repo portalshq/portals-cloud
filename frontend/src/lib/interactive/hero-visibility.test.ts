@@ -13,6 +13,8 @@ import {
 
 let deferAvalVisualStateChange = false
 let emitDeferredAvalVisualStateChange: (() => void) | null = null
+let failAvalMotion = false
+let reducedMotion = false
 
 vi.mock('@/components/CTAButton', () => ({
   CTAButton: ({ children }: { children: React.ReactNode }) => createElement('span', null, children),
@@ -23,13 +25,20 @@ vi.mock('@/components/interactive/HeroMotion', () => ({
     path,
     avalState = heroPhaseToAvalState(phase, path),
     onVisualStateChange,
+    onFatalError,
   }: {
     phase: HeroPhase
     path: HeroPath | null
     avalState?: string
     onVisualStateChange?: (detail: { readonly to: string }) => void
+    onFatalError?: () => void
   }) => {
     useEffect(() => {
+      if (failAvalMotion) onFatalError?.()
+    }, [onFatalError])
+
+    useEffect(() => {
+      if (failAvalMotion) return
       const publishVisualState = () =>
         onVisualStateChange?.({ to: avalState })
       if (deferAvalVisualStateChange) {
@@ -54,10 +63,12 @@ beforeEach(() => {
   vi.useFakeTimers()
   deferAvalVisualStateChange = false
   emitDeferredAvalVisualStateChange = null
+  failAvalMotion = false
+  reducedMotion = false
   sessionStorage.clear()
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({
-    matches: false,
+    matches: reducedMotion,
     addEventListener: () => {},
     removeEventListener: () => {},
   }))
@@ -81,6 +92,67 @@ afterEach(() => {
 })
 
 describe('Aval hero visibility', () => {
+  it.each(['sword', 'shield'])(
+    'opens the %s outcome on click when Aval cannot play',
+    (path) => {
+      failAvalMotion = true
+      act(() => root.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero) })))
+      act(() => notify(true))
+
+      const option = container.querySelector<HTMLButtonElement>(`[data-option="${path}"]`)
+      expect(option?.matches(':enabled')).toBe(true)
+      act(() => option?.click())
+
+      const outcome = container.querySelector(`[data-outcome-path="${path}"]`)
+      expect(outcome?.getAttribute('data-outcome-visible')).toBe('true')
+      expect(outcome?.textContent).toContain('You joined')
+      expect(container.querySelector('main')?.dataset.heroPath).toBe(path)
+    },
+  )
+
+  it.each([false, true])(
+    'resolves to Sword without marking either choice as voted (reduced motion: %s)',
+    (prefersReducedMotion) => {
+      reducedMotion = prefersReducedMotion
+      failAvalMotion = true
+      act(() => root.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero) })))
+      act(() => notify(true))
+
+      expect(container.querySelectorAll('button[aria-pressed="false"]')).toHaveLength(2)
+      expect(container.querySelector('main')?.dataset.heroPath).toBeUndefined()
+      act(() => vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.choice ?? 0))
+
+      const outcome = container.querySelector('[data-outcome-path="sword"]')
+      expect(outcome?.getAttribute('data-outcome-visible')).toBe('true')
+      expect(outcome?.textContent).toContain('Sword 121')
+      expect(outcome?.textContent).not.toContain('You joined')
+      expect(container.querySelectorAll('button[aria-pressed="true"]')).toHaveLength(0)
+      expect(container.querySelector('main')?.dataset.heroPath).toBe('sword')
+    },
+  )
+
+  it('shows the automatic Sword outcome while Aval is still in the world-to-choice bridge', () => {
+    act(() => root.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero) })))
+    act(() => notify(true))
+    act(() => vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.idle ?? 0))
+    act(() => vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.world ?? 0))
+
+    const sword = container.querySelector('[data-option="sword"]')
+    expect(sword?.matches(':enabled')).toBe(true)
+    expect(sword?.getAttribute('data-selected')).toBe('false')
+
+    deferAvalVisualStateChange = true
+    act(() => vi.advanceTimersByTime(HERO_PHASE_DURATIONS_MS.choice ?? 0))
+
+    expect(container.querySelector('[data-player-phase]')?.getAttribute('data-player-phase')).toBe('choice')
+    expect(sword?.matches(':disabled')).toBe(true)
+    expect(sword?.getAttribute('data-selected')).toBe('false')
+    const outcome = container.querySelector('[data-outcome-path="sword"]')
+    expect(outcome?.getAttribute('data-outcome-visible')).toBe('true')
+    expect(outcome?.textContent).toContain('Sword 121')
+    expect(outcome?.textContent).not.toContain('You joined')
+  })
+
   it('starts and advances the interactive showcase only while visible', () => {
     act(() => root.render(createElement(HeroPathRoot, { children: createElement(InteractiveHero, { embedded: true }) })))
     act(() => vi.advanceTimersByTime(20_000))

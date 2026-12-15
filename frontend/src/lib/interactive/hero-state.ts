@@ -24,6 +24,7 @@ export type HeroControllerState = {
   readonly path: HeroPath | null
   readonly resolution: HeroResolution
   readonly reducedMotion: boolean
+  readonly motionUnavailable: boolean
   /** Aval state whose body clip is currently presented, not merely requested. */
   readonly visualState: AvalHeroState | null
   /** Keeps a selected path on the current world loop until its cycle boundary. */
@@ -62,6 +63,7 @@ export const INITIAL_HERO_CONTROLLER_STATE: HeroControllerState = {
   path: null,
   resolution: null,
   reducedMotion: false,
+  motionUnavailable: false,
   visualState: null,
   holdWorldUntilCycleCompletes: false,
   pendingDebugState: null,
@@ -139,27 +141,22 @@ export function createHydratedHeroState(
 ): HeroControllerState {
   if (path) {
     return {
+      ...INITIAL_HERO_CONTROLLER_STATE,
       // Restart at the first reachable bridge; Aval starts from its authored idle state.
       phase: 'world',
       path,
-      resolution: null,
       reducedMotion,
       visualState: 'idle',
-      holdWorldUntilCycleCompletes: false,
-      pendingDebugState: null,
     }
   }
 
   const phase: HeroPhase = reducedMotion ? 'choice' : 'idle'
   return {
+    ...INITIAL_HERO_CONTROLLER_STATE,
     phase,
-    path: null,
-    resolution: null,
     reducedMotion,
     // Reduced motion skips the opening clip and exposes the choice immediately.
     visualState: reducedMotion ? 'world' : null,
-    holdWorldUntilCycleCompletes: false,
-    pendingDebugState: null,
   }
 }
 
@@ -232,6 +229,14 @@ function isPhasePresented(state: HeroControllerState): boolean {
   return state.visualState === heroControllerToAvalState(state)
 }
 
+function completeWithoutMotion(
+  state: HeroControllerState,
+  path: HeroPath,
+): HeroControllerState {
+  const phase = endPhase(path)
+  return { ...state, path, phase, visualState: phase }
+}
+
 function resolvePath(
   state: HeroControllerState,
   path: HeroPath,
@@ -245,13 +250,16 @@ function resolvePath(
     return state
   }
 
-  return {
+  const selectedState: HeroControllerState = {
     ...state,
     path,
     resolution,
-    holdWorldUntilCycleCompletes: !state.reducedMotion,
+    holdWorldUntilCycleCompletes: !state.reducedMotion && !state.motionUnavailable,
     pendingDebugState: null,
   }
+  return state.motionUnavailable
+    ? completeWithoutMotion(selectedState, path)
+    : selectedState
 }
 
 function advanceWorldAtCompletion(
@@ -272,12 +280,15 @@ function resolveChoiceAtCompletion(
   }
 
   const path = state.path ?? DEFAULT_HERO_PATH
-  return {
+  const resolvedState: HeroControllerState = {
     ...state,
     path,
     resolution: state.resolution ?? 'automatic',
     holdWorldUntilCycleCompletes: false,
   }
+  return state.motionUnavailable
+    ? completeWithoutMotion(resolvedState, path)
+    : resolvedState
 }
 
 function startDebugPlaybackAtState(
@@ -334,22 +345,17 @@ export function heroControllerReducer(
         visualState: event.state,
       }
     }
-    case 'motion-fatal':
+    case 'motion-fatal': {
+      const fallbackState = {
+        ...state,
+        motionUnavailable: true,
+        holdWorldUntilCycleCompletes: false,
+        pendingDebugState: null,
+      }
       return state.path
-        ? {
-            ...state,
-            phase: endPhase(state.path),
-            visualState: endPhase(state.path),
-            holdWorldUntilCycleCompletes: false,
-            pendingDebugState: null,
-          }
-        : {
-            ...state,
-            phase: 'choice',
-            visualState: 'world',
-            holdWorldUntilCycleCompletes: false,
-            pendingDebugState: null,
-          }
+        ? completeWithoutMotion(fallbackState, state.path)
+        : { ...fallbackState, phase: 'choice', visualState: 'world' }
+    }
     case 'automatic-resolution':
       return state.pendingDebugState
         ? startDebugPlaybackAtState(state, state.pendingDebugState)
@@ -418,7 +424,7 @@ export function getScheduledHeroTransition(
 ): ScheduledHeroTransition | null {
   if (
     state.phase === 'boot' ||
-    state.reducedMotion ||
+    (state.reducedMotion && state.phase !== 'choice') ||
     !isPhasePresented(state)
   ) {
     return null

@@ -472,9 +472,12 @@ describe('homepage hero state controller', () => {
     ).toBeNull()
   })
 
-  it('routes reduced motion through Aval states without waiting on clip timers', () => {
+  it('keeps a vote window in reduced motion but does not wait on clip timers', () => {
     const world = createHydratedHeroState(null, true)
-    expect(getScheduledHeroTransition(world)).toBeNull()
+    expect(getScheduledHeroTransition(world)).toEqual({
+      delayMs: HERO_PHASE_DURATIONS_MS.choice,
+      event: { type: 'automatic-resolution' },
+    })
     const selected = heroControllerReducer(world, {
       type: 'select',
       path: 'shield',
@@ -484,6 +487,7 @@ describe('homepage hero state controller', () => {
       path: 'shield',
       resolution: 'audience',
     })
+    expect(getScheduledHeroTransition(selected)).toBeNull()
     const selectedChoice = heroControllerReducer(selected, {
       type: 'visual-state-changed',
       state: 'choice',

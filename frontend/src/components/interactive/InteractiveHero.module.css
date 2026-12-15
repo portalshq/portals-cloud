@@ -172,10 +172,19 @@
   @media (min-width: 64rem) {
     align-self: center;
     padding-block: 24px;
+    position: absolute;
   }
-   @media (min-width: 64rem) {
-      position: absolute;
-    }
+}
+
+@media (min-width: 64rem) {
+  .layout > .copy {
+    pointer-events: none;
+  }
+
+  .layout > .copy > :is(h1, p),
+  .layout > .copy :is(a, button) {
+    pointer-events: auto;
+  }
 }
 
 .headline {
@@ -842,33 +851,28 @@
   text-align: left;
 }
 
-.choiceOptions[data-choice-options='true'][data-selected-path='sword'] .choiceButton[data-option='sword'],
-.choiceOptions[data-choice-options='true'][data-selected-path='shield'] .choiceButton[data-option='shield'],
 .choiceButton[data-selected='true'] {
   border-color: var(--hero-branch-color);
   background: color-mix(in srgb, var(--hero-branch-color) 24%, rgb(1 5 40 / 0.92));
   box-shadow: inset 3px 0 0 var(--hero-branch-color);
 }
 
-.choiceOptions[data-choice-options='true'][data-choice-closed='false'] .choiceButton:hover {
-  border-color: rgb(255 255 255 / 0.72);
-  background: rgb(255 255 255 / 0.1);
+@media (hover: hover) {
+  .choiceButton:enabled:hover {
+    border-color: rgb(255 255 255 / 0.72);
+    background: rgb(255 255 255 / 0.1);
+  }
 }
 
-.choiceOptions[data-choice-options='true'][data-choice-closed='false'] .choiceButton:active {
+.choiceButton:enabled:active {
   transform: scale(0.98);
 }
 
-.choiceButton[data-selected='true']:hover {
-  border-color: var(--hero-branch-color);
-  background: color-mix(in srgb, var(--hero-branch-color) 24%, rgb(1 5 40 / 0.92));
-}
-
-.choiceControls:disabled .choiceButton {
+.choiceButton:disabled {
   cursor: default;
 }
 
-.choiceControls:disabled .choiceButton[data-selected='false'] {
+.choiceButton:disabled[data-selected='false'] {
   opacity: 0.72;
 }
 
