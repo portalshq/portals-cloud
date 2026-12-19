@@ -27,8 +27,8 @@ export const metadata: Metadata = marketingMetadata({
 
 export default function NewsletterEnrollmentPage() {
     return (
-        <main data-header-theme="light" className="fixed z-(--z-main) h-[calc(100vh-58px)] w-screen bottom-0 bg-[#161616]">
-            <div className="h-full w-full flex flex-col justify-center items-center p-sms">
+        <main data-header-theme="light" className="fixed z-(--z-main) h-[calc(100vh-58px)] w-screen bottom-0 bg-[#161616] overflow-y-auto">
+            <div className="min-h-full w-full flex flex-col justify-center items-center p-sms py-24">
                 <NewsletterForm />
             </div>
         </main>
