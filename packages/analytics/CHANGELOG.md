@@ -1,5 +1,11 @@
 # @portalshq/analytics
 
+## 0.4.1
+
+### Patch Changes
+
+- 6841e7c: Add a consent-gated first-party browser transport for applications adopting the shared analytics layer with an existing event catalog.
+
 ## 0.4.0
 
 ### Minor Changes
